@@ -8,9 +8,9 @@
 
 | Campo | Valor |
 |---|---|
-| Hito activo | **H1 — Movimiento constante y apuntado** |
+| Hito activo | **H2 — Sistema de viento** |
 | Proyecto | `ShiftingWinds.uproject` en `C:\Jerónimo\02_Videojuegos\Unreal\ShiftingWinds` |
-| Siguiente tarea | H1 implementado: falta que el usuario lo pruebe a mano con ratón y con mando. Si va bien, pasar a H2 |
+| Siguiente tarea | H2 implementado: falta que el usuario lo vea en pantalla (flecha en el HUD y en el mundo, tecla F). Si va bien, pasar a H3 |
 | Bloqueos | Ninguno |
 | Última actualización | 2026-11-16 |
 
@@ -118,18 +118,18 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 ### H1 — Movimiento constante y apuntado
 - [x] `BP_PlayerCharacter`: malla placeholder (cápsula) + paraguas placeholder (cono) en la dirección de `Facing`
 - [x] Enhanced Input: `IMC_Default`, `IA_Aim` (ratón y stick)
-- [x] Apuntado con ratón: proyección del cursor al plano del suelo *(implementado; falta prueba manual)*
-- [x] Apuntado con mando: stick con zona muerta; mantiene la última dirección *(implementado; falta prueba manual)*
+- [x] Apuntado con ratón: proyección del cursor al plano del suelo
+- [x] Apuntado con mando: stick con zona muerta; mantiene la última dirección
 - [x] Giro limitado por `TurnRate`; avance constante a `BaseSpeed`
 - [x] Cámara SpringArm fija con lag
 - [x] `DA_GameTuning` creado con los parámetros de §4.4
 - **Hecho cuando:** con ratón y con mando, el personaje avanza sin parar y gira con suavidad hacia donde apuntas.
 
 ### H2 — Sistema de viento
-- [ ] `BP_WindManager` (actor único en el nivel, o componente en GameState): dirección, fuerza, temporizador aleatorio, transición
-- [ ] Cambio aleatorio con `MinAngleChange` y `TransitionTime`
-- [ ] Evento `OnWindChanged`
-- [ ] Debug: flecha de viento en HUD y en el mundo; tecla de debug para forzar un cambio
+- [x] `BP_WindManager` (actor único en el nivel, o componente en GameState): dirección, fuerza, temporizador aleatorio, transición
+- [x] Cambio aleatorio con `MinAngleChange` y `TransitionTime`
+- [x] Evento `OnWindChanged`
+- [x] Debug: flecha de viento en HUD y en el mundo; tecla de debug para forzar un cambio *(la tecla, sin probar a mano)*
 - **Hecho cuando:** el viento cambia solo a intervalos aleatorios y se ve en el debug (todavía no afecta al personaje).
 
 ### H3 — Paraguas como vela
@@ -194,6 +194,19 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   - Verificado en PIE: avanza a ~400 uu/s y gira 180° en ~0,66 s (≈270°/s), sin errores de Blueprint.
   — Problemas: no se puede simular ratón ni mando desde el agente, así que el apuntado real está sin probar. El movimiento usa `AddMovementInput` por ahora; el método definitivo se decide en H3 (§4.3).
   — Siguiente paso: prueba manual del usuario con ratón y mando; después, H2.
+- **2026-11-16** — El usuario confirma que H1 funciona con ratón y mando. H2 implementado vía Unreal MCP:
+  - `BP_WindManager` (Actor colocado en `L_TestWind` como `WindManager`; se eligió actor en vez de componente en GameState por sencillez). Lee `DA_GameTuning`. Expone `WindDir` (unitario XY) y `WindStrength`.
+    - `ScheduleNextChange`: temporizador `ChangeWind` a un tiempo aleatorio en `[ChangeIntervalMin, ChangeIntervalMax]`.
+    - `ChangeWind`: nuevo yaw = actual + desplazamiento aleatorio en `[MinAngleChange, 360 − MinAngleChange]`, así que el cambio siempre es de al menos `MinAngleChange`. Lanza `OnWindChanged(NewDir, NewStrength)` y programa el siguiente cambio. Si se llama desde fuera, reinicia el temporizador.
+    - `UpdateTransition` (Tick): interpola el yaw por el camino corto y la fuerza en `TransitionTime`.
+    - Fuerza: nuevo parámetro `bVaryStrength` en `DA_GameTuning` (por defecto **desactivado**, viento fijo a `WindStrength`; activado, la fuerza nueva es aleatoria en `[StrengthMin, StrengthMax]`).
+  - Debug:
+    - En el mundo: `DrawDebugArrow` azul sobre el jugador, con longitud = fuerza × 0,5. Se desactiva con `bShowDebug` en la instancia.
+    - En el HUD: `BP_HUD_Paraguas`, asignado en `BP_GM_Paraguas`, dibuja una flecha arriba a la izquierda, orientada como en pantalla (arriba = +X del mundo), y el número de la fuerza.
+    - `IA_DebugWindChange` (**F** en teclado, **View/Back** en mando): `BP_PC_Paraguas` llama a `ChangeWind` al pulsar, con detección de flanco.
+  - Verificado en PIE: cambios a los ~6 s y ~8 s, giros de −167°, −147° y +96° (siempre ≥ 60°), transición completada en ~0,3 s, HUD enlazado al WindManager, sin errores de Blueprint.
+  — Problemas: la tecla F y el aspecto visual de las flechas no se pueden comprobar desde el agente.
+  — Siguiente paso: el usuario revisa las flechas y la tecla F; después, H3.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
