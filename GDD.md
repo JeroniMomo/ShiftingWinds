@@ -8,9 +8,9 @@
 
 | Campo | Valor |
 |---|---|
-| Hito activo | **H5 — Playtest y ajuste (punto de decisión)** |
+| Hito activo | **H6 — Meta, temporizador y reinicio** (pendiente de que el usuario confirme el plan H6–H11) |
 | Proyecto | `ShiftingWinds.uproject` en `C:\Jerónimo\02_Videojuegos\Unreal\ShiftingWinds` |
-| Siguiente tarea | H5: el usuario juega, ajusta `DA_GameTuning` y cuenta qué se siente bien o mal; se anota en §9 |
+| Siguiente tarea | Confirmar el orden de H6–H11 y las preguntas de §11 sobre edificios; después, empezar H6 |
 | Bloqueos | Ninguno |
 | Última actualización | 2026-11-16 |
 
@@ -22,7 +22,8 @@
 - **Motor:** Unreal Engine 5.8, solo **Blueprints**.
 - **Género:** acción/habilidad top-down en 3D.
 - **Premisa:** un personaje con un paraguas abierto avanza sin parar hacia donde apunta. Un viento global cambia de dirección sin avisar y empuja el paraguas como si fuera una vela. El jugador tiene que leer el viento y corregir el rumbo para avanzar.
-- **Alcance actual:** solo la mecánica básica en un mapa abierto de prueba. El objetivo de partida (probablemente llegar a un punto en un tiempo límite) se decidirá cuando el movimiento resulte divertido.
+- **Objetivo:** cruzar una gran ciudad moderna hasta la meta antes de que se acabe el tiempo, esquivando edificios, alcantarillas, peatones y objetos que arrastra el viento (D11–D14).
+- **Alcance actual:** la mecánica básica está hecha y probada (H0–H5). Siguiente: meta y temporizador, y después la ciudad y sus obstáculos (H6–H11).
 
 ## 2. Pilares
 
@@ -150,9 +151,48 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 - **Hecho cuando:** sin el debug, un jugador nuevo sabe hacia dónde sopla el viento y nota cada cambio.
 
 ### H5 — Playtest y ajuste (punto de decisión)
-- [ ] Sesiones de juego con el usuario; ajustar `DA_GameTuning`
-- [ ] Anotar en §9 qué se siente bien o mal
-- [ ] **Decisión con el usuario:** ¿la mecánica divierte? Si es así, se define el objetivo y se planifican H6+ (ver §11)
+- [x] Sesiones de juego con el usuario; ajustar `DA_GameTuning` *(sin cambios: los valores iniciales funcionan)*
+- [x] Anotar en §9 qué se siente bien o mal
+- [x] **Decisión con el usuario:** ¿la mecánica divierte? → **Sí.** Objetivo y estructura definidos en D11–D14; hitos H6+ abajo.
+
+> **H6+ — propuesta del agente, pendiente de que el usuario confirme el orden.** Cada hito acaba con una prueba jugable.
+
+### H6 — Meta, temporizador y reinicio
+- [ ] `BP_Goal`: zona de meta visible; al entrar, victoria
+- [ ] Temporizador con tiempo límite (`TimeLimit` en `DA_GameTuning`), visible en un `WBP_HUD`
+- [ ] Pantallas mínimas de victoria y derrota (tiempo agotado), con reinicio del nivel (D13)
+- [ ] Salida y meta colocadas en `L_TestWind` para probar
+- **Hecho cuando:** se puede ganar llegando a la meta y perder si se acaba el tiempo, y en ambos casos se puede reiniciar.
+
+### H7 — Ciudad: blockout del mapa grande
+- [ ] Mapa `L_City`: calles en cuadrícula con manzanas de edificios-cubo (D12), salida y meta lejanas
+- [ ] Límites del mapa
+- [ ] Obstáculos fijos placeholder: papeleras y buzones (`BP_StreetProp`)
+- [ ] Comprobar que D10 (asignar `Velocity`) se comporta bien contra paredes (deslizamiento, sin atravesar ni engancharse)
+- [ ] Comprobar que la cámara sigue viendo al jugador entre edificios
+- **Hecho cuando:** se puede recorrer la ciudad de la salida a la meta con el viento en contra, a favor y de lado.
+
+### H8 — Alcantarillas
+- [ ] `BP_Manhole`: alcantarilla abierta; si el jugador entra, cae y se reinicia el nivel (D13)
+- [ ] Feedback de caída (animación o sonido simple) antes del reinicio
+- [ ] Colocar alcantarillas en `L_City` donde el viento lateral sea peligroso
+- **Hecho cuando:** dejarse llevar por el viento cerca de una alcantarilla puede costar la partida.
+
+### H9 — Peatones empujados por el viento
+- [ ] `BP_Pedestrian`: personas que el viento arrastra; al chocar empujan al jugador sin matarlo
+- [ ] Sistema de **empuje externo** en el jugador, compatible con D10: un término `PushVel` que se suma a la velocidad objetivo y se amortigua con el tiempo
+- [ ] Parámetros de empuje en `DA_GameTuning`
+- **Hecho cuando:** los peatones se mueven con el viento y chocar con ellos desvía al jugador de forma legible.
+
+### H10 — Objetos voladores
+- [ ] `BP_FlyingDebris`: objetos que el viento lanza por la ciudad (p. ej. cartón, cubo de basura, señal) con distintos pesos
+- [ ] Al golpear al jugador, empuje proporcional al peso (reusa `PushVel` de H9)
+- [ ] Spawner que los lanza a favor del viento actual
+- **Hecho cuando:** los objetos que vuelan se ven venir y su golpe se nota según el peso.
+
+### H11 — Ajuste y pulido del recorrido
+- [ ] Playtest completo de `L_City`; ajustar `TimeLimit`, densidad de obstáculos y viento
+- [ ] Anotar en §9 y decidir siguientes pasos con el usuario
 
 ## 8. Decisiones confirmadas
 
@@ -168,6 +208,10 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 | D8 | 2026-11-16 | Mapa abierto de prueba; el objetivo de partida se decidirá tras el playtest |
 | D9 | 2026-11-16 | Control de versiones: git + Git LFS local (`.uasset`, `.umap` y binarios fuente en LFS), sin remoto por ahora |
 | D10 | 2026-11-16 | El modelo de vela (§4.3) se aplica **asignando `Velocity`** al CharacterMovementComponent en cada Tick, con fricción y frenado a 0. Se revisará si da problemas con colisiones cuando haya obstáculos |
+| D11 | 2026-11-16 | Tras el playtest de H5, la mecánica divierte. **Objetivo de partida:** llegar a la meta antes de que se acabe un tiempo límite |
+| D12 | 2026-11-16 | **Ambientación:** gran ciudad moderna. Obstáculos: **edificios** (cubos de 5 a 10 veces el tamaño del jugador), **alcantarillas** en las que se puede caer, **peatones** arrastrados por el viento (empujan, no matan), **objetos voladores** que empujan con más o menos fuerza según su peso, y **mobiliario urbano fijo** (papeleras, buzones…) |
+| D13 | 2026-11-16 | **Fallo:** caer en un peligro (alcantarilla) o agotar el tiempo **reinicia el nivel** |
+| D14 | 2026-11-16 | **Estructura:** un único mapa grande |
 
 ## 9. Registro de sesiones
 > Formato: fecha — qué se hizo — problemas — siguiente paso.
@@ -250,6 +294,7 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   - Debug desactivado por defecto: `bShowDebug = false` en `BP_PlayerCharacter`, `BP_WindManager` (CDO e instancia del mapa) y en el nuevo interruptor `bShowDebug` de `BP_HUD_Paraguas`. Los tres son editables por instancia para volver a encenderlos.
   — Siguiente paso: el usuario comprueba las rayas; después, H5.
 - **2026-11-16** — El usuario confirma H4 (las rayas ya siguen al viento). Empieza H5: playtest del usuario. — Siguiente paso: recoger impresiones y ajustes.
+- **2026-11-16** — H5 cerrado. Veredicto del usuario: **la mecánica es divertida**, sin cambios de tuning. Decisiones D11–D14 (objetivo con tiempo límite, ciudad moderna con sus obstáculos, reinicio al fallar, un mapa grande). El agente propone los hitos H6–H11 en §7, pendientes de confirmar el orden. — Siguiente paso: confirmar el plan y empezar H6.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
@@ -260,9 +305,13 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 ## 11. Preguntas abiertas y backlog (sin decidir)
 - [ ] Duración de la jam y fecha de entrega
 - [ ] ¿Equipo o en solitario? ¿Quién hace el arte y el sonido?
-- [ ] Objetivo de partida (candidato: llegar a un lugar concreto en un tiempo límite)
+- [x] Objetivo de partida → D11
 - [ ] Acción de **cerrar el paraguas** (propuesta: cerrado, el viento casi no afecta pero vas más lento)
-- [ ] Obstáculos, zonas de refugio contra el viento y peligros (agua, vacío…)
-- [ ] Límites del mapa y estructura (un mapa grande o varios niveles)
+- [x] Obstáculos y peligros → D12. Sin decidir: ¿zonas de refugio contra el viento (detrás de edificios)?
+- [x] Estructura → D14 (un mapa grande). Sin decidir: cómo son los límites del mapa
+- [ ] Valor de `TimeLimit` y tamaño del mapa (se ajusta en H7/H11)
+- [ ] Tamaño exacto de los edificios: "5–10 veces el jugador" ¿en altura (~9–18 m) o en planta (~3,5–7 m de lado)? Con la cámara a −60°, los edificios altos pueden tapar al jugador
+- [ ] ¿Los edificios bloquean el viento (sombra de viento) o el viento sigue siendo global (D3)?
+- [ ] Orden de los hitos H6–H11
 - [ ] Estilo visual y nombre final del juego
 - [ ] ¿Se mantiene alguna flecha de viento en el HUD final?
