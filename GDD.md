@@ -8,9 +8,9 @@
 
 | Campo | Valor |
 |---|---|
-| Hito activo | **H3 — Paraguas como vela** |
+| Hito activo | **H4 — Legibilidad del viento** |
 | Proyecto | `ShiftingWinds.uproject` en `C:\Jerónimo\02_Videojuegos\Unreal\ShiftingWinds` |
-| Siguiente tarea | H3 implementado: el usuario tiene que probarlo y confirmar el método de aplicación (asignar `Velocity`) para registrarlo en §8. Después, H4 |
+| Siguiente tarea | H4: Niagara de rayas de viento, reacción del paraguas, SFX y shake de cámara |
 | Bloqueos | Ninguno |
 | Última actualización | 2026-11-16 |
 
@@ -136,7 +136,7 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 - [x] Aplicar el modelo de §4.3 al movimiento del personaje
 - [ ] (Opcional) `C_UmbrellaCatch` como curva
 - [x] Debug: flechas de `Facing`, `WindVel` y velocidad final
-- [ ] Decidir y registrar en §8 el método de aplicación (asignar Velocity o alternativa) *(implementado: asignar Velocity; pendiente de confirmación del usuario)*
+- [x] Decidir y registrar en §8 el método de aplicación (asignar Velocity o alternativa) → D10
 - **Hecho cuando:** con el viento a favor se nota la aceleración, de cara se frena o se retrocede, y de lado hay desvío.
 
 ### H4 — Legibilidad del viento
@@ -164,6 +164,7 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 | D7 | 2026-11-16 | **Cerrar el paraguas queda para más adelante**, fuera de la mecánica básica |
 | D8 | 2026-11-16 | Mapa abierto de prueba; el objetivo de partida se decidirá tras el playtest |
 | D9 | 2026-11-16 | Control de versiones: git + Git LFS local (`.uasset`, `.umap` y binarios fuente en LFS), sin remoto por ahora |
+| D10 | 2026-11-16 | El modelo de vela (§4.3) se aplica **asignando `Velocity`** al CharacterMovementComponent en cada Tick, con fricción y frenado a 0. Se revisará si da problemas con colisiones cuando haya obstáculos |
 
 ## 9. Registro de sesiones
 > Formato: fecha — qué se hizo — problemas — siguiente paso.
@@ -220,6 +221,7 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   - `C_UmbrellaCatch` (opcional) no se ha hecho; `Catch` usa el Lerp lineal.
   — Problemas: ninguno técnico. La sensación de juego queda para el playtest del usuario.
   — Siguiente paso: el usuario prueba H3 y confirma el método de aplicación (asignar `Velocity`) para registrarlo como D10; después, H4.
+- **2026-11-16** — El usuario confirma el método de aplicación: registrado como D10. H3 cerrado (queda sin hacer la curva opcional `C_UmbrellaCatch`). — Siguiente paso: H4.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
