@@ -8,9 +8,9 @@
 
 | Campo | Valor |
 |---|---|
-| Hito activo | **H6 — Meta, temporizador y reinicio** |
+| Hito activo | **H7 — Ciudad: blockout del mapa grande** |
 | Proyecto | `ShiftingWinds.uproject` en `C:\Jerónimo\02_Videojuegos\Unreal\ShiftingWinds` |
-| Siguiente tarea | H6 implementado: el usuario lo prueba (ganar, perder, reiniciar con R/Start). Si va bien, H7 (ciudad) |
+| Siguiente tarea | H7 implementado: el usuario recorre `L_City` (ahora el mapa por defecto) y valora la ciudad, los bordes envolventes y el `TimeLimit`. Después, H8 (alcantarillas) |
 | Bloqueos | Ninguno |
 | Última actualización | 2026-11-16 |
 
@@ -167,11 +167,11 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 - **Hecho cuando:** se puede ganar llegando a la meta y perder si se acaba el tiempo, y en ambos casos se puede reiniciar.
 
 ### H7 — Ciudad: blockout del mapa grande
-- [ ] Mapa `L_City`: calles en cuadrícula con manzanas de edificios-cubo bajos (D12, D15), salida y meta lejanas
-- [ ] Bordes envolventes (D17): al salir por un lado se aparece por el contrario; probar si funciona
-- [ ] Obstáculos fijos placeholder: papeleras y buzones (`BP_StreetProp`)
-- [ ] Comprobar que D10 (asignar `Velocity`) se comporta bien contra paredes (deslizamiento, sin atravesar ni engancharse)
-- [ ] Comprobar que la cámara sigue viendo al jugador entre edificios
+- [x] Mapa `L_City`: calles en cuadrícula con manzanas de edificios-cubo bajos (D12, D15), salida y meta lejanas
+- [x] Bordes envolventes (D17): al salir por un lado se aparece por el contrario *(funciona técnicamente; falta probar si se siente bien)*
+- [x] Obstáculos fijos placeholder: papeleras y buzones *(como instancias del generador, no como `BP_StreetProp`)*
+- [x] Comprobar que D10 (asignar `Velocity`) se comporta bien contra paredes (deslizamiento, sin atravesar ni engancharse)
+- [x] Comprobar que la cámara sigue viendo al jugador entre edificios *(los edificios son bajos; comprobado con una captura desde el ángulo de juego)*
 - **Hecho cuando:** se puede recorrer la ciudad de la salida a la meta con el viento en contra, a favor y de lado.
 
 ### H8 — Alcantarillas
@@ -324,6 +324,29 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   - Los dos muestran la distancia en metros.
   - Verificado con captura de pantalla en PIE: flecha arriba a la derecha con "79 m", temporizador y rayas visibles, sin errores. Desde ahora `CaptureEditorImage` funciona durante PIE y sirve para comprobaciones visuales.
   — Siguiente paso: el usuario prueba; después, H7.
+- **2026-11-16** — H7 implementado vía Unreal MCP:
+  - `Maps/L_City`, duplicado de `L_TestWind` (suelo, luces, WindManager, meta). Ahora es el mapa por defecto del editor y del juego.
+  - `BP_CityGenerator`, colocado en el origen, genera la ciudad en su Construction Script a partir de una semilla.
+    - Parámetros editables (categoría *Ciudad*): `Seed` 7, `Blocks` 10, `Pitch` 3200, `StreetWidth` 800, `CellsPerSide` 3, `MinSide`/`MaxSide` 340/680 (D15), `MinHeight`/`MaxHeight` 120/260, `EmptyChance` 0,2, `PropsPerSide` 3, `PropInset` 70.
+    - Resultado: ciudad de 320×320 m con 10×10 manzanas de 24 m y calles de 8 m, incluidas las de los bordes, para que el envolvente caiga en mitad de una calle.
+    - Cada manzana tiene 3×3 celdas; cada celda tiene un edificio-cubo con un 80 % de probabilidad, con lado, altura y desplazamiento aleatorios. Sale un color al azar entre 3 (`MI_BuildingA/B/C`).
+    - En las aceras: papeleras (`Bins`, cilindros verdes) y buzones (`Mailboxes`, cajas amarillas). Todo son InstancedStaticMesh con colisión.
+    - Recuento con semilla 7: 696 edificios, 537 papeleras y 314 buzones.
+    - `Hash01(A,B,C)` = `Frac(|sin(...)·43758,5453|)`. Lleva valor absoluto porque `Fraction` de UE devuelve negativos con entradas negativas; sin él se perdía la mitad de los edificios.
+  - Salida en (−9600, −9600) y meta en (6400, 6400): están a media ciudad en cada eje, así que el envolvente no da atajo.
+  - **Bordes envolventes (D17):**
+    - `BP_GM_Paraguas` lee `GetHalfSize` del generador (`WrapHalfSize` = 16000; si no hay generador, no envuelve).
+    - En el Tick, si el jugador pasa de ±16000 en X o Y, lo teletransporta al lado contrario y llama a `BP_PlayerCharacter.OnWrapped`, que apaga el lag de cámara 0,05 s (`ReenableCameraLag`) para que la cámara no haga un barrido por el mapa.
+  - El indicador de meta (D18) usa la distancia más corta teniendo en cuenta el envolvente.
+  - Verificado en PIE:
+    - Contra la pared de un edificio, el jugador se para a 34 uu (radio de la cápsula), sin atravesar ni engancharse, y el viento lateral lo hace deslizar a lo largo de la pared y rodear la esquina. **D10 se comporta bien con colisiones.**
+    - Al cruzar x = 16000 aparece en x ≈ −15800 y el lag de cámara se reactiva.
+    - Sin errores de Blueprint.
+  — Problemas:
+    - Cerca del borde se ve el final de la ciudad (no hay copias al otro lado), así que el envolvente es visible.
+    - La meta podría quedar dentro de un edificio si se cambia la semilla (ahora está en un cruce).
+    - `TimeLimit` = 90 s sin ajustar para la ciudad.
+  — Siguiente paso: el usuario recorre la ciudad; después, H8.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
