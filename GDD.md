@@ -8,9 +8,9 @@
 
 | Campo | Valor |
 |---|---|
-| Hito activo | **H6 — Meta, temporizador y reinicio** (pendiente de que el usuario confirme el plan H6–H11) |
+| Hito activo | **H6 — Meta, temporizador y reinicio** |
 | Proyecto | `ShiftingWinds.uproject` en `C:\Jerónimo\02_Videojuegos\Unreal\ShiftingWinds` |
-| Siguiente tarea | Confirmar el orden de H6–H11 y las preguntas de §11 sobre edificios; después, empezar H6 |
+| Siguiente tarea | H6 implementado: el usuario lo prueba (ganar, perder, reiniciar con R/Start). Si va bien, H7 (ciudad) |
 | Bloqueos | Ninguno |
 | Última actualización | 2026-11-16 |
 
@@ -92,6 +92,7 @@ Todos los parámetros viven en un struct o Data Asset (`DA_GameTuning`) para pod
 | UmbrellaTiltMax | 25° | Inclinación máxima del paraguas hacia el lado del viento (H4) |
 | UmbrellaShakeAmp / Freq | 6° / 12 Hz | Temblor del paraguas, escalado por `Catch` × fuerza relativa (H4) |
 | bVaryStrength | false | Si está activo, cada cambio elige fuerza en `[StrengthMin, StrengthMax]` (H2) |
+| TimeLimit | 90 s | Tiempo para llegar a la meta (H6; provisional, se ajusta con la ciudad) |
 | ChangeIntervalMin / Max | 3 s / 8 s | |
 | MinAngleChange | 60° | |
 | TransitionTime | 0.3 s | |
@@ -155,18 +156,18 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 - [x] Anotar en §9 qué se siente bien o mal
 - [x] **Decisión con el usuario:** ¿la mecánica divierte? → **Sí.** Objetivo y estructura definidos en D11–D14; hitos H6+ abajo.
 
-> **H6+ — propuesta del agente, pendiente de que el usuario confirme el orden.** Cada hito acaba con una prueba jugable.
+> **H6+ — propuesta del agente, aceptada por el usuario.** Cada hito acaba con una prueba jugable.
 
 ### H6 — Meta, temporizador y reinicio
-- [ ] `BP_Goal`: zona de meta visible; al entrar, victoria
-- [ ] Temporizador con tiempo límite (`TimeLimit` en `DA_GameTuning`), visible en un `WBP_HUD`
-- [ ] Pantallas mínimas de victoria y derrota (tiempo agotado), con reinicio del nivel (D13)
-- [ ] Salida y meta colocadas en `L_TestWind` para probar
+- [x] `BP_Goal`: zona de meta visible; al entrar, victoria
+- [x] Temporizador con tiempo límite (`TimeLimit` en `DA_GameTuning`), visible en el HUD *(dibujado en `BP_HUD_Paraguas` con Canvas, no en un `WBP_HUD`)*
+- [x] Pantallas mínimas de victoria y derrota (tiempo agotado), con reinicio del nivel (D13)
+- [x] Salida y meta colocadas en `L_TestWind` para probar
 - **Hecho cuando:** se puede ganar llegando a la meta y perder si se acaba el tiempo, y en ambos casos se puede reiniciar.
 
 ### H7 — Ciudad: blockout del mapa grande
-- [ ] Mapa `L_City`: calles en cuadrícula con manzanas de edificios-cubo (D12), salida y meta lejanas
-- [ ] Límites del mapa
+- [ ] Mapa `L_City`: calles en cuadrícula con manzanas de edificios-cubo bajos (D12, D15), salida y meta lejanas
+- [ ] Bordes envolventes (D17): al salir por un lado se aparece por el contrario; probar si funciona
 - [ ] Obstáculos fijos placeholder: papeleras y buzones (`BP_StreetProp`)
 - [ ] Comprobar que D10 (asignar `Velocity`) se comporta bien contra paredes (deslizamiento, sin atravesar ni engancharse)
 - [ ] Comprobar que la cámara sigue viendo al jugador entre edificios
@@ -212,6 +213,9 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 | D12 | 2026-11-16 | **Ambientación:** gran ciudad moderna. Obstáculos: **edificios** (cubos de 5 a 10 veces el tamaño del jugador), **alcantarillas** en las que se puede caer, **peatones** arrastrados por el viento (empujan, no matan), **objetos voladores** que empujan con más o menos fuerza según su peso, y **mobiliario urbano fijo** (papeleras, buzones…) |
 | D13 | 2026-11-16 | **Fallo:** caer en un peligro (alcantarilla) o agotar el tiempo **reinicia el nivel** |
 | D14 | 2026-11-16 | **Estructura:** un único mapa grande |
+| D15 | 2026-11-16 | **Edificios:** planta de 5 a 10 veces el ancho del jugador (≈ 340–680 uu de lado; la cápsula mide 68 uu) y **bajos, como un corte en sección**, para no tapar al jugador con la cámara |
+| D16 | 2026-11-16 | Los edificios **no hacen de escudo** contra el viento; el viento sigue siendo global (D3). Se replantea si queda mal |
+| D17 | 2026-11-16 | *(Provisional, hay que probarlo)* **Bordes del mapa:** al llegar a un borde, el jugador aparece en el borde contrario (mapa envolvente) |
 
 ## 9. Registro de sesiones
 > Formato: fecha — qué se hizo — problemas — siguiente paso.
@@ -295,6 +299,21 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   — Siguiente paso: el usuario comprueba las rayas; después, H5.
 - **2026-11-16** — El usuario confirma H4 (las rayas ya siguen al viento). Empieza H5: playtest del usuario. — Siguiente paso: recoger impresiones y ajustes.
 - **2026-11-16** — H5 cerrado. Veredicto del usuario: **la mecánica es divertida**, sin cambios de tuning. Decisiones D11–D14 (objetivo con tiempo límite, ciudad moderna con sus obstáculos, reinicio al fallar, un mapa grande). El agente propone los hitos H6–H11 en §7, pendientes de confirmar el orden. — Siguiente paso: confirmar el plan y empezar H6.
+- **2026-11-16** — El usuario acepta el plan y aclara los edificios y los bordes (D15–D17). H6 implementado vía Unreal MCP:
+  - `BP_GM_Paraguas`:
+    - Lleva `Tuning`, `RemainingTime` (empieza en `TimeLimit` = 90 s), `bGameOver` y `bWon`.
+    - En el Tick descuenta el tiempo y, al llegar a 0, llama a `EndGame(false)`.
+    - `EndGame(bWin)` congela al jugador: desactiva su Tick y su movimiento con `DisableMovement`. No se usa `CustomTimeDilation` porque no tiene setter para otro actor.
+    - `GoalReached()` = `EndGame(true)`.
+  - `BP_Goal`: trigger `GoalTrigger` (caja de 400×400×300) + `GoalPad` (disco) + `GoalPole` (poste de 6 m), con `Materials/MI_Goal` en verde (instancia de `BasicShapeMaterial`). Al solaparse con el pawn del jugador, llama a `GoalReached`. Colocada en `L_TestWind` en (8000, 3000).
+  - `BP_HUD_Paraguas`: tiempo restante (redondeado hacia arriba) centrado arriba. Al terminar, "META ALCANZADA" (verde) o "SE ACABO EL TIEMPO" (rojo), y "Pulsa R o Start para reiniciar". El debug del viento sigue tras `bShowDebug`.
+  - `IA_Restart` (**R** / **Start**) en `IMC_Default`: `BP_PC_Paraguas` recarga el nivel actual con `OpenLevel(GetCurrentLevelName)`. Funciona en cualquier momento, no solo al terminar.
+  - Verificado en PIE:
+    - Derrota: con 1 s restante, `bGameOver` = true, `bWon` = false y el jugador queda congelado.
+    - Victoria: teletransportado a la meta, `bWon` = true con 88 s restantes.
+    - Sin errores de Blueprint. El reinicio con tecla no se ha podido pulsar desde el agente.
+  - `RemainingTime` es editable por instancia (se usó para la prueba).
+  — Siguiente paso: el usuario prueba H6; después, H7 (blockout de la ciudad).
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
@@ -308,10 +327,10 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 - [x] Objetivo de partida → D11
 - [ ] Acción de **cerrar el paraguas** (propuesta: cerrado, el viento casi no afecta pero vas más lento)
 - [x] Obstáculos y peligros → D12. Sin decidir: ¿zonas de refugio contra el viento (detrás de edificios)?
-- [x] Estructura → D14 (un mapa grande). Sin decidir: cómo son los límites del mapa
+- [x] Estructura → D14 (un mapa grande). Bordes → D17 (envolvente, provisional)
 - [ ] Valor de `TimeLimit` y tamaño del mapa (se ajusta en H7/H11)
-- [ ] Tamaño exacto de los edificios: "5–10 veces el jugador" ¿en altura (~9–18 m) o en planta (~3,5–7 m de lado)? Con la cámara a −60°, los edificios altos pueden tapar al jugador
-- [ ] ¿Los edificios bloquean el viento (sombra de viento) o el viento sigue siendo global (D3)?
-- [ ] Orden de los hitos H6–H11
+- [x] Tamaño de los edificios → D15
+- [x] ¿Escudo de viento? → D16 (no, por ahora)
+- [x] Orden de los hitos H6–H11 → aceptado por el usuario
 - [ ] Estilo visual y nombre final del juego
 - [ ] ¿Se mantiene alguna flecha de viento en el HUD final?
