@@ -100,6 +100,9 @@ Todos los parámetros viven en un struct o Data Asset (`DA_GameTuning`) para pod
 | PedWalkSpeed / PedWindFactor | 120 uu/s / 0,6 | Paseo propio y fracción de la velocidad del viento que arrastra a los peatones (H9) |
 | PedTurnMin / Max | 2 s / 5 s | Cada cuánto cambia de dirección un peatón (H9) |
 | PedPushSpeed / PedPushCooldown | 450 uu/s / 0,6 s | Empujón al jugador al chocar y espera entre empujones del mismo peatón (H9) |
+| PedActiveRadius / PedLODInterval | 3500 uu / 0,25 s | LOD de peatones: solo se simulan del todo los que están en este radio; se revisa cada intervalo (H9) |
+
+> Valores puestos por el usuario en playtest: `PedestrianCount` = 1000 y `PedWindFactor` = 1.
 | ChangeIntervalMin / Max | 3 s / 8 s | |
 | MinAngleChange | 60° | |
 | TransitionTime | 0.3 s | |
@@ -406,6 +409,17 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
     - Sin errores de Blueprint.
     - Con el editor en segundo plano a 3 FPS, `PushVel` vuelve a 0 en un solo frame (VInterpTo con dt·velocidad ≥ 1); a 60 FPS dura unos 0,3 s.
   — Siguiente paso: el usuario prueba; después, H10.
+- **2026-11-17** — Valoración del usuario: con 1000 peatones (y `PedWindFactor` = 1) es muy divertido, pero afecta al rendimiento. **LOD de peatones por distancia:**
+  - `BP_Pedestrian`:
+    - `ApplyActiveState(bNewActive)`: activa o desactiva el Tick del actor y del CMC, la visibilidad y la colisión, y guarda `bActive`.
+    - `LODUpdate(PlayerLoc, Radius, Offset)`: activo si está a menos de `Radius` en planta. Si está inactivo, se desplaza con `Offset` sin barrido y envuelve en los bordes, para que no se amontone en el límite de la zona activa.
+    - La función se llamó primero `SetActive`, pero chocaba con el setter de `bActive`; se renombró.
+  - `BP_CityGenerator`:
+    - Guarda los peatones creados en el array `Pedestrians` y tiene la referencia `WindRef`.
+    - `UpdatePedestrianLOD` se ejecuta en BeginPlay y luego con un temporizador cíclico cada `PedLODInterval` (0,25 s). Calcula `DriftOffset` = viento × `PedWindFactor` × intervalo y llama a `LODUpdate` en cada peatón con `PedActiveRadius` (3500).
+  - Verificado en PIE con `PedestrianCount` = 1000: se crean 997. En una muestra de 60, los 3 que están a menos de 35 m están activos y visibles, y los 57 lejanos inactivos y ocultos. Uno inactivo se desplazó (−123, −293) en 1,5 s. Sin errores.
+  - Por densidad salen unos 37 activos a la vez. **No se ha podido medir la mejora real de FPS**: el editor en segundo plano va limitado a 3 FPS.
+  — Siguiente paso: el usuario comprueba el rendimiento; después, H10.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
