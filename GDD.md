@@ -8,9 +8,9 @@
 
 | Campo | Valor |
 |---|---|
-| Hito activo | **H2 — Sistema de viento** |
+| Hito activo | **H3 — Paraguas como vela** |
 | Proyecto | `ShiftingWinds.uproject` en `C:\Jerónimo\02_Videojuegos\Unreal\ShiftingWinds` |
-| Siguiente tarea | H2 implementado: falta que el usuario lo vea en pantalla (flecha en el HUD y en el mundo, tecla F). Si va bien, pasar a H3 |
+| Siguiente tarea | H3 implementado: el usuario tiene que probarlo y confirmar el método de aplicación (asignar `Velocity`) para registrarlo en §8. Después, H4 |
 | Bloqueos | Ninguno |
 | Última actualización | 2026-11-16 |
 
@@ -129,14 +129,14 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 - [x] `BP_WindManager` (actor único en el nivel, o componente en GameState): dirección, fuerza, temporizador aleatorio, transición
 - [x] Cambio aleatorio con `MinAngleChange` y `TransitionTime`
 - [x] Evento `OnWindChanged`
-- [x] Debug: flecha de viento en HUD y en el mundo; tecla de debug para forzar un cambio *(la tecla, sin probar a mano)*
+- [x] Debug: flecha de viento en HUD y en el mundo; tecla de debug para forzar un cambio
 - **Hecho cuando:** el viento cambia solo a intervalos aleatorios y se ve en el debug (todavía no afecta al personaje).
 
 ### H3 — Paraguas como vela
-- [ ] Aplicar el modelo de §4.3 al movimiento del personaje
+- [x] Aplicar el modelo de §4.3 al movimiento del personaje
 - [ ] (Opcional) `C_UmbrellaCatch` como curva
-- [ ] Debug: flechas de `Facing`, `WindVel` y velocidad final
-- [ ] Decidir y registrar en §8 el método de aplicación (asignar Velocity o alternativa)
+- [x] Debug: flechas de `Facing`, `WindVel` y velocidad final
+- [ ] Decidir y registrar en §8 el método de aplicación (asignar Velocity o alternativa) *(implementado: asignar Velocity; pendiente de confirmación del usuario)*
 - **Hecho cuando:** con el viento a favor se nota la aceleración, de cara se frena o se retrocede, y de lado hay desvío.
 
 ### H4 — Legibilidad del viento
@@ -207,6 +207,19 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   - Verificado en PIE: cambios a los ~6 s y ~8 s, giros de −167°, −147° y +96° (siempre ≥ 60°), transición completada en ~0,3 s, HUD enlazado al WindManager, sin errores de Blueprint.
   — Problemas: la tecla F y el aspecto visual de las flechas no se pueden comprobar desde el agente.
   — Siguiente paso: el usuario revisa las flechas y la tecla F; después, H3.
+- **2026-11-16** — El usuario confirma que H2 va bien. H3 implementado vía Unreal MCP:
+  - En el Tick de `BP_PlayerCharacter` se aplica la fórmula de §4.3 tal cual:
+    - `Catch = Lerp(SideCatch, 1, |Dot(Facing, WindDir)|)`
+    - `WindVel = WindDir × WindStrength × Catch` (se guarda en la variable `WindVel`)
+    - `Target = Facing × BaseSpeed + WindVel`
+    - `Velocity = VInterpTo(Velocity, Target, dt, Responsiveness)`
+  - El resultado se asigna a la `Velocity` del CharacterMovementComponent (el método recomendado en §4.3). Para que el CMC no la frene, `GroundFriction`, `BrakingDecelerationWalking` y `BrakingFrictionFactor` están a 0. Ya no se usa `AddMovementInput`.
+  - El personaje busca el `BP_WindManager` en BeginPlay; si no hay ninguno, el viento vale 0.
+  - Debug, desde 100 uu por encima del personaje y activable con `bShowDebug`: flecha verde = `Facing` (150 uu), cian = `WindVel` × 0,5, amarilla = velocidad final × 0,5. `TargetDir` y `bShowDebug` son ahora editables por instancia.
+  - Verificado en PIE con fuerza 300: a favor, 700 uu/s; de cara, 100 uu/s hacia delante (frena; con fuerza > 400 retrocedería, pero `bVaryStrength` está desactivado); lateral, 400 hacia delante + 120 de deriva (418 uu/s). Sin errores de Blueprint.
+  - `C_UmbrellaCatch` (opcional) no se ha hecho; `Catch` usa el Lerp lineal.
+  — Problemas: ninguno técnico. La sensación de juego queda para el playtest del usuario.
+  — Siguiente paso: el usuario prueba H3 y confirma el método de aplicación (asignar `Velocity`) para registrarlo como D10; después, H4.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
