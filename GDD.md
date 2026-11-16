@@ -377,6 +377,11 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
     - Sin errores de Blueprint.
   — Problemas: añadir componentes al generador deja la instancia del mapa sin el material nuevo; hay que recolocarla (le pasó a `BorderWalls` y a `Manholes`).
   — Siguiente paso: el usuario prueba; después, H9.
+- **2026-11-17** — Valoración del usuario: las alcantarillas funcionan, pero hay pocas y están muy pegadas a los edificios. Ajuste en `BP_CityGenerator` (CDO e instancia):
+  - `ManholeChance` 0,25 → 0,6.
+  - `ManholeEdgeMargin` 120 → 300, que limita la desviación a ±100 uu del centro de la calle.
+  - Resultado: 118 alcantarillas (antes 48), con una desviación máxima de 99 uu. Comprobado con captura cenital.
+  — Siguiente paso: el usuario prueba; después, H9.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
