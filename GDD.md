@@ -10,7 +10,7 @@
 |---|---|
 | Hito activo | **H7 — Ciudad: blockout del mapa grande** |
 | Proyecto | `ShiftingWinds.uproject` en `C:\Jerónimo\02_Videojuegos\Unreal\ShiftingWinds` |
-| Siguiente tarea | H7 implementado: el usuario recorre `L_City` (ahora el mapa por defecto) y valora la ciudad, los bordes envolventes y el `TimeLimit`. Después, H8 (alcantarillas) |
+| Siguiente tarea | H7 hecho y valorado por el usuario. Falta que pruebe el muro translúcido de los bordes; después, H8 (alcantarillas) |
 | Bloqueos | Ninguno |
 | Última actualización | 2026-11-16 |
 
@@ -168,7 +168,7 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 
 ### H7 — Ciudad: blockout del mapa grande
 - [x] Mapa `L_City`: calles en cuadrícula con manzanas de edificios-cubo bajos (D12, D15), salida y meta lejanas
-- [x] Bordes envolventes (D17): al salir por un lado se aparece por el contrario *(funciona técnicamente; falta probar si se siente bien)*
+- [x] Bordes envolventes (D17): al salir por un lado se aparece por el contrario, con un muro translúcido que marca el borde
 - [x] Obstáculos fijos placeholder: papeleras y buzones *(como instancias del generador, no como `BP_StreetProp`)*
 - [x] Comprobar que D10 (asignar `Velocity`) se comporta bien contra paredes (deslizamiento, sin atravesar ni engancharse)
 - [x] Comprobar que la cámara sigue viendo al jugador entre edificios *(los edificios son bajos; comprobado con una captura desde el ángulo de juego)*
@@ -347,6 +347,12 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
     - La meta podría quedar dentro de un edificio si se cambia la semilla (ahora está en un cruce).
     - `TimeLimit` = 90 s sin ajustar para la ciudad.
   — Siguiente paso: el usuario recorre la ciudad; después, H8.
+- **2026-11-16** — Valoración del usuario: la ciudad se juega bien; de momento el tiempo y el tamaño están bien. El teletransporte sin referencia visual resultaba raro, así que se añade un muro en los bordes:
+  - `Materials/M_BorderWall`: translúcido, unlit y de dos caras. Parámetros `Color` (azul claro) y `Opacity` (0,25).
+  - `BP_CityGenerator.BorderWalls`: 4 instancias de cubo justo en ±`HalfSize`, sin colisión ni sombra. Parámetros nuevos `BorderWallHeight` (400) y `BorderWallThickness` (10).
+  - Hubo que recolocar el generador en `L_City` (`BP_CityGenerator_C_1`) porque la instancia antigua no recogía el componente nuevo.
+  - Verificado con captura (franja azul translúcida en el borde) y en PIE: el jugador atraviesa el muro y aparece al otro lado, sin errores.
+  — Siguiente paso: H8.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
