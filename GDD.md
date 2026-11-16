@@ -8,9 +8,9 @@
 
 | Campo | Valor |
 |---|---|
-| Hito activo | **H8 — Alcantarillas** |
+| Hito activo | **H9 — Peatones empujados por el viento** |
 | Proyecto | `ShiftingWinds.uproject` en `C:\Jerónimo\02_Videojuegos\Unreal\ShiftingWinds` |
-| Siguiente tarea | H8 implementado: el usuario prueba si las alcantarillas son justas (tamaño, cantidad, radio de caída). Después, H9 (peatones) |
+| Siguiente tarea | H9 implementado: el usuario prueba cómo se sienten los peatones y sus empujones. Después, H10 (objetos voladores) |
 | Bloqueos | Ninguno |
 | Última actualización | 2026-11-16 |
 
@@ -95,6 +95,11 @@ Todos los parámetros viven en un struct o Data Asset (`DA_GameTuning`) para pod
 | TimeLimit | 90 s | Tiempo para llegar a la meta (H6; provisional, se ajusta con la ciudad) |
 | ManholeFallRadius | 55 uu | Distancia en planta del centro del jugador al centro de la alcantarilla para caer (el agujero visible mide 80 uu de radio) (H8) |
 | FallDuration / FallRestartDelay | 0,7 s / 1,5 s | Animación de caída y espera hasta el reinicio automático (H8) |
+| PushDecay | 3 | Amortiguación del empuje externo `PushVel` del jugador (H9) |
+| PedestrianCount | 40 | Peatones creados al empezar (H9) |
+| PedWalkSpeed / PedWindFactor | 120 uu/s / 0,6 | Paseo propio y fracción de la velocidad del viento que arrastra a los peatones (H9) |
+| PedTurnMin / Max | 2 s / 5 s | Cada cuánto cambia de dirección un peatón (H9) |
+| PedPushSpeed / PedPushCooldown | 450 uu/s / 0,6 s | Empujón al jugador al chocar y espera entre empujones del mismo peatón (H9) |
 | ChangeIntervalMin / Max | 3 s / 8 s | |
 | MinAngleChange | 60° | |
 | TransitionTime | 0.3 s | |
@@ -183,9 +188,9 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 - **Hecho cuando:** dejarse llevar por el viento cerca de una alcantarilla puede costar la partida.
 
 ### H9 — Peatones empujados por el viento
-- [ ] `BP_Pedestrian`: personas que el viento arrastra; al chocar empujan al jugador sin matarlo
-- [ ] Sistema de **empuje externo** en el jugador, compatible con D10: un término `PushVel` que se suma a la velocidad objetivo y se amortigua con el tiempo
-- [ ] Parámetros de empuje en `DA_GameTuning`
+- [x] `BP_Pedestrian`: personas que el viento arrastra; al chocar empujan al jugador sin matarlo
+- [x] Sistema de **empuje externo** en el jugador, compatible con D10: un término `PushVel` que se suma a la velocidad objetivo y se amortigua con el tiempo
+- [x] Parámetros de empuje en `DA_GameTuning`
 - **Hecho cuando:** los peatones se mueven con el viento y chocar con ellos desvía al jugador de forma legible.
 
 ### H10 — Objetos voladores
@@ -382,6 +387,25 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   - `ManholeEdgeMargin` 120 → 300, que limita la desviación a ±100 uu del centro de la calle.
   - Resultado: 118 alcantarillas (antes 48), con una desviación máxima de 99 uu. Comprobado con captura cenital.
   — Siguiente paso: el usuario prueba; después, H9.
+- **2026-11-17** — El usuario da el visto bueno a H8. H9 implementado vía Unreal MCP:
+  - **Empuje externo** en `BP_PlayerCharacter`:
+    - Variable `PushVel` y función `ApplyPush(Impulse)`, que suma el impulso (solo en XY) a `PushVel` y también directamente a la `Velocity` del CMC para que el golpe se note al instante.
+    - En el Tick: `Target = Facing·BaseSpeed + WindVel + PushVel`, y después `PushVel` se amortigua hacia 0 con `VInterpTo(PushDecay)`. Es compatible con D10 y se reutilizará en H10.
+    - Al reescribir el EventGraph hay que reconectar a mano el `CreateEvent` → `HandleWindChanged`; el DSL no lo deja conectado.
+  - **`BP_Pedestrian`** (Character):
+    - Cápsula de 30×80, cuerpo cilíndrico y cabeza esférica con `MI_Pedestrian` (morado), sin colisión en las mallas.
+    - CMC sin fricción ni frenado, con `bRunPhysicsWithNoController` y sin controlador (`AutoPossessAI` = Disabled).
+    - En el Tick: cambia de dirección al azar cada 2–5 s y su velocidad se interpola hacia `WalkDir·PedWalkSpeed + WindDir·WindStrength·PedWindFactor`. Mira hacia donde se mueve.
+    - Si el jugador está a menos de 85 uu en planta y ha pasado el cooldown, llama a `ApplyPush` con la dirección peatón → jugador × `PedPushSpeed`.
+    - Envuelve en los bordes igual que el jugador.
+  - **Aparición:** `BP_CityGenerator` crea `PedestrianCount` peatones en BeginPlay, en posiciones aleatorias sobre las líneas de calle interiores (desviadas hasta ±2 m) y a más de `ManholeSafeRadius` de la salida. Los peatones no caen en las alcantarillas.
+  - Verificado en PIE:
+    - Aparecen 40 peatones.
+    - Uno se desplaza unos (−273, −275) en 1,5 s con el viento a −161° y fuerza 328.
+    - En 2 de 3 contactos forzados, el peatón registra el empujón y el jugador sale desplazado.
+    - Sin errores de Blueprint.
+    - Con el editor en segundo plano a 3 FPS, `PushVel` vuelve a 0 en un solo frame (VInterpTo con dt·velocidad ≥ 1); a 60 FPS dura unos 0,3 s.
+  — Siguiente paso: el usuario prueba; después, H10.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
