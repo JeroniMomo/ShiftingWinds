@@ -8,9 +8,9 @@
 
 | Campo | Valor |
 |---|---|
-| Hito activo | **H7 — Ciudad: blockout del mapa grande** |
+| Hito activo | **H8 — Alcantarillas** |
 | Proyecto | `ShiftingWinds.uproject` en `C:\Jerónimo\02_Videojuegos\Unreal\ShiftingWinds` |
-| Siguiente tarea | H7 hecho y valorado por el usuario. Falta que pruebe el muro translúcido de los bordes; después, H8 (alcantarillas) |
+| Siguiente tarea | H8 implementado: el usuario prueba si las alcantarillas son justas (tamaño, cantidad, radio de caída). Después, H9 (peatones) |
 | Bloqueos | Ninguno |
 | Última actualización | 2026-11-16 |
 
@@ -93,6 +93,8 @@ Todos los parámetros viven en un struct o Data Asset (`DA_GameTuning`) para pod
 | UmbrellaShakeAmp / Freq | 6° / 12 Hz | Temblor del paraguas, escalado por `Catch` × fuerza relativa (H4) |
 | bVaryStrength | false | Si está activo, cada cambio elige fuerza en `[StrengthMin, StrengthMax]` (H2) |
 | TimeLimit | 90 s | Tiempo para llegar a la meta (H6; provisional, se ajusta con la ciudad) |
+| ManholeFallRadius | 55 uu | Distancia en planta del centro del jugador al centro de la alcantarilla para caer (el agujero visible mide 80 uu de radio) (H8) |
+| FallDuration / FallRestartDelay | 0,7 s / 1,5 s | Animación de caída y espera hasta el reinicio automático (H8) |
 | ChangeIntervalMin / Max | 3 s / 8 s | |
 | MinAngleChange | 60° | |
 | TransitionTime | 0.3 s | |
@@ -175,9 +177,9 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 - **Hecho cuando:** se puede recorrer la ciudad de la salida a la meta con el viento en contra, a favor y de lado.
 
 ### H8 — Alcantarillas
-- [ ] `BP_Manhole`: alcantarilla abierta; si el jugador entra, cae y se reinicia el nivel (D13)
-- [ ] Feedback de caída (animación o sonido simple) antes del reinicio
-- [ ] Colocar alcantarillas en `L_City` donde el viento lateral sea peligroso
+- [x] Alcantarilla abierta; si el jugador entra, cae y se reinicia el nivel (D13) *(dentro de `BP_CityGenerator`, no como `BP_Manhole` suelto)*
+- [x] Feedback de caída (animación o sonido simple) antes del reinicio
+- [x] Colocar alcantarillas en `L_City` donde el viento lateral sea peligroso *(en las calles, al azar con semilla y fuera de las zonas seguras de salida y meta)*
 - **Hecho cuando:** dejarse llevar por el viento cerca de una alcantarilla puede costar la partida.
 
 ### H9 — Peatones empujados por el viento
@@ -354,6 +356,27 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   - Verificado con captura (franja azul translúcida en el borde) y en PIE: el jugador atraviesa el muro y aparece al otro lado, sin errores.
   — Siguiente paso: H8.
 - **2026-11-16** — A petición del usuario, el indicador de meta deja de usar el atajo por los bordes y apunta en línea recta (D18 actualizado). Interruptor nuevo `bMarkerUsesWrap` (false) en `BP_HUD_Paraguas`. Verificado con captura en PIE desde (−15000, 6400): flecha hacia +X con "210 m", en lugar de unos 106 m por el borde. — Siguiente paso: H8.
+- **2026-11-16** — H8 implementado vía Unreal MCP:
+  - **Colocación**, en `BP_CityGenerator`:
+    - Componente ISM `Manholes`: discos de `MI_Manhole` (casi negro), sin colisión.
+    - Array `ManholeLocations`.
+    - Parámetros de la categoría *Ciudad*: `ManholeChance` 0,25, `ManholeRadius` 80, `ManholeEdgeMargin` 120, `ManholeSafeRadius` 800.
+    - Por cada tramo de calle interior, en las dos orientaciones y sin contar la línea del borde, hay un 25 % de probabilidad de alcantarilla: posición aleatoria a lo largo del tramo y desviada del centro de la calle hasta `StreetWidth/2 − 120`.
+    - Se descartan las que caen a menos de 800 uu de la PlayerStart o de la meta, que el script de construcción busca con `GetActorOfClass`.
+    - Con semilla 7 salen 48 alcantarillas.
+    - El script de construcción se dividió en `BuildCity` / `BuildCityContent` para poder buscar antes la salida y la meta.
+  - **Caída:**
+    - En el Tick del generador, si el centro del jugador queda a menos de `ManholeFallRadius` (55) de una alcantarilla, se llama a `BP_GM_Paraguas.PlayerFell` y el generador anima al jugador: baja 2,5 m hacia el centro y se encoge a 0,3 en `FallDuration` (0,7 s).
+    - `PlayerFell` = `EndGame(false)` + `bFell` + sonido de ráfaga con pitch 0,45 + temporizador `RestartLevel` (`FallRestartDelay` 1,5 s), que recarga el nivel solo.
+  - **HUD:** "TE HAS CAIDO" en rojo, sin pista de reinicio porque el reinicio es automático.
+  - Se volvió a recolocar el generador (`BP_CityGenerator_C_2`) para que la instancia recogiera el material del componente nuevo.
+  - Verificado en PIE:
+    - Caminando hacia una alcantarilla, cae a 50 uu del centro y termina en z = −249 con escala 0,3.
+    - Captura con "TE HAS CAIDO".
+    - A los ~2 s el nivel se reinicia con el tiempo de nuevo a 87 s.
+    - Sin errores de Blueprint.
+  — Problemas: añadir componentes al generador deja la instancia del mapa sin el material nuevo; hay que recolocarla (le pasó a `BorderWalls` y a `Manholes`).
+  — Siguiente paso: el usuario prueba; después, H9.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
