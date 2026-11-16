@@ -245,6 +245,10 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
     - Sin errores de Blueprint, Niagara ni audio.
   — Problemas: desde el agente no se puede ver ni oír el resultado. Para evaluar el criterio de H4 (sin debug) hay que desactivar `bShowDebug` en el personaje y en el WindManager; el HUD de debug no tiene interruptor (se puede quitar del GameMode).
   — Siguiente paso: el usuario lo prueba y ajusta; después, H5.
+- **2026-11-16** — Correcciones de H4 tras la prueba del usuario:
+  - Las rayas no seguían al viento: `AddVelocity` tenía `Rotation Mode = Default` y giraba la velocidad con la rotación del componente, que va pegado al personaje. Se cambió a `None`; ahora la velocidad es la del viento en coordenadas de mundo.
+  - Debug desactivado por defecto: `bShowDebug = false` en `BP_PlayerCharacter`, `BP_WindManager` (CDO e instancia del mapa) y en el nuevo interruptor `bShowDebug` de `BP_HUD_Paraguas`. Los tres son editables por instancia para volver a encenderlos.
+  — Siguiente paso: el usuario comprueba las rayas; después, H5.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
