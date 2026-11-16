@@ -163,6 +163,7 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 - [x] Temporizador con tiempo límite (`TimeLimit` en `DA_GameTuning`), visible en el HUD *(dibujado en `BP_HUD_Paraguas` con Canvas, no en un `WBP_HUD`)*
 - [x] Pantallas mínimas de victoria y derrota (tiempo agotado), con reinicio del nivel (D13)
 - [x] Salida y meta colocadas en `L_TestWind` para probar
+- [x] Indicador de meta en pantalla (D18), añadido a petición del usuario
 - **Hecho cuando:** se puede ganar llegando a la meta y perder si se acaba el tiempo, y en ambos casos se puede reiniciar.
 
 ### H7 — Ciudad: blockout del mapa grande
@@ -216,6 +217,7 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 | D15 | 2026-11-16 | **Edificios:** planta de 5 a 10 veces el ancho del jugador (≈ 340–680 uu de lado; la cápsula mide 68 uu) y **bajos, como un corte en sección**, para no tapar al jugador con la cámara |
 | D16 | 2026-11-16 | Los edificios **no hacen de escudo** contra el viento; el viento sigue siendo global (D3). Se replantea si queda mal |
 | D17 | 2026-11-16 | *(Provisional, hay que probarlo)* **Bordes del mapa:** al llegar a un borde, el jugador aparece en el borde contrario (mapa envolvente) |
+| D18 | 2026-11-16 | **Indicador de meta en pantalla:** flecha en el borde que apunta a la meta cuando está fuera de pantalla, y marcador sobre ella cuando se ve; los dos con la distancia en metros |
 
 ## 9. Registro de sesiones
 > Formato: fecha — qué se hizo — problemas — siguiente paso.
@@ -314,6 +316,14 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
     - Sin errores de Blueprint. El reinicio con tecla no se ha podido pulsar desde el agente.
   - `RemainingTime` es editable por instancia (se usó para la prueba).
   — Siguiente paso: el usuario prueba H6; después, H7 (blockout de la ciudad).
+- **2026-11-16** — Indicador de meta (D18) en `BP_HUD_Paraguas`, función `DrawGoalMarker`:
+  - Busca la `BP_Goal` en BeginPlay (`GoalRef`).
+  - Proyecta un punto 6,5 m por encima de la meta con `ProjectWorldToScreen`.
+    - Si cae dentro de la pantalla (con un margen de 60 px), dibuja un triángulo amarillo encima.
+    - Si no, dibuja una flecha amarilla en el borde, en la dirección jugador → meta pasada a pantalla (la cámara no gira: arriba = +X del mundo), recortada a un rectángulo a 70 px del borde.
+  - Los dos muestran la distancia en metros.
+  - Verificado con captura de pantalla en PIE: flecha arriba a la derecha con "79 m", temporizador y rayas visibles, sin errores. Desde ahora `CaptureEditorImage` funciona durante PIE y sirve para comprobaciones visuales.
+  — Siguiente paso: el usuario prueba; después, H7.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
