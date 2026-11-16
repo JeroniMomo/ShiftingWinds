@@ -1,0 +1,20 @@
+# Unreal Engine
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+Build/
+.vs/
+.vscode/
+.idea/
+*.sln
+*.suo
+*.VC.db
+*.opendb
+
+# Plugins compilados
+Plugins/**/Binaries/
+Plugins/**/Intermediate/
+
+# Claude Code local
+.claude/settings.local.json

@@ -1,0 +1,196 @@
+# GDD — Shifting Winds (título provisional)
+
+> **Para agentes:** este documento es la fuente de verdad del proyecto. Al empezar una sesión, lee primero **§0 Estado actual** y **§9 Registro de sesiones**. Al terminar, actualízalos. No tomes decisiones de diseño nuevas sin preguntar al usuario: propónlas y regístralas en **§8 Decisiones** solo cuando estén confirmadas.
+
+---
+
+## 0. Estado actual
+
+| Campo | Valor |
+|---|---|
+| Hito activo | **H1 — Movimiento constante y apuntado** |
+| Proyecto | `ShiftingWinds.uproject` en `C:\Jerónimo\02_Videojuegos\Unreal\ShiftingWinds` |
+| Siguiente tarea | H1: placeholders de `BP_PlayerCharacter` (cápsula + cono) y Enhanced Input |
+| Bloqueos | Ninguno |
+| Última actualización | 2026-11-16 |
+
+---
+
+## 1. Resumen
+
+- **Jam / tema:** game jam con tema *shift*, interpretado como *wind shift* (cambio de viento).
+- **Motor:** Unreal Engine 5.8, solo **Blueprints**.
+- **Género:** acción/habilidad top-down en 3D.
+- **Premisa:** un personaje con un paraguas abierto avanza sin parar hacia donde apunta. Un viento global cambia de dirección sin avisar y empuja el paraguas como si fuera una vela. El jugador tiene que leer el viento y corregir el rumbo para avanzar.
+- **Alcance actual:** solo la mecánica básica en un mapa abierto de prueba. El objetivo de partida (probablemente llegar a un punto en un tiempo límite) se decidirá cuando el movimiento resulte divertido.
+
+## 2. Pilares
+
+1. **Una sola decisión, bien sentida:** el jugador solo elige hacia dónde apuntar. Toda la profundidad sale de cómo interactúa eso con el viento.
+2. **El viento se lee:** aunque los cambios no se avisan, el estado actual del viento tiene que entenderse de un vistazo (VFX, SFX y animación).
+3. **Adaptarse, no memorizar:** los cambios son aleatorios, así que la habilidad está en reaccionar.
+
+## 3. Controles
+
+| Acción | Teclado + ratón | Mando |
+|---|---|---|
+| Apuntar / dirección | Posición del cursor proyectada sobre el suelo | Stick izquierdo |
+| (Futuro) Cerrar paraguas | Por definir | Por definir |
+
+- Si el stick está en reposo (dentro de la zona muerta), se **mantiene la última dirección**.
+- El personaje **gira hacia la dirección objetivo con una velocidad de giro limitada** (`TurnRate`), así que no hay giros instantáneos.
+- Se usa **Enhanced Input** (IA_Aim con dos fuentes; el cambio entre ratón y mando es automático según el último dispositivo usado).
+
+## 4. Mecánica principal
+
+### 4.1 Movimiento constante
+- El personaje **siempre avanza** en su dirección de encaramiento (`Facing`) a `BaseSpeed`.
+- El paraguas está siempre abierto y apunta en la misma dirección que `Facing`.
+- El movimiento ocurre en el plano XY, sin salto ni gravedad relevante.
+
+### 4.2 Viento global
+- Hay **un único vector de viento para todo el mapa**: `WindDir` (unitario, XY) × `WindStrength`.
+- **Cambios aleatorios sin aviso previo:**
+  - El siguiente cambio llega tras un intervalo aleatorio en `[ChangeIntervalMin, ChangeIntervalMax]`.
+  - La nueva dirección es aleatoria, pero se aleja al menos `MinAngleChange` grados de la actual, para que el cambio se note siempre.
+  - La transición dura `TransitionTime` (corta, ~0.3 s): es brusca pero no instantánea en un frame.
+  - `WindStrength` puede variar opcionalmente en `[StrengthMin, StrengthMax]`.
+- Se emite el evento `OnWindChanged(NewDir, NewStrength)` para enganchar VFX, SFX, cámara, etc.
+
+### 4.3 Paraguas como vela (modelo de fuerza)
+El paraguas recoge viento según su ángulo respecto al viento:
+
+- **Viento por la espalda** (el paraguas apunta en el mismo sentido que el viento): empuje a favor, **aceleras**.
+- **Viento de cara:** empuje en contra, **frenas, y si el viento es fuerte retrocedes**.
+- **Viento lateral:** el paraguas queda de canto y recoge menos viento, pero **te desvía**.
+
+**Fórmula inicial** (todos los valores son ajustables):
+
+```
+d        = Dot(Facing, WindDir)                 // -1 de cara, 0 lateral, +1 por la espalda
+Catch    = Lerp(SideCatch, 1.0, Abs(d))         // cuánto viento recoge el paraguas (curva opcional)
+WindVel  = WindDir * WindStrength * Catch
+Target   = Facing * BaseSpeed + WindVel
+Velocity = VInterpTo(Velocity, Target, DeltaTime, Responsiveness)   // inercia
+```
+
+- `SideCatch` (p. ej. 0.4) controla cuánto desvía el viento lateral.
+- Se puede sustituir `Catch` por un **Curve Float** (`C_UmbrellaCatch`, entrada = ángulo de 0 a 180°) para afinar sin tocar nodos.
+- **Implementación recomendada:** asignar la `Velocity` del CharacterMovementComponent en cada Tick con el resultado de arriba, en lugar de `AddForce`, porque así no hay problemas con la fricción del suelo y el ajuste es más predecible. Si da problemas con colisiones, la alternativa es `AddMovementInput(Facing)` + velocidad del viento sumada aparte. La elección final se registra en §8.
+
+### 4.4 Parámetros de ajuste (un solo sitio)
+Todos los parámetros viven en un struct o Data Asset (`DA_GameTuning`) para poder ajustarlos en playtest sin buscar por los Blueprints.
+
+| Parámetro | Valor inicial | Notas |
+|---|---|---|
+| BaseSpeed | 400 uu/s | Velocidad propia del personaje |
+| TurnRate | 270 °/s | Velocidad de giro hacia la dirección apuntada |
+| Responsiveness | 4 | Interpolación de la velocidad (inercia) |
+| WindStrength / Min / Max | 300 / 200 / 550 | Con más de BaseSpeed, el viento de cara te hace retroceder |
+| SideCatch | 0.4 | Viento recogido de canto |
+| ChangeIntervalMin / Max | 3 s / 8 s | |
+| MinAngleChange | 60° | |
+| TransitionTime | 0.3 s | |
+
+## 5. Cámara y mundo
+- Cámara top-down con ángulo fijo (~-60° de pitch) en SpringArm, **sin rotación**, para que el jugador tenga referencias de dirección estables. Seguimiento suave (`CameraLag`).
+- **Mapa de prueba:** plano grande y abierto en todas direcciones, con una cuadrícula o props repetidos para percibir la velocidad y la deriva. Los límites se resuelven más adelante; de momento, paredes invisibles lejanas.
+
+## 6. Legibilidad del viento (crítico, porque no hay aviso)
+Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** y notar el cambio **en el instante**:
+- **VFX:** partículas o rayas de viento Niagara alrededor de la cámara que se orientan con `WindDir`. Hojas o papeles arrastrados.
+- **Personaje:** el paraguas se inclina o tiembla según `Catch` y el lado del viento. Ropa o bufanda ondeando.
+- **SFX:** ráfaga (*whoosh*) en `OnWindChanged` y loop de viento cuyo volumen sigue a `WindStrength`.
+- **Debug (desde H2):** flecha en el HUD y `DrawDebugArrow` con el viento y la velocidad final. Se decidirá en playtest si alguna versión de la flecha se queda en el juego final.
+
+## 7. Hitos
+
+> Marca `[x]` al completar. Cada hito acaba con una prueba jugable. No avances de hito con el anterior roto.
+
+### H0 — Setup del proyecto
+- [x] Proyecto UE 5.8 Blueprint creado (`ShiftingWinds`). Si viene de la plantilla Top Down, hay que quitar el click-to-move.
+- [x] Estructura de carpetas (§10) y convenciones de nombres
+- [x] Control de versiones (git + LFS local, sin remoto)
+- [x] Mapa `L_TestWind`: suelo grande con cuadrícula, iluminación básica
+- [x] GameMode `BP_GM_Paraguas` con pawn y controller propios
+- **Hecho cuando:** se abre el mapa, se pulsa Play y aparece el pawn con la cámara top-down.
+
+### H1 — Movimiento constante y apuntado
+- [ ] `BP_PlayerCharacter`: malla placeholder (cápsula) + paraguas placeholder (cono) en la dirección de `Facing`
+- [ ] Enhanced Input: `IMC_Default`, `IA_Aim` (ratón y stick)
+- [ ] Apuntado con ratón: proyección del cursor al plano del suelo
+- [ ] Apuntado con mando: stick con zona muerta; mantiene la última dirección
+- [ ] Giro limitado por `TurnRate`; avance constante a `BaseSpeed`
+- [ ] Cámara SpringArm fija con lag
+- [ ] `DA_GameTuning` creado con los parámetros de §4.4
+- **Hecho cuando:** con ratón y con mando, el personaje avanza sin parar y gira con suavidad hacia donde apuntas.
+
+### H2 — Sistema de viento
+- [ ] `BP_WindManager` (actor único en el nivel, o componente en GameState): dirección, fuerza, temporizador aleatorio, transición
+- [ ] Cambio aleatorio con `MinAngleChange` y `TransitionTime`
+- [ ] Evento `OnWindChanged`
+- [ ] Debug: flecha de viento en HUD y en el mundo; tecla de debug para forzar un cambio
+- **Hecho cuando:** el viento cambia solo a intervalos aleatorios y se ve en el debug (todavía no afecta al personaje).
+
+### H3 — Paraguas como vela
+- [ ] Aplicar el modelo de §4.3 al movimiento del personaje
+- [ ] (Opcional) `C_UmbrellaCatch` como curva
+- [ ] Debug: flechas de `Facing`, `WindVel` y velocidad final
+- [ ] Decidir y registrar en §8 el método de aplicación (asignar Velocity o alternativa)
+- **Hecho cuando:** con el viento a favor se nota la aceleración, de cara se frena o se retrocede, y de lado hay desvío.
+
+### H4 — Legibilidad del viento
+- [ ] Niagara de rayas de viento ligado a la cámara y orientado con el viento
+- [ ] Reacción del paraguas (inclinación o temblor según `Catch`)
+- [ ] SFX: loop de viento y ráfaga en el cambio
+- [ ] Pequeño feedback de cámara en el cambio (shake leve), opcional
+- **Hecho cuando:** sin el debug, un jugador nuevo sabe hacia dónde sopla el viento y nota cada cambio.
+
+### H5 — Playtest y ajuste (punto de decisión)
+- [ ] Sesiones de juego con el usuario; ajustar `DA_GameTuning`
+- [ ] Anotar en §9 qué se siente bien o mal
+- [ ] **Decisión con el usuario:** ¿la mecánica divierte? Si es así, se define el objetivo y se planifican H6+ (ver §11)
+
+## 8. Decisiones confirmadas
+
+| # | Fecha | Decisión |
+|---|---|---|
+| D1 | 2026-11-16 | UE 5.8, solo Blueprints, top-down |
+| D2 | 2026-11-16 | Movimiento constante hacia la dirección apuntada; el paraguas apunta en la misma dirección |
+| D3 | 2026-11-16 | Viento global único para todo el mapa |
+| D4 | 2026-11-16 | Interacción de tipo **vela**: a favor acelera, de cara frena o empuja atrás, lateral desvía |
+| D5 | 2026-11-16 | Control: **ratón (cursor) + stick de mando**, con velocidad de giro limitada |
+| D6 | 2026-11-16 | Cambios de viento **aleatorios y sin aviso previo** (con transición corta) |
+| D7 | 2026-11-16 | **Cerrar el paraguas queda para más adelante**, fuera de la mecánica básica |
+| D8 | 2026-11-16 | Mapa abierto de prueba; el objetivo de partida se decidirá tras el playtest |
+| D9 | 2026-11-16 | Control de versiones: git + Git LFS local (`.uasset`, `.umap` y binarios fuente en LFS), sin remoto por ahora |
+
+## 9. Registro de sesiones
+> Formato: fecha — qué se hizo — problemas — siguiente paso.
+
+- **2026-11-16** — Creación del GDD y decisiones D1–D8. — Siguiente paso: H0.
+- **2026-11-16** — H0 completado vía Unreal MCP:
+  - Carpetas `Content/Paraguas/*`.
+  - `BP_PlayerCharacter` (Character): `CameraBoom` (SpringArm, 1400 uu, pitch -60°, rotación absoluta, lag 5, sin collision test) + `TopDownCamera`. Cápsula visible en juego como placeholder temporal.
+  - `BP_PC_Paraguas` (PlayerController) y `BP_GM_Paraguas` (GameModeBase) que los usa.
+  - `L_TestWind`, duplicado de la plantilla Basic del motor: suelo `Floor_Grid` escalado a 1000×1000 m con `MI_ProcGrid` (cuadrícula procedural del motor), luz direccional, cielo, niebla y PlayerStart. GameMode override en World Settings.
+  - Project Settings > Maps: `L_TestWind` como mapa de inicio del editor y del juego, y `BP_GM_Paraguas` como GameMode global.
+  - Git + LFS iniciado (D9).
+  — Problemas: `StartPIE` del MCP informa "PIE ended before warmup" aunque la sesión sigue activa (el editor en segundo plano corre a 3 FPS); se verificó con `IsPIERunning`. No se pudo capturar la vista de la cámara de juego, solo el viewport del editor. Los valores de cámara son números fijos en el BP; cuando exista `DA_GameTuning` (H1) se puede decidir si moverlos allí.
+  — Siguiente paso: H1.
+
+## 10. Convenciones técnicas
+- **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
+- **Prefijos:** `BP_` Blueprint, `BPI_` interfaz, `IA_`/`IMC_` input, `DA_` data asset, `S_` struct, `C_` curva, `L_` mapa, `M_`/`MI_` material, `NS_` Niagara, `SFX_` audio, `WBP_` widget.
+- **Blueprints y agentes:** el editor de Unreal tiene instalado un plugin que conecta al agente con el editor mediante un servidor. **El agente crea y edita Blueprints directamente** a través de esa conexión. Antes de trabajar, comprueba que el editor está abierto y el servidor conectado. Si no hay conexión, pídele al usuario que lo arranque; no pases a dar instrucciones manuales sin avisar. Al terminar, el agente actualiza este GDD con lo que quedó hecho.
+- **Tuning:** ningún número mágico en los Blueprints; todo sale de `DA_GameTuning`.
+
+## 11. Preguntas abiertas y backlog (sin decidir)
+- [ ] Duración de la jam y fecha de entrega
+- [ ] ¿Equipo o en solitario? ¿Quién hace el arte y el sonido?
+- [ ] Objetivo de partida (candidato: llegar a un lugar concreto en un tiempo límite)
+- [ ] Acción de **cerrar el paraguas** (propuesta: cerrado, el viento casi no afecta pero vas más lento)
+- [ ] Obstáculos, zonas de refugio contra el viento y peligros (agua, vacío…)
+- [ ] Límites del mapa y estructura (un mapa grande o varios niveles)
+- [ ] Estilo visual y nombre final del juego
+- [ ] ¿Se mantiene alguna flecha de viento en el HUD final?
