@@ -8,9 +8,9 @@
 
 | Campo | Valor |
 |---|---|
-| Hito activo | **H4 — Legibilidad del viento** |
+| Hito activo | **H5 — Playtest y ajuste (punto de decisión)** |
 | Proyecto | `ShiftingWinds.uproject` en `C:\Jerónimo\02_Videojuegos\Unreal\ShiftingWinds` |
-| Siguiente tarea | H4 implementado: el usuario tiene que verlo y oírlo en Play (rayas, paraguas, sonido, shake) y ajustar. Después, H5 (playtest) |
+| Siguiente tarea | H5: el usuario juega, ajusta `DA_GameTuning` y cuenta qué se siente bien o mal; se anota en §9 |
 | Bloqueos | Ninguno |
 | Última actualización | 2026-11-16 |
 
@@ -249,6 +249,7 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   - Las rayas no seguían al viento: `AddVelocity` tenía `Rotation Mode = Default` y giraba la velocidad con la rotación del componente, que va pegado al personaje. Se cambió a `None`; ahora la velocidad es la del viento en coordenadas de mundo.
   - Debug desactivado por defecto: `bShowDebug = false` en `BP_PlayerCharacter`, `BP_WindManager` (CDO e instancia del mapa) y en el nuevo interruptor `bShowDebug` de `BP_HUD_Paraguas`. Los tres son editables por instancia para volver a encenderlos.
   — Siguiente paso: el usuario comprueba las rayas; después, H5.
+- **2026-11-16** — El usuario confirma H4 (las rayas ya siguen al viento). Empieza H5: playtest del usuario. — Siguiente paso: recoger impresiones y ajustes.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
