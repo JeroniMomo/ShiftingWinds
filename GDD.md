@@ -217,7 +217,7 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 | D15 | 2026-11-16 | **Edificios:** planta de 5 a 10 veces el ancho del jugador (≈ 340–680 uu de lado; la cápsula mide 68 uu) y **bajos, como un corte en sección**, para no tapar al jugador con la cámara |
 | D16 | 2026-11-16 | Los edificios **no hacen de escudo** contra el viento; el viento sigue siendo global (D3). Se replantea si queda mal |
 | D17 | 2026-11-16 | *(Provisional, hay que probarlo)* **Bordes del mapa:** al llegar a un borde, el jugador aparece en el borde contrario (mapa envolvente) |
-| D18 | 2026-11-16 | **Indicador de meta en pantalla:** flecha en el borde que apunta a la meta cuando está fuera de pantalla, y marcador sobre ella cuando se ve; los dos con la distancia en metros |
+| D18 | 2026-11-16 | **Indicador de meta en pantalla:** flecha en el borde que apunta a la meta cuando está fuera de pantalla, y marcador sobre ella cuando se ve; los dos con la distancia en metros. Apunta **en línea recta**, sin tener en cuenta el atajo por los bordes envolventes (cambio pedido por el usuario; interruptor `bMarkerUsesWrap` en `BP_HUD_Paraguas`, apagado) |
 
 ## 9. Registro de sesiones
 > Formato: fecha — qué se hizo — problemas — siguiente paso.
@@ -353,6 +353,7 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   - Hubo que recolocar el generador en `L_City` (`BP_CityGenerator_C_1`) porque la instancia antigua no recogía el componente nuevo.
   - Verificado con captura (franja azul translúcida en el borde) y en PIE: el jugador atraviesa el muro y aparece al otro lado, sin errores.
   — Siguiente paso: H8.
+- **2026-11-16** — A petición del usuario, el indicador de meta deja de usar el atajo por los bordes y apunta en línea recta (D18 actualizado). Interruptor nuevo `bMarkerUsesWrap` (false) en `BP_HUD_Paraguas`. Verificado con captura en PIE desde (−15000, 6400): flecha hacia +X con "210 m", en lugar de unos 106 m por el borde. — Siguiente paso: H8.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
