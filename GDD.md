@@ -10,7 +10,7 @@
 |---|---|
 | Hito activo | **H1 — Movimiento constante y apuntado** |
 | Proyecto | `ShiftingWinds.uproject` en `C:\Jerónimo\02_Videojuegos\Unreal\ShiftingWinds` |
-| Siguiente tarea | H1: placeholders de `BP_PlayerCharacter` (cápsula + cono) y Enhanced Input |
+| Siguiente tarea | H1 implementado: falta que el usuario lo pruebe a mano con ratón y con mando. Si va bien, pasar a H2 |
 | Bloqueos | Ninguno |
 | Última actualización | 2026-11-16 |
 
@@ -116,13 +116,13 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 - **Hecho cuando:** se abre el mapa, se pulsa Play y aparece el pawn con la cámara top-down.
 
 ### H1 — Movimiento constante y apuntado
-- [ ] `BP_PlayerCharacter`: malla placeholder (cápsula) + paraguas placeholder (cono) en la dirección de `Facing`
-- [ ] Enhanced Input: `IMC_Default`, `IA_Aim` (ratón y stick)
-- [ ] Apuntado con ratón: proyección del cursor al plano del suelo
-- [ ] Apuntado con mando: stick con zona muerta; mantiene la última dirección
-- [ ] Giro limitado por `TurnRate`; avance constante a `BaseSpeed`
-- [ ] Cámara SpringArm fija con lag
-- [ ] `DA_GameTuning` creado con los parámetros de §4.4
+- [x] `BP_PlayerCharacter`: malla placeholder (cápsula) + paraguas placeholder (cono) en la dirección de `Facing`
+- [x] Enhanced Input: `IMC_Default`, `IA_Aim` (ratón y stick)
+- [x] Apuntado con ratón: proyección del cursor al plano del suelo *(implementado; falta prueba manual)*
+- [x] Apuntado con mando: stick con zona muerta; mantiene la última dirección *(implementado; falta prueba manual)*
+- [x] Giro limitado por `TurnRate`; avance constante a `BaseSpeed`
+- [x] Cámara SpringArm fija con lag
+- [x] `DA_GameTuning` creado con los parámetros de §4.4
 - **Hecho cuando:** con ratón y con mando, el personaje avanza sin parar y gira con suavidad hacia donde apuntas.
 
 ### H2 — Sistema de viento
@@ -178,6 +178,22 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   - Git + LFS iniciado (D9).
   — Problemas: `StartPIE` del MCP informa "PIE ended before warmup" aunque la sesión sigue activa (el editor en segundo plano corre a 3 FPS); se verificó con `IsPIERunning`. No se pudo capturar la vista de la cámara de juego, solo el viewport del editor. Los valores de cámara son números fijos en el BP; cuando exista `DA_GameTuning` (H1) se puede decidir si moverlos allí.
   — Siguiente paso: H1.
+- **2026-11-16** — H1 implementado vía Unreal MCP:
+  - Tuning: `Data/BP_GameTuning` (PrimaryDataAsset con los 11 parámetros de §4.4, por categorías) y `Data/DA_GameTuning` con los valores iniciales. El personaje lo referencia en la variable `Tuning`.
+  - Input:
+    - `IA_Aim` (Axis2D, `Gamepad_Left2D` con DeadZone radial 0.2).
+    - `IA_AimMouse` (Axis2D, `Mouse2D`): solo sirve para detectar que se ha movido el ratón y pasar a modo cursor. Es un cambio de implementación respecto a §3, que hablaba de un único `IA_Aim` con dos fuentes; el cambio automático entre dispositivos se mantiene.
+    - `IMC_Default`: lo añade `BP_PC_Paraguas` en BeginPlay; el controller además muestra el cursor.
+  - Placeholders: `BodyMesh` (cilindro con tamaño de cápsula) y `UmbrellaMesh` (cono con la punta hacia delante), ambos sin colisión. La cápsula de colisión vuelve a estar oculta en juego.
+  - Lógica en el Tick de `BP_PlayerCharacter`:
+    - Si el stick supera la zona muerta, `TargetDir` = dirección del stick (arriba = +X del mundo) y se pasa a modo mando. Si se mueve el ratón, modo cursor.
+    - En modo cursor, el ratón se proyecta al plano horizontal a la altura del personaje y `TargetDir` apunta hacia ese punto.
+    - Si no hay entrada, se mantiene la última `TargetDir`.
+    - El personaje gira hacia `TargetDir` con `RInterpTo_Constant` a `TurnRate` °/s y avanza con `AddMovementInput(Forward)`; `MaxWalkSpeed` = `BaseSpeed` en BeginPlay.
+    - Desactivados `bUseControllerRotationYaw` y `bOrientRotationToMovement`.
+  - Verificado en PIE: avanza a ~400 uu/s y gira 180° en ~0,66 s (≈270°/s), sin errores de Blueprint.
+  — Problemas: no se puede simular ratón ni mando desde el agente, así que el apuntado real está sin probar. El movimiento usa `AddMovementInput` por ahora; el método definitivo se decide en H3 (§4.3).
+  — Siguiente paso: prueba manual del usuario con ratón y mando; después, H2.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
