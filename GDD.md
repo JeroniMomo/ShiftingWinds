@@ -10,7 +10,7 @@
 |---|---|
 | Hito activo | **H4 — Legibilidad del viento** |
 | Proyecto | `ShiftingWinds.uproject` en `C:\Jerónimo\02_Videojuegos\Unreal\ShiftingWinds` |
-| Siguiente tarea | H4: Niagara de rayas de viento, reacción del paraguas, SFX y shake de cámara |
+| Siguiente tarea | H4 implementado: el usuario tiene que verlo y oírlo en Play (rayas, paraguas, sonido, shake) y ajustar. Después, H5 (playtest) |
 | Bloqueos | Ninguno |
 | Última actualización | 2026-11-16 |
 
@@ -88,6 +88,9 @@ Todos los parámetros viven en un struct o Data Asset (`DA_GameTuning`) para pod
 | Responsiveness | 4 | Interpolación de la velocidad (inercia) |
 | WindStrength / Min / Max | 300 / 200 / 550 | Con más de BaseSpeed, el viento de cara te hace retroceder |
 | SideCatch | 0.4 | Viento recogido de canto |
+| UmbrellaTiltMax | 25° | Inclinación máxima del paraguas hacia el lado del viento (H4) |
+| UmbrellaShakeAmp / Freq | 6° / 12 Hz | Temblor del paraguas, escalado por `Catch` × fuerza relativa (H4) |
+| bVaryStrength | false | Si está activo, cada cambio elige fuerza en `[StrengthMin, StrengthMax]` (H2) |
 | ChangeIntervalMin / Max | 3 s / 8 s | |
 | MinAngleChange | 60° | |
 | TransitionTime | 0.3 s | |
@@ -140,10 +143,10 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 - **Hecho cuando:** con el viento a favor se nota la aceleración, de cara se frena o se retrocede, y de lado hay desvío.
 
 ### H4 — Legibilidad del viento
-- [ ] Niagara de rayas de viento ligado a la cámara y orientado con el viento
-- [ ] Reacción del paraguas (inclinación o temblor según `Catch`)
-- [ ] SFX: loop de viento y ráfaga en el cambio
-- [ ] Pequeño feedback de cámara en el cambio (shake leve), opcional
+- [x] Niagara de rayas de viento ligado a la cámara y orientado con el viento *(va pegado al personaje, que es lo que sigue la cámara)*
+- [x] Reacción del paraguas (inclinación o temblor según `Catch`)
+- [x] SFX: loop de viento y ráfaga en el cambio *(placeholders generados por código)*
+- [x] Pequeño feedback de cámara en el cambio (shake leve), opcional
 - **Hecho cuando:** sin el debug, un jugador nuevo sabe hacia dónde sopla el viento y nota cada cambio.
 
 ### H5 — Playtest y ajuste (punto de decisión)
@@ -222,6 +225,26 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   — Problemas: ninguno técnico. La sensación de juego queda para el playtest del usuario.
   — Siguiente paso: el usuario prueba H3 y confirma el método de aplicación (asignar `Velocity`) para registrarlo como D10; después, H4.
 - **2026-11-16** — El usuario confirma el método de aplicación: registrado como D10. H3 cerrado (queda sin hacer la curva opcional `C_UmbrellaCatch`). — Siguiente paso: H4.
+- **2026-11-16** — H4 implementado vía Unreal MCP:
+  - **Rayas de viento:** `VFX/NS_WindStreaks`, a partir de la plantilla de emisor `BlowingParticles`.
+    - Simulación en CPU. Unas 200 partículas/s nacen en una caja de 24×24×3 m alrededor del personaje y viven 1–2 s.
+    - Al nacer reciben `User.WindVelocity` mediante `AddVelocity`; se quitaron gravedad, colisión, drag y `WindForce`.
+    - Sprites finos y largos (3–5 × 60–140 uu), alineados con la velocidad, blancos con alfa 0,35 y el material por defecto.
+    - Componente `WindStreaksFX` en `BP_PlayerCharacter`, que actualiza `User.WindVelocity` = `WindDir × WindStrength` en cada frame.
+  - **Paraguas:** `UmbrellaMesh` gira cada frame.
+    - Yaw = lado del viento (`Dot(Right, WindDir)` × fuerza / `StrengthMax`) × `UmbrellaTiltMax`, más un temblor senoidal de amplitud `UmbrellaShakeAmp` × `Catch` × fuerza relativa, a `UmbrellaShakeFreq`.
+    - Nuevos parámetros en `DA_GameTuning` (ver §4.4).
+  - **SFX:** `Audio/SFX_WindLoop` (6 s, en bucle) y `Audio/SFX_WindGust` (1,4 s).
+    - Son ruido filtrado generado por un script de PowerShell; los `.wav` fuente quedan en `Content/Paraguas/Audio`. El usuario los importó desde el aviso del editor.
+    - Componente `WindAudio` (2D, sin espacializar) con volumen = fuerza / `StrengthMax`, a través de la función `UpdateWindAudio`. Se hizo con un nodo creado a mano porque el DSL elegía la versión de `SetVolumeMultiplier` de SynthComponent.
+  - **Ráfaga y shake:** `BP_PlayerCharacter` se suscribe a `OnWindChanged` en BeginPlay y lo atiende con la función `HandleWindChanged`, que reproduce `SFX_WindGust` con pitch aleatorio entre 0,9 y 1,1 y lanza `BP_CameraShake_WindGust` (Perlin: ±6 uu y ±0,6°, 0,4 s).
+  - Verificado en PIE:
+    - El paraguas se inclina unos ±13° según el lado del viento y tiembla.
+    - Tras un cambio de viento, la inclinación pasa al otro lado.
+    - El volumen del loop queda en 0,55 (300/550).
+    - Sin errores de Blueprint, Niagara ni audio.
+  — Problemas: desde el agente no se puede ver ni oír el resultado. Para evaluar el criterio de H4 (sin debug) hay que desactivar `bShowDebug` en el personaje y en el WindManager; el HUD de debug no tiene interruptor (se puede quitar del GameMode).
+  — Siguiente paso: el usuario lo prueba y ajusta; después, H5.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
