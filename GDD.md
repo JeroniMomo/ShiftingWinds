@@ -8,9 +8,9 @@
 
 | Campo | Valor |
 |---|---|
-| Hito activo | **H13 — Mobiliario arrancable y nuevos objetos voladores** (pendiente de empezar) |
+| Hito activo | Ninguno: H13 cerrado; el siguiente hito está por decidir con el usuario |
 | Proyecto | `ShiftingWinds.uproject` en `C:\Jerónimo\02_Videojuegos\Unreal\ShiftingWinds` |
-| Siguiente tarea | H13: implementar según la especificación del hito (D31–D41), ya cerrada con el usuario |
+| Siguiente tarea | Decidir el siguiente hito con el usuario |
 | Bloqueos | Ninguno |
 | Última actualización | 2026-11-17 |
 
@@ -110,23 +110,32 @@ Todos los parámetros viven en un struct o Data Asset (`DA_GameTuning`) para pod
 | PedWalkSpeed / PedWindFactor | 400* uu/s / 1* | Paseo propio y fracción de la velocidad del viento que arrastra a los peatones (H9; inicial: 120 / 0,6) |
 | PedTurnMin / Max | 2 s / 5 s | Cada cuánto cambia de dirección un peatón (H9) |
 | PedPushSpeed / PedPushCooldown | 600* uu/s / 0,6 s | Empujón al jugador al chocar y espera entre empujones del mismo peatón (H9; inicial: 450) |
+| PedManholeInterval | 0,1 s | Cada cuánto mira un peatón activo si ha pisado una alcantarilla (antes en cada fotograma; rendimiento, H13) |
 | PedActiveRadius / PedLODInterval | 3500 uu / 0,25 s | LOD de peatones: solo se simulan del todo los que están en este radio; se revisa cada intervalo (H9) |
-| DebrisMaxCount | 40* | Número máximo de objetos voladores a la vez (H10; inicial: 20) |
-| DebrisInterval | 0,8 s* | Cada cuánto se intenta crear un objeto (H10; inicial: 1,2) |
+| DebrisMaxCount | 80* | Número máximo de objetos voladores activos a la vez (H10; inicial: 20). Los arrancados (H13) se crean aunque se supere, pero cuentan como activos: mientras haya muchos, no aparecen voladores nuevos |
+| DebrisInterval | 0,5 s* | Cada cuánto se intenta crear un objeto (H10; inicial: 1,2) |
 | DebrisSpawnDistance / DebrisSpread | 2000 / 1500 uu | Aparecen a esta distancia del jugador, en el lado del que sopla el viento, con este desvío lateral (H10) |
 | DebrisHeight | 90 uu | Altura de vuelo (la del jugador, fija por el bloqueo al plano XY) (H10) |
 | DebrisDespawnDistance / DebrisLifetime | 4500 uu / 40 s | Desaparecen al alejarse esta distancia del jugador o al pasar este tiempo (H10) |
 | DebrisWeightLight / Medium / Heavy | 2 / 4 / 6* | Peso de cada tipo; escala el empuje y la masa (H10; inicial: 1 / 2 / 3) |
-| DebrisSpeedLight / Medium / Heavy | 1,7 / 1,3 / 1,0* | Velocidad objetivo respecto a la del viento según el tipo (H10; inicial: 1,4 / 1,0 / 0,7) |
+| DebrisSpeedLight / Medium / Heavy | 1,7 / 1,3 / 1,0* | Velocidad objetivo respecto a la del viento según el tipo (H10; inicial: 1,4 / 1,0 / 0,7). Desde H13, «Heavy» es la tapa de alcantarilla |
 | DebrisWindResponse | 1,5 | Lo rápido que el viento lleva a los objetos a su velocidad objetivo (H10) |
 | DebrisMaxSpeed | 1200 uu/s* | Velocidad máxima de un objeto (H10; inicial: 900) |
 | DebrisMassPerWeight | 10 kg | Masa física por unidad de peso, para los choques entre objetos (H10) |
 | DebrisBounce | 0,7 | Restitución del rebote (0 = sin rebote, 1 = rebote perfecto) (H10) |
 | DebrisPushPerWeight | 350 uu/s* | Empujón al jugador o a un peatón por unidad de peso (H10; inicial: 250) |
 | DebrisHitMinSpeed / DebrisHitCooldown | 100 uu/s / 0,3 s | Velocidad mínima de choque para empujar y espera entre empujones del mismo objeto (H10) |
-| DebrisHugeChance | 0,1 | Probabilidad de que un objeto nuevo sea un contenedor (H11, D26) |
-| DebrisHugeRadius | 200 uu | Radio de la esfera física del contenedor; vuela con el centro a radio + 10 para no tocar el suelo (H11) |
-| DebrisWeightHuge / DebrisSpeedHuge | 10 / 0,6 | Peso (empuje 350 × 10) y velocidad relativa al viento del contenedor (H11) |
+| DebrisHugeChance | 0,1* | Probabilidad de que un objeto nuevo sea un árbol volador (H11, D26; desde H13 es el árbol, D39; inicial: 0,1) |
+| DebrisHugeRadius | 150 uu | Radio de la esfera física y de la copa del árbol volador (3 m de diámetro, D38); vuela con el centro a radio + 10 (H13; antes 200, el contenedor) |
+| DebrisWeightHuge / DebrisSpeedHuge | 10 / 1,0* | Peso (empuje 350 × 10) y velocidad relativa al viento del árbol (H11; inicial: 0,6) |
+| DebrisPushHugeMult | 0,6 | Multiplica el empujón del árbol volador: 350 × 10 × 0,6 = 2100 en vez de 3500 (H13, a petición del usuario) |
+| DebrisBounceHuge | 1,0 | Restitución del árbol contra los edificios; contra lo demás usa `DebrisBounce` (H13, D40) |
+| CoverRollChance | 0,5 | Probabilidad de que una tapa de alcantarilla ruede de canto; si no, gira plana como un disco (H13, D41) |
+| UprootRadius | 3500 uu | Solo se arranca el mobiliario a menos de esta distancia del jugador (H13, D36) |
+| UprootChanceBin / Mailbox / Sign / Tree | 0,4 / 0,25 / 0,2 / 0,1 | Probabilidad de arranque de cada objeto fijo cercano en una ráfaga fuerte (≥ `GustStrongMin`) o de Shift Wind (H13, D36) |
+| DebrisWeightBin / Mailbox / Sign | 4 / 5 / 6 | Peso al volar de lo arrancado; el árbol usa `DebrisWeightHuge` (H13, D39) |
+| DebrisSpeedBin / Mailbox / Sign | 1,3 / 1,15 / 1,0 | Velocidad relativa al viento de lo arrancado (H13; elegidas por peso, entre las de 4 y 6) |
+| CullDistanceProps / Trees / Buildings | 5000 / 6000 / 7000 uu | Distancia a la cámara a partir de la cual no se dibujan las instancias de mobiliario (papeleras, buzones, alcantarillas, señales, tocones y bases), árboles y edificios. Se aplica en BeginPlay (H13, rendimiento). Con la cámara a 14 m y −60° solo se ve hasta unos 30 m |
 | PickupChance / PickupTimeShare | 0,083 / 0,5 | Probabilidad de que un peatón (al aparecer o recolocarse) lleve power-up, y fracción de esos que son de tiempo; el resto son Shift Wind (H12) |
 | PickupTouchRadius | 100 uu | Distancia en planta para coger el power-up de un peatón (H12) |
 | TimeBonus / PopupDuration | 15 s / 1,5 s | Tiempo que suma el power-up y duración del número flotante (H12) |
@@ -240,13 +249,14 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 - [x] Playtest del usuario: los power-ups funcionan (2026-11-17)
 - **Hecho cuando:** se pueden coger los dos power-ups de los peatones, el de tiempo se nota en el contador y Shift Wind permite cambiar el viento a voluntad de forma legible.
 
-### H13 — Mobiliario arrancable y nuevos objetos voladores (pendiente; se hará cuando se recargue el límite de uso)
-- [ ] **Árboles fijos** generados por el mapa, en vertical (sustituyen al contenedor como objeto grande, D31)
-- [ ] **Señales fijas** en la calle, como los árboles (D32)
-- [ ] **Arrancar mobiliario con ráfagas muy fuertes:** árboles, señales, papeleras y buzones pueden arrancarse del suelo y salir volando como el resto de objetos (D33)
-- [ ] El objeto volador «señal» actual pasa a ser una **tapa de alcantarilla** (D34)
-- [ ] Los **objetos grandes rebotan más** contra los edificios (D35)
-- [ ] Probar en PIE, playtest del usuario y ajustar
+### H13 — Mobiliario arrancable y nuevos objetos voladores
+- [x] **Árboles fijos** generados por el mapa, en vertical (sustituyen al contenedor como objeto grande, D31)
+- [x] **Señales fijas** en la calle, como los árboles (D32)
+- [x] **Arrancar mobiliario con ráfagas muy fuertes:** árboles, señales, papeleras y buzones pueden arrancarse del suelo y salir volando como el resto de objetos (D33)
+- [x] El objeto volador «señal» actual pasa a ser una **tapa de alcantarilla** (D34)
+- [x] Los **objetos grandes rebotan más** contra los edificios (D35)
+- [x] Probar en PIE
+- [x] Playtest del usuario y ajustes (rendimiento, cantidad de objetos, tronco con colisión y empujón del árbol; confirmado el 2026-11-17)
 - **Hecho cuando:** en una ráfaga fuerte se ven árboles, señales, papeleras y buzones arrancarse y volar dejando un tocón o una base, los árboles rebotan sin perder velocidad contra los edificios y las tapas de alcantarilla vuelan girando como un disco o rodando de canto.
 - **Especificación (respuestas del usuario, D36–D41):**
   - **Cuándo se arranca:** solo con las ráfagas fuertes de D21 (480–600) y con la ráfaga de Shift Wind (600). Las normales y las flojas nunca arrancan nada.
@@ -311,6 +321,7 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 | D39 | 2026-11-17 | **Pesos al volar:** papelera 4, buzón 5, señal 6, árbol 10. El árbol sustituye al contenedor (D26 queda reemplazada) y sigue apareciendo también como volador espontáneo (10 %) |
 | D40 | 2026-11-17 | **Rebote de los grandes:** restitución 1,0 solo contra edificios; contra lo demás, 0,7 como el resto |
 | D41 | 2026-11-17 | **Tapa de alcantarilla** (sustituye a la señal voladora): peso 6; al aparecer, 50 % gira en horizontal como un disco y 50 % rueda de canto como una moneda |
+| D42 | 2026-11-17 | **Mitad de árboles** (modifica D38, por rendimiento): en la acera, cada uno de los dos huecos por lado tiene un 37,5 % de árbol (0,75 por lado de media, antes 1–2); las plazas llevan 3×3 árboles en vez de 4×4. Quedan 5023 (antes 9660) |
 | D18 | 2026-11-16 | **Indicador de meta en pantalla:** flecha en el borde que apunta a la meta cuando está fuera de pantalla, y marcador sobre ella cuando se ve; los dos con la distancia en metros. Apunta **en línea recta**, sin tener en cuenta el atajo por los bordes envolventes (cambio pedido por el usuario; interruptor `bMarkerUsesWrap` en `BP_HUD_Paraguas`, apagado) |
 
 ## 9. Registro de sesiones
@@ -645,6 +656,105 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   — Siguiente paso: implementar H13 cuando se recargue el límite de uso.
 - **2026-11-17** — El usuario ha hecho el segundo playtest de H11 sin pedir más ajustes: H11 cerrado. Commit de H12 y del GDD.
   — Siguiente paso: implementar H13.
+- **2026-11-17** — H13 implementado vía Unreal MCP:
+  - **Tuning:** categoría nueva *Mobiliario* en `BP_GameTuning` (`UprootRadius`, `UprootChance*`, `DebrisWeight/Speed` de papelera, buzón y señal, `DebrisBounceHuge`, `CoverRollChance`) y `DebrisHugeRadius` pasa de 200 a 150 (copa de 3 m). Valores en §4.4, que también recoge los cambios que el usuario había hecho en playtest (`DebrisMaxCount` 100, `DebrisInterval` 0,5, `DebrisHugeChance` 0,4, `DebrisSpeedHuge` 1,0).
+  - **Materiales:** `MI_TreeTrunk` (marrón), `MI_SignPole` (gris) y `MI_ManholeCover` (gris oscuro). La copa usa `MI_DebrisHuge` y la placa de la señal, `MI_DebrisHeavy`.
+  - **`BP_CityGenerator`:**
+    - Seis ISM nuevos: `TreeTrunks` y `TreeCanopies` (la copa sin colisión), `SignPoles` y `SignPlates` (la placa sin colisión), `Stumps` y `Bases`.
+    - `BuildFurniture` (llamada desde `BuildCity` tras `BuildCityContent`): 1–2 árboles por lado de manzana en la acera, en los tercios del lado (entre papeleras y buzones); las plazas se llenan con 4×4 árboles con desvío; una señal en la esquina inferior izquierda de la mitad de las manzanas (= la mitad de los cruces). Helpers `AddTree` y `AddSign`. Resultado con la semilla 7: 9660 árboles y 664 señales.
+    - `SetupFurnitureMeshes` en el Construction Script (malla, material y colisión de los ISM nuevos).
+    - **Arranque:** en BeginPlay se enlaza `BP_WindManager.OnWindChanged` con `HandleWindChanged`, que llama a `UprootFurniture` si la fuerza nueva es ≥ `GustStrongMin` (480); así entran las ráfagas fuertes y la de Shift Wind (600). `UprootSet(Main, Extra, Chance, Kind, Center)` busca con `GetInstancesOverlappingSphere` las instancias a menos de `UprootRadius`, tira la probabilidad, las quita con `RemoveInstances` (también del ISM paralelo: copa o placa), lanza cada una con `LaunchFurniture` y deja un tocón (árbol) o una base (resto) de 50 de alto.
+    - `LaunchFurniture(Kind, Loc)`: prueba hasta 6 puntos a sotavento del sitio original (barrido de esfera contra todo, también la ciudad) y crea el `BP_FlyingDebris` en el primero libre.
+    - Fallo antiguo corregido: el barrido de `SpawnDebris` tenía `bIgnoreSelf` = true y, como edificios y mobiliario son componentes del propio generador, no los detectaba. Ahora sí.
+  - **`BP_FlyingDebris`:**
+    - Tipos: 0 caja, 1 cubo, 2 **tapa de alcantarilla** (disco de radio 60, peso `DebrisWeightHeavy`), 3 **árbol** (copa esférica + tronco tumbado en `DebrisMesh2`, gira solo en yaw), 4 papelera, 5 buzón y 6 señal (placa + poste en `DebrisMesh2`). Variables nuevas `Kind`, `bRolling` y `RollAngle`.
+    - `DebrisMesh2`: segunda malla sin colisión, hija de `DebrisMesh` con escala absoluta, visible solo en árbol y señal.
+    - La tapa, al 50 % (`CoverRollChance`), rueda de canto: en el Tick su malla se orienta con la velocidad y gira según la distancia recorrida. Si no, gira plana (yaw ±300–600 °/s).
+    - `OnComponentHit`: el árbol usa `DebrisBounceHuge` (1,0) si lo que golpea es un componente cuyo nombre contiene «Buildings»; lo demás, `DebrisBounce`. El empujón prueba primero el cast al jugador y, si falla, al peatón.
+  - Verificado en PIE:
+    - Ráfagas fuertes naturales y de Shift Wind arrancan papeleras y buzones cercanos, que salen volando con su tipo (4 y 5) y dejan una base.
+    - Con las probabilidades de árbol y señal a 1 (temporal, restaurado): se quitaron 25 árboles y 3 señales con sus copas y placas, aparecieron los tocones y salieron volando 17 árboles, 3 señales, 19 papeleras y 14 buzones.
+    - Tapas de alcantarilla volando, algunas con `bRolling`.
+    - Sin errores de Blueprint.
+  - Problemas encontrados: la instancia de `BP_CityGenerator` en `L_City` tenía los ISM nuevos sin malla (la plantilla sí la tenía), así que no se veían ni se podían arrancar. Se corrigió asignándolos en la instancia y, por si acaso, en el Construction Script.
+  - No verificado:
+    - El aspecto en movimiento (giro de la tapa, árbol tumbado, señal con poste): no se puede capturar la cámara de juego.
+    - Que el rebote del árbol contra edificios mantenga la velocidad (el código usa restitución 1,0, pero no se midió).
+    - Rendimiento con ~9700 árboles más (ISM, sin colisión en la copa).
+  - Limitación: si a sotavento no hay hueco libre para la esfera de 1,5 m (por ejemplo, contra una fachada), el árbol desaparece y deja solo el tocón; en la prueba pasó con 8 de 25.
+  — Siguiente paso: playtest del usuario de H13.
+- **2026-11-17** — El usuario nota que el rendimiento ha bajado mucho con H13. Causa probable: se dibujaban los ~9700 árboles (tronco + copa con sombra) y todo el mobiliario del mapa entero, aunque en pantalla solo entran unos 30 m. Arreglo:
+  - Nuevos parámetros `CullDistanceProps/Trees/Buildings` (5000 / 6000 / 7000; categoría *Rendimiento*).
+  - Nueva función `BP_CityGenerator.ApplyCullDistances`, llamada al final de BeginPlay: aplica `SetCullDistances` a todos los ISM, salvo los muros del borde. Así solo se dibuja (y proyecta sombra) lo que está cerca de la cámara, el mismo enfoque de «solo lo cercano» que los peatones.
+  - Verificado en PIE: las distancias quedan aplicadas en los componentes y no hay errores.
+  - No verificado: la mejora real de FPS. Con el editor en segundo plano PIE va a ~3 FPS tanto antes como después del cambio, así que la medida no sirve.
+  - Si sigue lento, los siguientes sospechosos son los objetos voladores: hasta 100 a la vez, el 40 % árboles con física y eventos de choque.
+  — Siguiente paso: el usuario comprueba el rendimiento y hace el playtest de H13.
+- **2026-11-17** — El usuario baja `DebrisMaxCount` (80) y `DebrisHugeChance` (0,1). Mejora al principio, pero los tirones aumentan con el tiempo. Propone reutilizar los objetos lejanos en vez de crear nuevos. Los lejanos ya se destruían (a 45 m o a los 40 s), pero crear y destruir actores cada 0,5 s provoca tirones de recolección de basura. Además, cada arranque hacía `RemoveInstances` sobre ISM de miles de instancias, que reordena todos los índices. Cambios vía Unreal MCP:
+  - **Pool de objetos voladores:**
+    - `BP_FlyingDebris` ya no se destruye. `Deactivate` lo marca `bFree`, guarda `FreeTime`, apaga física, colisión, visibilidad y Tick, y lo aparca en z = −20 000.
+    - `Activate(Loc, Type)` lo trae, reactiva todo, vuelve a crear el bloqueo al plano XY (`SetConstraintMode` Default → XYPlane, porque si no se quedaba a la altura de su vida anterior: un árbol reutilizado volaba a 90 en vez de a 160) y llama a `Setup`.
+    - El Tick llama a `Deactivate` donde antes destruía, y también si el objeto está por debajo de z = −1000 (red de seguridad).
+    - `BP_CityGenerator.DebrisPool` + `GetDebris(Loc, Type)`: reutiliza el primer objeto libre desde hace más de 0,25 s (si se reutilizaba en el mismo fotograma, la física conservaba la posición aparcada); si no hay ninguno, crea uno y lo añade al pool.
+    - `CountActiveDebris` sustituye a `GetAllActorsOfClass`. `SpawnDebris` y `LaunchFurniture` usan `GetDebris`.
+  - **Arranque sin `RemoveInstances`:** `UprootSet` mueve la instancia arrancada (y su copa o placa) a z = −50 000 con escala 0,001 mediante `UpdateInstanceTransform`. Los índices no cambian, así que el ISM no se reconstruye entero y `GetInstancesOverlappingSphere` ya no la encuentra.
+  - De paso, en `OnComponentHit` el nombre del componente golpeado (comparación de texto) solo se mira si el objeto es un árbol.
+  - Verificado en PIE:
+    - Con `DebrisLifetime` = 6 temporal (restaurado a 40), el número de actores se estabiliza en 26 y coincide con el pool: se reutilizan en vez de crearse.
+    - Los 18 activos están a su altura (90, o 160 los árboles).
+    - Con arranque forzado de árboles y señales, 29 árboles quedan ocultos sin cambiar el total de instancias, aparecen sus tocones y lo arrancado vuela varios segundos.
+    - Sin errores de Blueprint.
+  - No verificado: los FPS reales (con el editor en segundo plano va a ~3 FPS).
+  — Siguiente paso: el usuario comprueba si desaparecen los tirones y sigue con el playtest de H13.
+- **2026-11-17** — El usuario dice que va peor. Pide reducir los árboles a la mitad (D42) y buscar una solución de fondo. Esta vez se midió en vez de suponer:
+  - **Método de medición** (para futuras sesiones):
+    - Actor `BP_DebugConsole` (en `Blueprints`; no está colocado en el nivel). Al poner su variable `Command` en PIE, ejecuta ese comando de consola.
+    - Con él: `stat dumpframe -ms=0.1` (desglose de un fotograma en el log), `t.HitchFrameTimeThreshold 33` + `stat dumphitches` (vuelca cada tirón) y `ProfileGPU`.
+    - Para medir con el editor en segundo plano hay que desactivar temporalmente *Editor Preferences > Performance > Use Less CPU when in Background*; si no, va a 3 FPS y los datos no valen. Se restauró al terminar.
+  - **Resultados:**
+    - GPU: 6–8 ms, sin problema.
+    - Hilo de juego: `UpdatePedestrianLOD` 5,9 ms cada 0,25 s (recorría las 1551 alcantarillas en Blueprint) y el Tick de los peatones 3,1 ms (`ManholeTick` en cada fotograma).
+    - Tirones: 7 en 60 s. 5 eran del hilo de render, de 33 a 117 ms en «View Visibility». Con experimentos (sin voladores ni arranque: ninguno; con voladores sin arranque: ninguno) se vio que los causaba **el arranque**: al modificar los ISM enormes de mobiliario, Unreal reconstruye su proxy de render, incluidos Lumen, campos de distancia y ray tracing.
+    - El resto: el GC del editor (~53 ms cada ~60 s; en el juego empaquetado es mucho menor) y algún `ChangeWind` con arranque (~13 ms).
+  - **Cambios:**
+    - Árboles a la mitad (`BuildFurniture`, D42).
+    - `UpdatePedestrianLOD` obtiene las alcantarillas cercanas con `GetInstancesOverlappingSphere` sobre el ISM `Manholes` (nativo) en vez de recorrer el array.
+    - `BP_Pedestrian`: `ManholeTick` cada `PedManholeInterval` (0,1 s), con un desfase aleatorio por peatón.
+    - Mobiliario (`Bins`, `Mailboxes`, `Manholes`, árboles, señales, `Stumps`, `Bases`) y mallas de `BP_FlyingDebris`: fuera de Lumen, de los campos de distancia y del ray tracing. Se aplica en BeginPlay (`SetupFurnitureRendering`, llamada desde `ApplyCullDistances`), porque desde el Construction Script lo pisan los valores guardados en la instancia de `L_City`.
+  - **Medido después:**
+    - Hilo de juego a 16,6 ms (tope de 60 FPS del editor): mundo ~4,5 ms, peatones ~1 ms, voladores ~0,5 ms.
+    - En 60 s de juego normal, 1 tirón (el GC del editor) frente a 7 antes.
+    - Con 3 arranques forzados, ningún tirón de render: el arranque cuesta ~13 ms en el hilo de juego.
+    - Un peatón colocado sobre una alcantarilla sigue cayendo.
+  - **Pendiente u opcional:**
+    - El reinicio del nivel tarda ~0,9 s, sobre todo en crear los ~20 000 cuerpos físicos del mobiliario.
+    - El GC del editor se podría repartir con `gc.AllowIncrementalReachability`.
+    - El arranque (~13 ms) se podría trocear entre varios fotogramas.
+  — Siguiente paso: el usuario comprueba el rendimiento jugando y sigue con el playtest de H13.
+- **2026-11-17** — Playtest: ya va fluido, pero casi no se ven objetos volando.
+  - Causa: la corrección de H13 en `SpawnDebris` (el barrido ya detecta edificios y mobiliario) descartaba cada aparición que caía sobre una manzana. Antes del arreglo aparecían todas, algunas dentro de los edificios.
+  - Arreglo: el punto de aparición (a sotavento + desvío) se lleva a la línea de calle más cercana (calles en −mitad + k·`Pitch`), con un desvío lateral aleatorio de hasta media calle − radio − 100, para no tocar aceras, mobiliario ni árboles. Así, el barrido casi nunca falla.
+  - Medido:
+    - Con trazas sobre `L_City` y 150 puntos al azar: 98 libres con el método anterior y 150 con el nuevo.
+    - En PIE con el jugador congelado: 57 objetos activos a los 32 s de juego (~1,8/s de 2/s posibles con `DebrisInterval` 0,5).
+  — Siguiente paso: playtest del usuario de H13.
+- **2026-11-17** — Playtest: el rendimiento y la cantidad de objetos van bien. El tronco de los árboles voladores atraviesa al jugador y el empujón del árbol es exagerado. Cambios:
+  - **Tronco con colisión:**
+    - En `Setup`, si el tipo es árbol, `DebrisMesh2` pasa a perfil `PhysicsActor` con *Simulation Generates Hit Events*; queda soldado al cuerpo físico de `HitSphere`. En los demás tipos, `NoCollision`.
+    - Para que el tronco gire con el cuerpo, el giro del árbol ya no rota solo la malla: es velocidad angular física en yaw (±40 °/s, permitida por el plano XY). El Tick no rota la malla de los árboles.
+    - Los demás tipos ponen la velocidad angular a 0, porque el pool reutiliza actores.
+  - **Golpes del tronco:** la lógica de `OnComponentHit` pasa a la función `HandleHit(OtherActor, OtherComp, ImpactPoint)`, que llaman tanto el choque de `HitSphere` como el de `DebrisMesh2`.
+  - **Orientación al aparecer:** `GetDebris` y `Activate` reciben `Yaw`. Los voladores aparecen con el tronco a lo largo de la calle; los árboles arrancados, con el tronco hacia el tocón (contra el viento). Así el tronco no aparece metido en una fachada.
+  - **Empuje:** nuevo `DebrisPushHugeMult` = 0,6; el golpe del árbol pasa de 3500 a 2100 sin cambiar su peso (sigue siendo 10 para la física).
+  - Verificado en PIE con `DebrisHugeChance` = 1 temporal (restaurado a 0,1):
+    - Los árboles voladores tienen el tronco con colisión, giran en yaw y mantienen la altura (160).
+    - Una traza vertical a 2,5 m del centro, en la dirección del tronco, choca a z ≈ 175 (la parte alta del tronco). En el lado opuesto y en perpendicular llega al suelo.
+    - El jugador congelado recibió un empujón de ~1940.
+    - Sin errores de Blueprint.
+  - No verificado: que ese golpe fuera del tronco y no de la esfera; ni cómo se siente al jugar.
+  — Siguiente paso: playtest del usuario.
+- **2026-11-17** — El usuario confirma que va bien. H13 cerrado.
+  — Siguiente paso: decidir el siguiente hito.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
