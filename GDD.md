@@ -8,9 +8,9 @@
 
 | Campo | Valor |
 |---|---|
-| Hito activo | **H9 — Peatones empujados por el viento** |
+| Hito activo | **H10 — Objetos voladores** |
 | Proyecto | `ShiftingWinds.uproject` en `C:\Jerónimo\02_Videojuegos\Unreal\ShiftingWinds` |
-| Siguiente tarea | H9 implementado: el usuario prueba cómo se sienten los peatones y sus empujones. Después, H10 (objetos voladores) |
+| Siguiente tarea | H10 implementado: el usuario prueba los objetos y confirma que vuelen por encima de los tejados. Después, H11 (ajuste y pulido) |
 | Bloqueos | Ninguno |
 | Última actualización | 2026-11-16 |
 
@@ -101,6 +101,13 @@ Todos los parámetros viven en un struct o Data Asset (`DA_GameTuning`) para pod
 | PedTurnMin / Max | 2 s / 5 s | Cada cuánto cambia de dirección un peatón (H9) |
 | PedPushSpeed / PedPushCooldown | 450 uu/s / 0,6 s | Empujón al jugador al chocar y espera entre empujones del mismo peatón (H9) |
 | PedActiveRadius / PedLODInterval | 3500 uu / 0,25 s | LOD de peatones: solo se simulan del todo los que están en este radio; se revisa cada intervalo (H9) |
+
+| DebrisInterval | 1,2 s | Cada cuánto aparece un objeto volador (H10) |
+| DebrisSpawnDistance / DebrisSpread | 2000 / 1500 uu | Aparecen a esta distancia del jugador, en el lado del que sopla el viento, con este desvío lateral (H10) |
+| DebrisHeight / DebrisHitRadius | 280 / 90 uu | Altura de vuelo (por encima de los tejados) y distancia en planta a la que golpean (H10) |
+| DebrisLifetime | 14 s | Vida máxima de un objeto (H10) |
+| DebrisPushPerWeight | 250 uu/s | Empujón por unidad de peso (ligero 1, medio 2, pesado 3) (H10) |
+| DebrisSpeedLight / Medium / Heavy | 1,4 / 1,0 / 0,7 | Velocidad respecto a la del viento según el tipo (H10) |
 
 > Valores puestos por el usuario en playtest: `PedestrianCount` = 1000 y `PedWindFactor` = 1.
 | ChangeIntervalMin / Max | 3 s / 8 s | |
@@ -197,9 +204,9 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 - **Hecho cuando:** los peatones se mueven con el viento y chocar con ellos desvía al jugador de forma legible.
 
 ### H10 — Objetos voladores
-- [ ] `BP_FlyingDebris`: objetos que el viento lanza por la ciudad (p. ej. cartón, cubo de basura, señal) con distintos pesos
-- [ ] Al golpear al jugador, empuje proporcional al peso (reusa `PushVel` de H9)
-- [ ] Spawner que los lanza a favor del viento actual
+- [x] `BP_FlyingDebris`: objetos que el viento lanza por la ciudad (p. ej. cartón, cubo de basura, señal) con distintos pesos
+- [x] Al golpear al jugador, empuje proporcional al peso (reusa `PushVel` de H9)
+- [x] Spawner que los lanza a favor del viento actual
 - **Hecho cuando:** los objetos que vuelan se ven venir y su golpe se nota según el peso.
 
 ### H11 — Ajuste y pulido del recorrido
@@ -420,6 +427,21 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   - Verificado en PIE con `PedestrianCount` = 1000: se crean 997. En una muestra de 60, los 3 que están a menos de 35 m están activos y visibles, y los 57 lejanos inactivos y ocultos. Uno inactivo se desplazó (−123, −293) en 1,5 s. Sin errores.
   - Por densidad salen unos 37 activos a la vez. **No se ha podido medir la mejora real de FPS**: el editor en segundo plano va limitado a 3 FPS.
   — Siguiente paso: el usuario comprueba el rendimiento; después, H10.
+- **2026-11-17** — El usuario confirma que el rendimiento va bien con el LOD. Al empezar la sesión, `unreal-mcp` no conectaba (la sesión arrancó antes que el servidor del editor); se arregló reconectando con `/mcp`. H10 implementado vía Unreal MCP:
+  - **`BP_FlyingDebris`** (Actor):
+    - Raíz `HitSphere` (r = 40, oculta y sin colisión) y malla `DebrisMesh`.
+    - `Setup(Type)` configura el tipo:
+      - 0 = caja de cartón (`MI_DebrisLight`, peso 1, `DebrisSpeedLight`).
+      - 1 = cubo de basura (`MI_DebrisMedium`, peso 2, `DebrisSpeedMedium`).
+      - 2 = señal (`MI_DebrisHeavy`, roja, peso 3, `DebrisSpeedHeavy`).
+    - Gira con una rotación aleatoria.
+    - En el Tick: la velocidad se interpola hacia `WindDir·WindStrength·SpeedFactor` (sigue los cambios de viento) y se mueve sin barrido. Si queda a menos de `DebrisHitRadius` del jugador en planta, llama a `ApplyPush(dirección de vuelo × DebrisPushPerWeight × peso)` y desaparece. También desaparece al pasar `DebrisLifetime`.
+  - **Spawner** en `BP_CityGenerator.SpawnDebris`, con temporizador cíclico `DebrisInterval` desde BeginPlay. Crea un objeto de tipo aleatorio a `DebrisSpawnDistance` en el lado del que sopla el viento, con un desvío lateral de ±`DebrisSpread` y a `DebrisHeight`. No crea objetos con la partida terminada.
+  - **Cambio respecto a la primera versión (pendiente de confirmar con el usuario):**
+    - En la primera prueba, a 1,2 m de altura, casi ningún objeto llegaba: chocaban con edificios, mobiliario y peatones, y los pesados morían por tiempo antes de llegar.
+    - Ahora **vuelan por encima de los tejados** (2,8 m; los edificios llegan a 2,6 m), golpean por distancia en planta y su vida es de 14 s. Encaja con los edificios en corte de sección (D15), y la sombra en el suelo ayuda a verlos venir.
+  - Verificado en PIE con `DebrisSpread` = 0 temporal y el jugador congelado: hasta unos 10 objetos a la vez, a z = 280. Los pesados (210 uu/s) llegan, y el `PushVel` del jugador sube en cada golpe (1195 → 1254 → 1358). Sin errores. `DebrisSpread` se restauró a 1500.
+  — Siguiente paso: el usuario prueba y confirma el vuelo por encima de los tejados; después, H11.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
