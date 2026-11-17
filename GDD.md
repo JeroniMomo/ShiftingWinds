@@ -8,9 +8,9 @@
 
 | Campo | Valor |
 |---|---|
-| Hito activo | **H10 — Objetos voladores** |
+| Hito activo | **H11 — Ajuste y pulido del recorrido** |
 | Proyecto | `ShiftingWinds.uproject` en `C:\Jerónimo\02_Videojuegos\Unreal\ShiftingWinds` |
-| Siguiente tarea | H10 rehecho con física y rebotes a petición del usuario: falta que lo pruebe. Después, H11 (ajuste y pulido) |
+| Siguiente tarea | H11: playtest completo de `L_City` con el usuario; ajustar `TimeLimit`, densidad de obstáculos y viento en `DA_GameTuning` |
 | Bloqueos | Ninguno |
 | Última actualización | 2026-11-16 |
 
@@ -475,6 +475,13 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
     - Sin errores.
     - Con la dispersión a 0, muchos quedan apretados por el viento contra las paredes de los edificios que hay entre el punto de aparición y el jugador, que es lo esperable con física real.
   — Siguiente paso: el usuario prueba; después, H11.
+- **2026-11-17** — El usuario confirma H10 ("se sienten genial"). H10 cerrado; el hito activo pasa a H11. El usuario continúa en otra sesión.
+  - Notas para la siguiente sesión:
+    - `unreal-mcp` solo conecta si el editor ya está abierto cuando arranca la sesión; si no, hay que reconectar con `/mcp`.
+    - Los ajustes se hacen en `DA_GameTuning`.
+    - Al reescribir el EventGraph de `BP_PlayerCharacter` hay que reconectar el `CreateEvent` → `HandleWindChanged`.
+    - Al añadir componentes a `BP_CityGenerator` hay que recolocar su instancia en `L_City`.
+  — Siguiente paso: H11.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
