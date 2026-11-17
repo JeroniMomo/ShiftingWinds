@@ -10,9 +10,9 @@
 |---|---|
 | Hito activo | **H11 — Ajuste y pulido del recorrido** |
 | Proyecto | `ShiftingWinds.uproject` en `C:\Jerónimo\02_Videojuegos\Unreal\ShiftingWinds` |
-| Siguiente tarea | H11: playtest completo de `L_City` con el usuario; ajustar `TimeLimit`, densidad de obstáculos y viento en `DA_GameTuning` |
+| Siguiente tarea | H11: segundo playtest con mapa 36×36, meta aleatoria, ráfagas en tres niveles y alcantarillas más grandes con detección igual al disco y contenedor volador (D20–D26); reajustar en `DA_GameTuning` |
 | Bloqueos | Ninguno |
-| Última actualización | 2026-11-16 |
+| Última actualización | 2026-11-17 |
 
 ---
 
@@ -80,46 +80,52 @@ Velocity = VInterpTo(Velocity, Target, DeltaTime, Responsiveness)   // inercia
 - **Implementación recomendada:** asignar la `Velocity` del CharacterMovementComponent en cada Tick con el resultado de arriba, en lugar de `AddForce`, porque así no hay problemas con la fricción del suelo y el ajuste es más predecible. Si da problemas con colisiones, la alternativa es `AddMovementInput(Facing)` + velocidad del viento sumada aparte. La elección final se registra en §8.
 
 ### 4.4 Parámetros de ajuste (un solo sitio)
-Todos los parámetros viven en un struct o Data Asset (`DA_GameTuning`) para poder ajustarlos en playtest sin buscar por los Blueprints.
+Todos los parámetros viven en un struct o Data Asset (`DA_GameTuning`) para poder ajustarlos en playtest sin buscar por los Blueprints. La columna *Valor actual* refleja el asset (sincronizada al empezar H11, 2026-11-17); los marcados con * los cambió el usuario en playtest.
 
-| Parámetro | Valor inicial | Notas |
+| Parámetro | Valor actual | Notas |
 |---|---|---|
 | BaseSpeed | 400 uu/s | Velocidad propia del personaje |
 | TurnRate | 270 °/s | Velocidad de giro hacia la dirección apuntada |
 | Responsiveness | 4 | Interpolación de la velocidad (inercia) |
-| WindStrength / Min / Max | 300 / 200 / 550 | Con más de BaseSpeed, el viento de cara te hace retroceder |
-| SideCatch | 0.4 | Viento recogido de canto |
+| WindStrength | 300 | Fuerza inicial al empezar la partida |
+| StrengthMin / Max (ráfaga normal) | 220 / 380 | Rango de las ráfagas normales (H11; antes 200 / 400) |
+| GustWeakChance / GustStrongChance | 0,15 / 0,15 | Probabilidad de ráfaga floja y fuerte en cada cambio; el resto (70 %) son normales (H11, D21) |
+| GustWeakMin / Max | 100 / 180 | Rango de las ráfagas flojas (H11) |
+| GustStrongMin / Max | 480 / 600 | Rango de las ráfagas fuertes: superan `BaseSpeed`, así que de cara te hacen retroceder (H11) |
+| SideCatch | 0,6* | Viento recogido de canto (inicial: 0,4) |
+| ChangeIntervalMin / Max | 3 s / 8 s | |
+| MinAngleChange | 60° | |
+| TransitionTime | 0,3 s | |
+| bVaryStrength | true* | Si está activo, cada cambio elige fuerza en `[StrengthMin, StrengthMax]` (H2) |
 | UmbrellaTiltMax | 25° | Inclinación máxima del paraguas hacia el lado del viento (H4) |
 | UmbrellaShakeAmp / Freq | 6° / 12 Hz | Temblor del paraguas, escalado por `Catch` × fuerza relativa (H4) |
-| bVaryStrength | false | Si está activo, cada cambio elige fuerza en `[StrengthMin, StrengthMax]` (H2) |
-| TimeLimit | 90 s | Tiempo para llegar a la meta (H6; provisional, se ajusta con la ciudad) |
-| ManholeFallRadius | 55 uu | Distancia en planta del centro del jugador al centro de la alcantarilla para caer (el agujero visible mide 80 uu de radio) (H8) |
+| TimeLimit | 220 s | Tiempo para llegar a la meta (H11; antes 90 s) |
+| GoalDistanceMin / Max | 50 000 / 56 000 uu | Distancia en línea recta de la salida a la meta aleatoria (H11, D22) |
+| *(ManholeFallRadius, eliminado)* | — | Desde H11 la caída usa el radio visible del disco (`ManholeRadius` = 130 en `BP_CityGenerator`), para jugador y peatones (D25) |
 | FallDuration / FallRestartDelay | 0,7 s / 1,5 s | Animación de caída y espera hasta el reinicio automático (H8) |
 | PushDecay | 3 | Amortiguación del empuje externo `PushVel` del jugador (H9) |
-| PedestrianCount | 40 | Peatones creados al empezar (H9) |
-| PedWalkSpeed / PedWindFactor | 120 uu/s / 0,6 | Paseo propio y fracción de la velocidad del viento que arrastra a los peatones (H9) |
+| PedestrianCount | 120 | Peatones que existen a la vez, siempre alrededor del jugador (H11, D23; antes 1000 repartidos por todo el mapa) |
+| PedRecycleRadius | 6000 uu | Un peatón a más de esta distancia del jugador se recoloca en una calle entre `PedActiveRadius` y este radio (H11) |
+| PedWalkSpeed / PedWindFactor | 400* uu/s / 1* | Paseo propio y fracción de la velocidad del viento que arrastra a los peatones (H9; inicial: 120 / 0,6) |
 | PedTurnMin / Max | 2 s / 5 s | Cada cuánto cambia de dirección un peatón (H9) |
-| PedPushSpeed / PedPushCooldown | 450 uu/s / 0,6 s | Empujón al jugador al chocar y espera entre empujones del mismo peatón (H9) |
+| PedPushSpeed / PedPushCooldown | 600* uu/s / 0,6 s | Empujón al jugador al chocar y espera entre empujones del mismo peatón (H9; inicial: 450) |
 | PedActiveRadius / PedLODInterval | 3500 uu / 0,25 s | LOD de peatones: solo se simulan del todo los que están en este radio; se revisa cada intervalo (H9) |
-
-| DebrisMaxCount | 20 | Número máximo de objetos voladores a la vez (H10) |
-| DebrisInterval | 1,2 s | Cada cuánto se intenta crear un objeto (H10) |
+| DebrisMaxCount | 40* | Número máximo de objetos voladores a la vez (H10; inicial: 20) |
+| DebrisInterval | 0,8 s* | Cada cuánto se intenta crear un objeto (H10; inicial: 1,2) |
 | DebrisSpawnDistance / DebrisSpread | 2000 / 1500 uu | Aparecen a esta distancia del jugador, en el lado del que sopla el viento, con este desvío lateral (H10) |
 | DebrisHeight | 90 uu | Altura de vuelo (la del jugador, fija por el bloqueo al plano XY) (H10) |
 | DebrisDespawnDistance / DebrisLifetime | 4500 uu / 40 s | Desaparecen al alejarse esta distancia del jugador o al pasar este tiempo (H10) |
-| DebrisWeightLight / Medium / Heavy | 1 / 2 / 3 | Peso de cada tipo; escala el empuje y la masa (H10) |
-| DebrisSpeedLight / Medium / Heavy | 1,4 / 1,0 / 0,7 | Velocidad objetivo respecto a la del viento según el tipo (H10) |
+| DebrisWeightLight / Medium / Heavy | 2 / 4 / 6* | Peso de cada tipo; escala el empuje y la masa (H10; inicial: 1 / 2 / 3) |
+| DebrisSpeedLight / Medium / Heavy | 1,7 / 1,3 / 1,0* | Velocidad objetivo respecto a la del viento según el tipo (H10; inicial: 1,4 / 1,0 / 0,7) |
 | DebrisWindResponse | 1,5 | Lo rápido que el viento lleva a los objetos a su velocidad objetivo (H10) |
-| DebrisMaxSpeed | 900 uu/s | Velocidad máxima de un objeto (H10) |
+| DebrisMaxSpeed | 1200 uu/s* | Velocidad máxima de un objeto (H10; inicial: 900) |
 | DebrisMassPerWeight | 10 kg | Masa física por unidad de peso, para los choques entre objetos (H10) |
 | DebrisBounce | 0,7 | Restitución del rebote (0 = sin rebote, 1 = rebote perfecto) (H10) |
-| DebrisPushPerWeight | 250 uu/s | Empujón al jugador o a un peatón por unidad de peso (H10) |
+| DebrisPushPerWeight | 350 uu/s* | Empujón al jugador o a un peatón por unidad de peso (H10; inicial: 250) |
 | DebrisHitMinSpeed / DebrisHitCooldown | 100 uu/s / 0,3 s | Velocidad mínima de choque para empujar y espera entre empujones del mismo objeto (H10) |
-
-> Valores puestos por el usuario en playtest: `PedestrianCount` = 1000 y `PedWindFactor` = 1.
-| ChangeIntervalMin / Max | 3 s / 8 s | |
-| MinAngleChange | 60° | |
-| TransitionTime | 0.3 s | |
+| DebrisHugeChance | 0,1 | Probabilidad de que un objeto nuevo sea un contenedor (H11, D26) |
+| DebrisHugeRadius | 200 uu | Radio de la esfera física del contenedor; vuela con el centro a radio + 10 para no tocar el suelo (H11) |
+| DebrisWeightHuge / DebrisSpeedHuge | 10 / 0,6 | Peso (empuje 350 × 10) y velocidad relativa al viento del contenedor (H11) |
 
 ## 5. Cámara y mundo
 - Cámara top-down con ángulo fijo (~-60° de pitch) en SpringArm, **sin rotación**, para que el jugador tenga referencias de dirección estables. Seguimiento suave (`CameraLag`).
@@ -217,7 +223,8 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 - **Hecho cuando:** los objetos que vuelan se ven venir y su golpe se nota según el peso.
 
 ### H11 — Ajuste y pulido del recorrido
-- [ ] Playtest completo de `L_City`; ajustar `TimeLimit`, densidad de obstáculos y viento
+- [x] Primer playtest completo de `L_City` y ajustes pedidos por el usuario (D20–D24): mapa más grande y `TimeLimit` de 220 s, ráfagas en tres niveles, alcantarillas más grandes en las que también caen los peatones, meta aleatoria y más variedad de edificios
+- [ ] Segundo playtest con los cambios; reajustar `TimeLimit`, `GoalDistanceMin/Max`, densidad y ráfagas
 - [ ] Anotar en §9 y decidir siguientes pasos con el usuario
 
 ## 8. Decisiones confirmadas
@@ -242,6 +249,13 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 | D16 | 2026-11-16 | Los edificios **no hacen de escudo** contra el viento; el viento sigue siendo global (D3). Se replantea si queda mal |
 | D17 | 2026-11-16 | *(Provisional, hay que probarlo)* **Bordes del mapa:** al llegar a un borde, el jugador aparece en el borde contrario (mapa envolvente) |
 | D19 | 2026-11-17 | **Objetos voladores a la altura del jugador, con física:** no se rompen; rebotan contra edificios, mobiliario, peatones, el jugador y entre sí. Al golpear al jugador o a un peatón lo empujan según su peso y cambian de rumbo. Motivo: en el futuro habrá edificios grandes que la cámara atraviese con un shader, así que no pueden volar por encima de los tejados |
+| D20 | 2026-11-17 | **Partidas de 3 a 5 minutos:** el mapa pasa de 10×10 a 36×36 manzanas (1152 m de lado, con el borde envolvente de D17) y `TimeLimit` a 220 s. Motivo: con 90 s el recorrido se quedaba corto, aunque el equilibrio entre llegar justo y no llegar estaba bien |
+| D21 | 2026-11-17 | **Ráfagas en tres niveles:** en cada cambio de viento, 15 % flojas (100–180), 70 % normales (220–380) y 15 % fuertes (480–600). Las fuertes superan `BaseSpeed` y, de cara, te hacen retroceder. Flojas y fuertes tienen la misma probabilidad |
+| D22 | 2026-11-17 | **Meta aleatoria en cada partida:** al empezar, la meta se coloca en una calle al azar a 500–560 m en línea recta de la salida, para obligar a rutas distintas. Se quitan las alcantarillas cercanas a la meta |
+| D23 | 2026-11-17 | **Alcantarillas más peligrosas y peatones que caen:** agujero de radio 130 (antes 80) y caída a 100 uu del centro (antes 55). Los peatones también caen (misma animación) y reaparecen lejos, fuera de la vista. Para mantener la densidad en un mapa tan grande, los peatones ya no se reparten por todo el mapa: hay 120, siempre alrededor del jugador, y se recolocan al alejarse |
+| D24 | 2026-11-17 | **Variedad de edificios** (amplía D15): plantas rectangulares; alturas más variadas (80–300, la mayoría bajas); por manzana, 8 % plazas vacías, 12 % un único edificio grande (60–95 % de la manzana, 240–400 de alto), 15 % dos bloques alargados y el resto celdas normales. Los edificios grandes superan el tamaño de D15 a petición del usuario |
+| D25 | 2026-11-17 | **La caída en alcantarilla usa el tamaño del disco negro:** se cae si el centro del jugador o del peatón está dentro del disco visible (radio 130). Motivo: con una detección menor parecía que pasabas por encima sin caer |
+| D26 | 2026-11-17 | **Cuarto objeto volador, el contenedor:** muy grande (unos 3,6 × 2,2 m, media calle de ancho), peso 10 (frente a 2/4/6), más lento que el viento (0,6) y raro (10 % de los objetos). Gira solo en horizontal |
 | D18 | 2026-11-16 | **Indicador de meta en pantalla:** flecha en el borde que apunta a la meta cuando está fuera de pantalla, y marcador sobre ella cuando se ve; los dos con la distancia en metros. Apunta **en línea recta**, sin tener en cuenta el atajo por los bordes envolventes (cambio pedido por el usuario; interruptor `bMarkerUsesWrap` en `BP_HUD_Paraguas`, apagado) |
 
 ## 9. Registro de sesiones
@@ -482,6 +496,56 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
     - Al reescribir el EventGraph de `BP_PlayerCharacter` hay que reconectar el `CreateEvent` → `HandleWindChanged`.
     - Al añadir componentes a `BP_CityGenerator` hay que recolocar su instancia en `L_City`.
   — Siguiente paso: H11.
+- **2026-11-17** — Inicio de H11 (preparación del playtest, sin cambios en el proyecto):
+  - Tabla §4.4 sincronizada con `DA_GameTuning`: el usuario había cambiado en playtest `StrengthMax` (400), `SideCatch` (0,6), `bVaryStrength` (true), peatones (velocidad 400, empujón 600) y casi todos los valores de objetos (más, más rápidos y más pesados).
+  - Datos del recorrido en `L_City` (semilla 7, 10×10 manzanas de 3200 uu, mapa de 32 000 uu): salida (−9600, −9600), meta (6400, 6400). Distancia en línea recta: 226 m; **por el borde envolvente es exactamente la misma** (16 000 uu en cada eje), así que el wrap no da atajo. A 400 uu/s sin viento neto son ~57 s; con `TimeLimit` = 90 s queda un ~60 % de margen para rodeos, viento de cara y empujones.
+  - Observación: con `StrengthMax` = 400 = `BaseSpeed`, el viento de cara como mucho te para, nunca te hace retroceder (§4.3 decía que sí con viento fuerte).
+  — Siguiente paso: el usuario juega varias partidas completas y cuenta cuánto tarda, qué le hace perder y qué sobra o falta.
+- **2026-11-17** — Resultado del primer playtest de H11. El equilibrio entre llegar justo y no llegar está muy bien, pero la partida es corta (quiere 3–5 min). Quiere algunas ráfagas fuertes que te empujen hacia atrás y otras flojas con la misma probabilidad. Las alcantarillas apenas hacen perder. Peatones y objetos, bien. Los edificios resultan repetitivos. Quiere que los peatones caigan en las alcantarillas y que la meta sea aleatoria. Confirmadas D20–D24. Implementado vía Unreal MCP:
+  - **`DA_GameTuning`** (`BP_GameTuning`): nuevas `GustWeakChance/StrongChance`, `GustWeakMin/Max`, `GustStrongMin/Max` (Viento), `GoalDistanceMin/Max` (Partida) y `PedRecycleRadius` (Peatones). Valores en §4.4.
+  - **`BP_WindManager.ChangeWind`:** si `bVaryStrength`, tira un número (`GustRoll`, guardado en una variable para que la misma tirada sirva para las dos comparaciones) y elige rango flojo, normal o fuerte.
+  - **`BP_CityGenerator`:**
+    - `BuildCityContent` reescrito. Cada manzana elige modo con un hash (`PlazaChance` 0,08, `BigChance` 0,12, `HalvesChance` 0,15). La nueva función `AddRectBuilding` coloca un edificio de planta rectangular dentro de un rectángulo, con tamaño, desplazamiento, altura (hash², así hay más bajos que altos) y material deterministas. Mobiliario y alcantarillas, como antes.
+    - Nuevas variables de instancia (Ciudad): `BigMinFrac/MaxFrac` (0,6/0,95), `HalvesMinFrac/MaxFrac` (0,55/0,9) y `BigMinHeight/MaxHeight` (240/400). Cambiadas en `L_City`: `Blocks` 36, `ManholeRadius` 130, `MinHeight/MaxHeight` 80/300. Resultado: 1551 alcantarillas.
+    - `RandomStreetPoint(Center, RMin, RMax, Jitter)`: punto aleatorio uniforme en un anillo, envuelto al mapa (`WrapPoint`) y llevado a la línea de calle más cercana (nunca la del borde), con desvío lateral opcional.
+    - `PlaceGoal` (BeginPlay): mueve `BP_Goal` a `RandomStreetPoint(salida, GoalDistanceMin, GoalDistanceMax)` y borra las alcantarillas a menos de `ManholeSafeRadius`.
+    - **Peatones reciclados:** en BeginPlay crea `PedestrianCount` alrededor de la salida. `UpdatePedestrianLOD` (cada 0,25 s) rellena `NearbyManholes` (alcantarillas a menos de `PedRecycleRadius` del jugador) y recoloca con `RecyclePedestrian` a los peatones que están a más de `PedRecycleRadius`.
+    - La caída del jugador ya solo mira `NearbyManholes`, no las 1551.
+  - **`BP_Pedestrian`:** el Tick se dividió en funciones (`TurnTick`, `MoveTick`, `PushTick`, `WrapTick`, `ManholeTick`, `FallTick`), porque el DSL no encadena bien instrucciones después de un `IsValid`. Además:
+    - `StartFall` quita la colisión y el movimiento.
+    - `FallTick` hunde y encoge al peatón durante `FallDuration` y luego llama a `RecyclePedestrian`.
+    - `ResetFall` restaura escala, colisión y modo `Walking`.
+    - Solo caen los peatones activos (cerca del jugador).
+  - **`L_City`:** suelo escalado ×1,3 (±650 m) para cubrir el mapa nuevo.
+  - Verificado en PIE:
+    - Meta a 541 m en la primera partida y en otro sitio (511 m) tras reiniciar.
+    - 120 peatones y 12 alcantarillas cercanas.
+    - Un peatón colocado sobre una alcantarilla cae y reaparece a ~55 m, inactivo.
+    - El jugador colocado a 90 uu de una alcantarilla cae (antes no habría caído).
+    - Sin errores de Blueprint. Captura aérea con plazas, edificios grandes, bloques alargados y plantas rectangulares.
+  - Sin verificar:
+    - Rendimiento real (el editor en segundo plano va a 3 FPS).
+    - Si 220 s es justo para 500–560 m. El ritmo es el mismo que antes (~245 uu/s de distancia recta por segundo de límite), pero en una meta alineada con una calle el recorrido es más fácil que en diagonal.
+  - Notas:
+    - El temblor del paraguas se escala con `StrengthMax` (380): en ráfagas fuertes tiembla más de lo que temblaba antes al máximo.
+    - El `BP_Goal` colocado en el nivel sigue en (6400, 6400) en el editor; en juego se mueve.
+  — Siguiente paso: segundo playtest del usuario con los cambios.
+- **2026-11-17** — El usuario da por buenos los cambios, con dos peticiones (D25, D26):
+  - **Detección de alcantarilla = disco:** la caída del jugador (`BP_CityGenerator` Tick) y la de los peatones (`BP_Pedestrian.ManholeTick`) usan `ManholeRadius` (130). Se eliminó `ManholeFallRadius` de `BP_GameTuning`, para que no puedan volver a desajustarse.
+  - **Contenedor (tipo 3 de `BP_FlyingDebris`):**
+    - `Setup`: cubo de radio × (1,8 / 1,1 / 0,8) con `MI_DebrisHuge` (verde, duplicado de `MI_DebrisHeavy`). La malla se baja 0,65 × radio para que apoye en el suelo y la esfera física tiene radio `DebrisHugeRadius` (200). Peso `DebrisWeightHuge` (10), velocidad `DebrisSpeedHuge` (0,6) y giro solo en yaw (±40 °/s).
+    - `SpawnDebris` reescrito:
+      - Elige el tipo primero (`DebrisHugeChance`; si no, 0–2 al azar).
+      - El contenedor aparece a una altura de radio + 10, para que la esfera no toque el suelo con el bloqueo al plano XY.
+      - El barrido para comprobar que el hueco está libre usa su radio.
+      - De paso se corrigió un fallo antiguo: el desvío lateral usaba dos números aleatorios distintos para X e Y; ahora se guarda en `SpreadRoll`.
+  - Verificado en PIE con `DebrisHugeChance` = 1 temporal (restaurado a 0,1):
+    - Los contenedores aparecen con peso 10, radio 200, z = 210 y velocidad ~100–190 uu/s.
+    - Registran choques.
+    - El jugador, sin input, cae varias veces en alcantarillas.
+    - Sin errores de Blueprint.
+  - No verificado: cómo se siente un golpe de contenedor. Con `DebrisPushPerWeight` = 350 el empujón es de 3500 uu/s, el doble que el de la señal; si es excesivo, se baja `DebrisWeightHuge`.
+  — Siguiente paso: segundo playtest del usuario.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
@@ -496,7 +560,7 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 - [ ] Acción de **cerrar el paraguas** (propuesta: cerrado, el viento casi no afecta pero vas más lento)
 - [x] Obstáculos y peligros → D12. Sin decidir: ¿zonas de refugio contra el viento (detrás de edificios)?
 - [x] Estructura → D14 (un mapa grande). Bordes → D17 (envolvente, provisional)
-- [ ] Valor de `TimeLimit` y tamaño del mapa (se ajusta en H7/H11)
+- [x] Valor de `TimeLimit` y tamaño del mapa → D20 (provisional, se reajusta en el segundo playtest)
 - [x] Tamaño de los edificios → D15
 - [x] ¿Escudo de viento? → D16 (no, por ahora)
 - [x] Orden de los hitos H6–H11 → aceptado por el usuario
