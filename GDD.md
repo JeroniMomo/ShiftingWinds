@@ -8,9 +8,9 @@
 
 | Campo | Valor |
 |---|---|
-| Hito activo | **H11 — Ajuste y pulido del recorrido** |
+| Hito activo | **H13 — Mobiliario arrancable y nuevos objetos voladores** (pendiente de empezar) |
 | Proyecto | `ShiftingWinds.uproject` en `C:\Jerónimo\02_Videojuegos\Unreal\ShiftingWinds` |
-| Siguiente tarea | H11: segundo playtest con mapa 36×36, meta aleatoria, ráfagas en tres niveles y alcantarillas más grandes con detección igual al disco y contenedor volador (D20–D26); reajustar en `DA_GameTuning` |
+| Siguiente tarea | H13: implementar según la especificación del hito (D31–D41), ya cerrada con el usuario |
 | Bloqueos | Ninguno |
 | Última actualización | 2026-11-17 |
 
@@ -36,6 +36,7 @@
 | Acción | Teclado + ratón | Mando |
 |---|---|---|
 | Apuntar / dirección | Posición del cursor proyectada sobre el suelo | Stick izquierdo |
+| Shift Wind (si llevas la habilidad, H12) | Mantener Shift (izquierdo o derecho) | Mantener cualquier gatillo |
 | (Futuro) Cerrar paraguas | Por definir | Por definir |
 
 - Si el stick está en reposo (dentro de la zona muerta), se **mantiene la última dirección**.
@@ -126,6 +127,10 @@ Todos los parámetros viven en un struct o Data Asset (`DA_GameTuning`) para pod
 | DebrisHugeChance | 0,1 | Probabilidad de que un objeto nuevo sea un contenedor (H11, D26) |
 | DebrisHugeRadius | 200 uu | Radio de la esfera física del contenedor; vuela con el centro a radio + 10 para no tocar el suelo (H11) |
 | DebrisWeightHuge / DebrisSpeedHuge | 10 / 0,6 | Peso (empuje 350 × 10) y velocidad relativa al viento del contenedor (H11) |
+| PickupChance / PickupTimeShare | 0,083 / 0,5 | Probabilidad de que un peatón (al aparecer o recolocarse) lleve power-up, y fracción de esos que son de tiempo; el resto son Shift Wind (H12) |
+| PickupTouchRadius | 100 uu | Distancia en planta para coger el power-up de un peatón (H12) |
+| TimeBonus / PopupDuration | 15 s / 1,5 s | Tiempo que suma el power-up y duración del número flotante (H12) |
+| ShiftSlowMo / ShiftMaxHold / ShiftGustStrength | 0,2 / 3 s / 600 | Velocidad del mundo en tiempo bala, tiempo máximo de pulsación (real) y fuerza de la ráfaga final (H12) |
 
 ## 5. Cámara y mundo
 - Cámara top-down con ángulo fijo (~-60° de pitch) en SpringArm, **sin rotación**, para que el jugador tenga referencias de dirección estables. Seguimiento suave (`CameraLag`).
@@ -224,8 +229,43 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 
 ### H11 — Ajuste y pulido del recorrido
 - [x] Primer playtest completo de `L_City` y ajustes pedidos por el usuario (D20–D24): mapa más grande y `TimeLimit` de 220 s, ráfagas en tres niveles, alcantarillas más grandes en las que también caen los peatones, meta aleatoria y más variedad de edificios
-- [ ] Segundo playtest con los cambios; reajustar `TimeLimit`, `GoalDistanceMin/Max`, densidad y ráfagas
-- [ ] Anotar en §9 y decidir siguientes pasos con el usuario
+- [x] Segundo playtest con los cambios (hecho por el usuario el 2026-11-17, sin ajustes pedidos)
+- [x] Anotar en §9 y decidir siguientes pasos con el usuario: H12 (power-ups) y H13 (mobiliario arrancable)
+
+### H12 — Power-ups (añadido a petición del usuario; H11 queda con el segundo playtest pendiente)
+- [x] Peatones portadores con la cabeza brillante; al tocarlos coges el power-up (D29)
+- [x] Power-up de tiempo: +15 s al instante y un número flotante «+15 s» junto al contador (D27)
+- [x] Habilidad Shift Wind: mantener Shift o un gatillo activa el tiempo bala y, al soltar o a los 3 s, el viento gira hacia donde apunta el paraguas con una ráfaga fuerte (D28)
+- [x] Icono de la habilidad junto al contador, que encoge mientras la mantienes y muestra el tiempo que queda
+- [x] Playtest del usuario: los power-ups funcionan (2026-11-17)
+- **Hecho cuando:** se pueden coger los dos power-ups de los peatones, el de tiempo se nota en el contador y Shift Wind permite cambiar el viento a voluntad de forma legible.
+
+### H13 — Mobiliario arrancable y nuevos objetos voladores (pendiente; se hará cuando se recargue el límite de uso)
+- [ ] **Árboles fijos** generados por el mapa, en vertical (sustituyen al contenedor como objeto grande, D31)
+- [ ] **Señales fijas** en la calle, como los árboles (D32)
+- [ ] **Arrancar mobiliario con ráfagas muy fuertes:** árboles, señales, papeleras y buzones pueden arrancarse del suelo y salir volando como el resto de objetos (D33)
+- [ ] El objeto volador «señal» actual pasa a ser una **tapa de alcantarilla** (D34)
+- [ ] Los **objetos grandes rebotan más** contra los edificios (D35)
+- [ ] Probar en PIE, playtest del usuario y ajustar
+- **Hecho cuando:** en una ráfaga fuerte se ven árboles, señales, papeleras y buzones arrancarse y volar dejando un tocón o una base, los árboles rebotan sin perder velocidad contra los edificios y las tapas de alcantarilla vuelan girando como un disco o rodando de canto.
+- **Especificación (respuestas del usuario, D36–D41):**
+  - **Cuándo se arranca:** solo con las ráfagas fuertes de D21 (480–600) y con la ráfaga de Shift Wind (600). Las normales y las flojas nunca arrancan nada.
+  - **Qué se arranca:** cada objeto fijo cercano al jugador (unos 35 m, como `PedActiveRadius`) tira según su tipo: papelera 40 %, buzón 25 %, señal 20 %, árbol 10 %.
+  - **Qué queda:** un tocón (árbol) o una base (señal, papelera, buzón) pequeños, que se pueden esquivar. Lo arrancado no vuelve a aparecer en la partida.
+  - **Árboles y señales:**
+    - 1–2 árboles por lado de manzana en la acera, junto a papeleras y buzones.
+    - Las plazas (8 % de las manzanas, D24) se llenan de árboles.
+    - Una señal en una esquina de la mitad de los cruces.
+    - El árbol tiene una copa de unos 3 m de diámetro (media calle, como el contenedor).
+  - **Pesos al volar:** papelera 4, buzón 5, señal 6, árbol 10. Los voladores que aparecen solos siguen con caja 2, cubo 4 y tapa 6.
+  - **El contenedor desaparece:** el objeto grande pasa a ser el árbol. Siguen apareciendo árboles volando con el viento (10 % de los objetos nuevos, `DebrisHugeChance`), además de los que se arrancan.
+  - **Rebote:** los objetos grandes (árbol) rebotan con restitución 1,0 contra los edificios, sin perder velocidad. Contra todo lo demás, y el resto de objetos, siguen con `DebrisBounce` (0,7).
+  - **Tapa de alcantarilla:** sustituye a la señal voladora, con peso 6 (el de la señal pesada actual). Al aparecer, 50 % gira en horizontal como un disco plano lanzado y 50 % rueda de canto como una moneda.
+- **Notas técnicas para la implementación:**
+  - Papeleras y buzones son hoy instancias del ISM (`Bins`, `Mailboxes`) de `BP_CityGenerator`. Para arrancar uno hay que quitar su instancia (`RemoveInstance`) y crear un `BP_FlyingDebris` en su sitio.
+  - Con miles de instancias, conviene mirar solo las cercanas al jugador, como `NearbyManholes` (D23), al llegar una ráfaga fuerte (`OnWindChanged`). Árboles y señales se generarían igual, como ISM nuevos en `BuildCityContent`.
+  - El rebote ya es por tipo de objeto en `OnComponentHit` (`DebrisBounce`); habría que añadir un rebote propio para los grandes. El rebote refleja `LastVel` con restitución `DebrisBounce` (0,7); con un valor por encima de 1 saldrían con más velocidad de la que traían.
+  - El contenedor (tipo 3, `MI_DebrisHuge`, `DebrisHuge*`) se reutilizaría para el árbol volador (tronco más copa) o se sustituiría.
 
 ## 8. Decisiones confirmadas
 
@@ -256,6 +296,21 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 | D24 | 2026-11-17 | **Variedad de edificios** (amplía D15): plantas rectangulares; alturas más variadas (80–300, la mayoría bajas); por manzana, 8 % plazas vacías, 12 % un único edificio grande (60–95 % de la manzana, 240–400 de alto), 15 % dos bloques alargados y el resto celdas normales. Los edificios grandes superan el tamaño de D15 a petición del usuario |
 | D25 | 2026-11-17 | **La caída en alcantarilla usa el tamaño del disco negro:** se cae si el centro del jugador o del peatón está dentro del disco visible (radio 130). Motivo: con una detección menor parecía que pasabas por encima sin caer |
 | D26 | 2026-11-17 | **Cuarto objeto volador, el contenedor:** muy grande (unos 3,6 × 2,2 m, media calle de ancho), peso 10 (frente a 2/4/6), más lento que el viento (0,6) y raro (10 % de los objetos). Gira solo en horizontal |
+| D27 | 2026-11-17 | **Power-up de tiempo:** suma 15 s al contador al instante y muestra «+15 s» junto al tiempo |
+| D28 | 2026-11-17 | **Habilidad Shift Wind:** mientras se mantiene Shift o un gatillo, tiempo bala (el mundo va al 20 % y el jugador a velocidad normal). Al soltar, o a los 3 s reales, el viento cambia a la dirección del paraguas con una ráfaga de 600, que dura hasta el siguiente cambio normal. El contador también se ralentiza durante el tiempo bala. Solo se puede llevar una habilidad a la vez |
+| D29 | 2026-11-17 | **Portadores:** 1 de cada 12 peatones lleva un power-up (mitad tiempo, mitad Shift Wind); se ve porque le brilla la cabeza (dorada o cian). Se coge al tocarlo. Si ya llevas Shift Wind, el peatón conserva la suya |
+| D30 | 2026-11-17 | **Power-ups como hito propio (H12)**, por delante del segundo playtest de H11 |
+| D31 | 2026-11-17 | **Los objetos grandes serán árboles:** colocados de forma fija por el mapa, en vertical, que pueden salir volando (H13). Sustituyen al contenedor de D26 como objeto grande |
+| D32 | 2026-11-17 | **Señales fijas** en la calle, como los árboles, que también pueden salir volando (H13) |
+| D33 | 2026-11-17 | **Mobiliario arrancable:** si la ráfaga es muy fuerte, árboles, señales, papeleras y buzones pueden arrancarse del suelo y salir volando como el resto de objetos (H13; umbral y probabilidades por decidir) |
+| D34 | 2026-11-17 | **El objeto volador «señal» actual pasa a ser una tapa de alcantarilla** (H13) |
+| D35 | 2026-11-17 | **Los objetos grandes rebotan más** contra los edificios (H13) |
+| D36 | 2026-11-17 | **Arranque solo con ráfagas fuertes** (D21, 480–600) **y con la de Shift Wind**. Probabilidad por objeto fijo cercano (~35 m), según el peso: papelera 40 %, buzón 25 %, señal 20 %, árbol 10 % |
+| D37 | 2026-11-17 | **Lo arrancado deja un tocón o una base** pequeños y esquivables, y no vuelve en la partida |
+| D38 | 2026-11-17 | **Colocación:** 1–2 árboles por lado de manzana en la acera; las plazas se llenan de árboles; una señal en una esquina de la mitad de los cruces. Copa de unos 3 m |
+| D39 | 2026-11-17 | **Pesos al volar:** papelera 4, buzón 5, señal 6, árbol 10. El árbol sustituye al contenedor (D26 queda reemplazada) y sigue apareciendo también como volador espontáneo (10 %) |
+| D40 | 2026-11-17 | **Rebote de los grandes:** restitución 1,0 solo contra edificios; contra lo demás, 0,7 como el resto |
+| D41 | 2026-11-17 | **Tapa de alcantarilla** (sustituye a la señal voladora): peso 6; al aparecer, 50 % gira en horizontal como un disco y 50 % rueda de canto como una moneda |
 | D18 | 2026-11-16 | **Indicador de meta en pantalla:** flecha en el borde que apunta a la meta cuando está fuera de pantalla, y marcador sobre ella cuando se ve; los dos con la distancia en metros. Apunta **en línea recta**, sin tener en cuenta el atajo por los bordes envolventes (cambio pedido por el usuario; interruptor `bMarkerUsesWrap` en `BP_HUD_Paraguas`, apagado) |
 
 ## 9. Registro de sesiones
@@ -546,6 +601,50 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
     - Sin errores de Blueprint.
   - No verificado: cómo se siente un golpe de contenedor. Con `DebrisPushPerWeight` = 350 el empujón es de 3500 uu/s, el doble que el de la señal; si es excesivo, se baja `DebrisWeightHuge`.
   — Siguiente paso: segundo playtest del usuario.
+- **2026-11-17** — El usuario pide power-ups. Se crea el hito H12 y se confirman D27–D30. Implementado vía Unreal MCP:
+  - **Tuning (categoría PowerUps):** `PickupChance`, `PickupTimeShare`, `PickupTouchRadius`, `TimeBonus`, `ShiftSlowMo`, `ShiftMaxHold`, `ShiftGustStrength` y `PopupDuration` (§4.4).
+  - **Materiales:**
+    - `M_PickupGlow`: parámetros `Color` e `Intensity` (8); el color va a BaseColor y, multiplicado por la intensidad, a Emissive.
+    - `MI_PickupTime` (dorado) y `MI_PickupShift` (cian).
+  - **`BP_Pedestrian`:**
+    - `PickupType` (0 = nada, 1 = tiempo, 2 = Shift Wind).
+    - `SetPickup(Type)` cambia el material de `HeadMesh` y lo agranda de 0,4 a 0,55.
+    - `PickupTick` (en el Tick, solo si está activo): si toca al jugador, llama a `BP_PlayerCharacter.TryPickup`; si devuelve true, se queda sin power-up.
+  - **`BP_CityGenerator.RollPickup(Ped)`:** se llama al crear y al recolocar cada peatón.
+  - **`BP_PlayerCharacter`:**
+    - `TryPickup(Type)`:
+      - Tiempo: llama a `BP_GM_Paraguas.AddTime` y a `BP_HUD_Paraguas.ShowPopup("+15 s")`.
+      - Shift Wind: solo la coge si no lleva ya una.
+    - `ShiftStart`: `SetGlobalTimeDilation(ShiftSlowMo)` y `CustomTimeDilation` = 1/`ShiftSlowMo` en el jugador, para que vaya a velocidad normal.
+    - `ShiftRelease(bApplyWind)`: restaura las dos dilataciones, gasta la habilidad y llama a `BP_WindManager.ForceWind(forward del jugador, ShiftGustStrength)`.
+    - `ShiftUpdate`: suelta al llegar a `ShiftMaxHold` medido en tiempo real (`GetRealTimeSeconds`), o sin cambiar el viento si la partida termina.
+    - `bHasShift`, `bShiftActive` y `ShiftStartTime` son editables por instancia, para poder probarlas.
+  - **`BP_WindManager.ForceWind(Dir, Strength)`:** transición corta normal hacia la dirección y fuerza dadas, emite `OnWindChanged` (suena la ráfaga) y reprograma el siguiente cambio aleatorio.
+  - **Input:**
+    - `IA_ShiftWind` (bool, duplicado de `IA_Restart`) en `IMC_Default` con LeftShift, RightShift, Gamepad_LeftTrigger y Gamepad_RightTrigger.
+    - `BP_PC_Paraguas`: el Tick lee la acción con `ReadShiftInput` y `HandleShift` detecta pulsar y soltar.
+    - Truco: el nodo de una acción recién creada no aparece en el catálogo hasta que el editor lo refresca (aquí, tras compilar y guardar otros Blueprints); la acción de un nodo ya creado no se puede cambiar.
+  - **`BP_HUD_Paraguas`:**
+    - `DrawPowerUps` dibuja el «+15 s» (verde, sube y se desvanece en `PopupDuration`) y, si llevas Shift Wind, un cuadrado cian a la derecha del contador con «SHIFT» debajo y los segundos que quedan.
+    - Al mantener pulsado, el cuadrado encoge en proporción al tiempo restante.
+    - Se reescribió `EventReceiveDrawHUD` con el mismo contenido de antes, más la llamada a `DrawPowerUps`.
+  - Verificado en PIE:
+    - 9 portadores entre 120 peatones.
+    - Con el jugador congelado, tocar un portador de tiempo suma 15 s (79,6 → 93,6), le quita el brillo y deja «+15 s» en el HUD.
+    - Un portador de Shift Wind conserva el power-up si ya la llevas.
+    - Forzando `bShiftActive` con el tiempo agotado: el viento pasa de 130° a 45° (el yaw del jugador) con fuerza 600, la habilidad se gasta y `CustomTimeDilation` vuelve a 1.
+    - Sin errores de Blueprint.
+  - No verificado:
+    - Pulsación real de Shift o de los gatillos: las herramientas solo simulan pulsaciones instantáneas.
+    - El aspecto en pantalla del HUD y del brillo: no se puede capturar la cámara de juego.
+  - Nota: durante el tiempo bala, el viento sigue empujando al jugador a ritmo normal, porque el jugador no se ralentiza.
+  — Siguiente paso: el usuario prueba los power-ups (H12) y después el segundo playtest de H11.
+- **2026-11-17** — El usuario confirma que los power-ups funcionan; H12 cerrado. Pide un hito nuevo, H13: árboles y señales fijos que se arrancan con ráfagas fuertes junto a papeleras y buzones, la señal voladora pasa a ser tapa de alcantarilla y los objetos grandes rebotan más (D31–D35). Solo se ha registrado en el GDD; se implementará cuando se recargue el límite de uso. Antes de implementar, hay que cerrar con el usuario las preguntas de H13 en §11.
+  — Siguiente paso: H13 (tras resolver sus preguntas). H11 sigue con el segundo playtest pendiente.
+- **2026-11-17** — El usuario responde las preguntas de H13 (D36–D41). Arranque solo con ráfagas fuertes y con Shift Wind, con probabilidad según el peso; queda un tocón o una base; árboles en aceras y plazas, y señales en la mitad de los cruces; pesos 4/5/6/10; el árbol sustituye al contenedor; rebote 1,0 contra edificios para los grandes; la tapa de alcantarilla pesa 6 y, al 50 %, gira como un disco o rueda de canto. Especificación completa en H13 (§7). Sin cambios en el proyecto.
+  — Siguiente paso: implementar H13 cuando se recargue el límite de uso.
+- **2026-11-17** — El usuario ha hecho el segundo playtest de H11 sin pedir más ajustes: H11 cerrado. Commit de H12 y del GDD.
+  — Siguiente paso: implementar H13.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
@@ -566,3 +665,4 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 - [x] Orden de los hitos H6–H11 → aceptado por el usuario
 - [ ] Estilo visual y nombre final del juego
 - [ ] ¿Se mantiene alguna flecha de viento en el HUD final?
+- [x] Preguntas de H13 (umbral, probabilidades, colocación, pesos, hueco, contenedor, rebote, tapa) → D36–D41
