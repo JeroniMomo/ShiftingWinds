@@ -8,11 +8,11 @@
 
 | Campo | Valor |
 |---|---|
-| Hito activo | Ninguno: H13 cerrado; el siguiente hito está por decidir con el usuario |
+| Hito activo | H14 — Arte: prueba del pipeline (propuesto; confirmar con el usuario) |
 | Proyecto | `ShiftingWinds.uproject` en `C:\Jerónimo\02_Videojuegos\Unreal\ShiftingWinds` |
-| Siguiente tarea | Decidir el siguiente hito con el usuario |
+| Siguiente tarea | H14 (prueba del pipeline de personajes, el usuario la supervisa con Blender MCP) y H18 (lluvia), en el orden que diga el usuario. Después, H19 (meta en puerta y tiempo bala). H20 (escalada de caos) queda para cuando el arte esté implementado o en proceso |
 | Bloqueos | Ninguno |
-| Última actualización | 2026-11-17 |
+| Última actualización | 2026-11-19 |
 
 ---
 
@@ -277,6 +277,100 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   - El rebote ya es por tipo de objeto en `OnComponentHit` (`DebrisBounce`); habría que añadir un rebote propio para los grandes. El rebote refleja `LastVel` con restitución `DebrisBounce` (0,7); con un valor por encima de 1 saldrían con más velocidad de la que traían.
   - El contenedor (tipo 3, `MI_DebrisHuge`, `DebrisHuge*`) se reutilizaría para el árbol volador (tronco más copa) o se sustituiría.
 
+### H18 — Lluvia como indicador del viento (prueba; se puede hacer antes que H14)
+> Pedido por el usuario (D53, provisional): probar a quitar las rayas de viento de H4 y que la propia lluvia, inclinada por el viento, enseñe hacia dónde sopla.
+- [ ] `NS_Rain` pegado al jugador como las rayas de H4 (la cámara lo sigue), con las especificaciones de abajo
+- [ ] Interruptor `bRainShowsWind` en `DA_GameTuning`: activado, lluvia sin rayas; desactivado, las rayas de H4 como ahora. Así el usuario compara las dos versiones sin rehacer nada
+- [ ] Parámetros nuevos en `DA_GameTuning` (categoría *Lluvia*) y en §4.4
+- [ ] Probar en PIE con ráfagas flojas, normales y fuertes (D21) y con Shift Wind
+- **Hecho cuando:** sin las rayas, el usuario sabe hacia dónde sopla el viento y nota cada cambio solo con la lluvia; si no, se vuelve a las rayas o se combinan.
+- **Especificación:**
+  - **Gotas:** sprites finos alineados con su velocidad (*velocity aligned*), estirados según la velocidad, para que la inclinación se vea como rayas.
+  - **Velocidad:** caída vertical `RainFallSpeed` + viento × `RainWindFactor`, leído **cada fotograma** de un parámetro de usuario `WindVelocity` (lo pone el personaje o `BP_WindManager`). Las gotas que ya están cayendo también cambian de rumbo durante la transición de 0,3 s; si solo cambiaran las nuevas, el cambio de viento se notaría tarde, y no hay aviso previo (§6).
+  - **Exagerar lo horizontal:** desde la cámara (−60°), la caída vertical se ve acortada y lo que se lee es la componente horizontal. `RainWindFactor` puede ser mayor que 1, para que hasta las ráfagas flojas (100–180) inclinen la lluvia de forma clara.
+  - **Volumen de aparición:** una caja por encima del jugador que cubre el encuadre, **desplazada contra el viento** según la inclinación, para que la lluvia inclinada no deje huecos en el lado del que viene el viento.
+  - **Coordenadas de mundo:** como en el arreglo de H4 (`Rotation Mode = None`), para que la lluvia no gire con el personaje.
+  - **Opcional:** salpicaduras en el suelo y sobre el paraguas, y lluvia más densa con ráfagas fuertes.
+  - **Rendimiento:** medir con `BP_DebugConsole` (GPU y Niagara) y ajustar `RainSpawnRate`.
+  - **Ojo:** con la paleta fría (D50), la lluvia tiene que contrastar con el suelo mojado para leerse. Brillo y opacidad de las gotas, en el material, para que el usuario los ajuste.
+
+### H14 — Arte: prueba del pipeline de punta a punta (pendiente de empezar)
+> Objetivo: descubrir los problemas de Blender → Unreal con un muñeco feo antes de hacer el arte final. El usuario lo hace paso a paso supervisado por el agente con **Blender MCP** (§12.3). Detalle en §12.5.
+- [ ] **Agente:** medir los placeholders actuales (cápsulas, mobiliario, voladores, tamaños de edificio y de calle) y rellenar la tabla de §12.8
+- [ ] **Usuario + agente (Blender MCP):** paso a paso, revisando cada uno antes de seguir y guardando el `.blend` antes de cada cambio del agente:
+  1. Unidades y orientación de la escena.
+  2. `SK_TestHuman`: cuerpo base de cajas con tres loops por articulación y manos de bola.
+  3. Rig con los nombres de §12.5 y pesos automáticos; poses de prueba (brazos arriba, zancada, giro de torso) para encontrar deformaciones.
+  4. `SK_TestHero`: la armature duplicada y estirada (más alto y delgado), sin renombrar huesos. Prueba el esqueleto compartido con otras proporciones (D55).
+  5. `A_Walk` (8–12 fotogramas) y `A_HoldUmbrella` (un fotograma).
+  6. `SK_Umbrella`: cúpula + mango con shape keys `Open` y `Closed`, exportado como **skeletal mesh de un hueso** (las mallas estáticas no importan shape keys).
+  7. `SM_TestHat`: una caja, para probar el socket de la cabeza.
+  8. Exportar con los ajustes de §12.3 a `Content/Paraguas/Meshes/Characters/Test`.
+- [ ] **Agente:** importar las dos mallas con el mismo `SKEL_Human` y retargeting de traslación (§12.5)
+- [ ] **Agente:** `ABP_Human` con el andar y las capas procedurales de §12.6 en `BP_PlayerCharacter`; paraguas en `UmbrellaSocket`; sombrero de prueba en un peatón
+- [ ] **Agente:** `MPC_Wind` alimentado por `BP_WindManager` y un material de prueba que se mueva con el viento
+- **Hecho cuando:** los dos muñecos andan en el juego con sus proporciones, el prota se inclina contra el viento y el paraguas tiembla, gira en su mano y se cierra con la shape key, sin errores de importación.
+
+### H15 — Protagonista final (propuesto)
+- [ ] **Usuario:** modelo (D55, con bufanda), texturas, rig y animaciones finales del protagonista y del paraguas (lista en §12.5)
+- [ ] **Agente:** bufanda ondeando por material (color de vértice + `MPC_Wind`), sin huesos; animaciones de Shift Wind, caída y victoria conectadas
+- [ ] **Agente:** sustituir los placeholders `BodyMesh` y `UmbrellaMesh`; ajustar la cápsula al modelo; caída (D13) con la malla nueva
+- **Hecho cuando:** el protagonista final se juega igual que el placeholder (misma colisión) y se lee el viento en su cuerpo y en el paraguas.
+
+### H16 — Ciudad: suelo, edificios, árboles y mobiliario (propuesto)
+- [ ] **Agente:** `M_Ground` por posición de mundo (calzada, acera, bordillo, pasos de cebra, interior de manzana) sobre el plano actual
+- [ ] **Usuario:** texturas de suelo; kit de edificios; árbol (tronco + copa + tocón); mobiliario y voladores (§12.8)
+- [ ] **Agente:** desvanecido de edificios (`M_Building` + `MPC_Camera`) y alturas nuevas (D47, A5); se puede adelantar con las cajas actuales
+- [ ] **Agente:** `BP_CityGenerator` usa las piezas del kit y coloca los decals (D48), sin cambiar la colisión ni los tamaños en planta; color por instancia; árboles con balanceo por `MPC_Wind`
+- **Hecho cuando:** la ciudad se ve con el arte nuevo, el rendimiento se mantiene (medido con `BP_DebugConsole`) y todo se juega igual.
+
+### H17 — Peatones (propuesto)
+- [ ] **Usuario:** malla de peatón (y quizá una segunda «ancha»), accesorios (sombreros, moño, coleta, melena…), animaciones de §12.5 y paletas de color
+- [ ] **Agente:** `BP_Pedestrian` con malla, escala de huesos, colores (Custom Primitive Data) y accesorios al azar; nuevo sorteo en `RecyclePedestrian`; brillo de portador (D29) por el material de la cabeza
+- [ ] **Agente (opcional, D60):** caída y resbalón estéticos
+- **Hecho cuando:** los 120 peatones se ven variados, corren o andan con esfuerzo según el viento, se tapan la cabeza o se sujetan el sombrero y los portadores se distinguen, sin bajar el rendimiento.
+
+### H19 — Meta en una puerta y tiempo bala (propuesto)
+- [ ] **Meta = puerta (D58):** `BP_Goal` pasa a ser una puerta en una fachada que dé a una calle, con un área de victoria delante. La colocación aleatoria de D22 busca un edificio con fachada a calle a 500–560 m. El indicador de meta (D18) apunta a la puerta. Comprobar que el desvanecido (D47) no oculta el edificio de la meta; quizá ese no se desvanece.
+- [ ] **Victoria (D57):** al entrar en el área, se quita el control y el prota cierra el paraguas y anda hacia la puerta (animación de §12.5; mientras no exista, un movimiento simple hacia la puerta)
+- [ ] **Tiempo bala (D59):** parámetro `ShiftPlayerSpeedScale` en `DA_GameTuning` (1 = como ahora, 0,2 = como el mundo) que escala la velocidad de movimiento del prota durante Shift Wind; `TurnRate` sin cambios. Comprobar que el viento y los empujones sobre el jugador también se sienten coherentes en ese tiempo
+- [ ] Playtest del usuario
+- **Hecho cuando:** se gana entrando en el área de la puerta y el tiempo bala se nota también en el movimiento del prota sin perder control del giro.
+
+### H20 — Escalada de caos con el tiempo (propuesto; cuando el arte esté implementado o en proceso)
+> Última feature grande (D61). La partida se vuelve más difícil y caótica según avanza el tiempo. **El balance actual es el punto medio:** se alcanza a mitad de `TimeLimit` y después sigue subiendo. Cambio moderado, no exagerado. Sensación buscada: un día de lluvia fuerte que acaba en una locura de cosas volando y gente patinando. Los valores de la tabla son una propuesta para el primer playtest.
+- [ ] **Intensidad (`Chaos`, 0 → 1):** `BP_GM_Paraguas.GetChaos()` = tiempo de partida transcurrido / `TimeLimit`, limitado a 0–1 y pasado por una curva `C_Chaos` (CurveFloat: suave al principio, se acelera en el último cuarto)
+  - Se cuenta el **tiempo jugado**, no el que queda: los +15 s (D27) no bajan el caos; si la partida pasa de `TimeLimit`, se queda en 1.
+  - El tiempo jugado avanza al mismo ritmo que el contador, también en el tiempo bala (D28).
+- [ ] **Struct `S_Ramp` {Inicio, Mitad, Final}** y función `EvalRamp(Ramp, Chaos)`: interpola Inicio → Mitad de 0 a 0,5 y Mitad → Final de 0,5 a 1. Los parámetros que escalan pasan a ser `S_Ramp` en `DA_GameTuning` (categoría *Caos*), con **Mitad = el valor actual**; se reflejan en §4.4.
+- [ ] **Consulta, sin eventos:** cada sistema pide el valor cuando lo usa:
+  - `BP_WindManager.ChangeWind`: probabilidades y rangos de las ráfagas, y el intervalo hasta el siguiente cambio.
+  - Spawner de voladores (H10): intervalo, máximo de activos y probabilidad de árbol.
+  - `UprootFurniture` (H13): probabilidades de arranque.
+  - Peatones al aparecer o en `RecyclePedestrian`: probabilidad de portador (H12).
+- [ ] **Capa estética** (sensación sin subir la dificultad): densidad de lluvia (`RainSpawnRate`, H18), amplitud del ondeo por `MPC_Wind` (bufanda, copas), volumen del loop de viento, temblor de cámara suave y luz algo más oscura. Opcional: un trueno al 50 % y otro al 80 % para marcar el cambio.
+- [ ] **Límites fijos:** máximo absoluto de voladores (rendimiento, medido con `BP_DebugConsole`) y suelo de 1,5 s entre cambios de viento. No empieza un cambio de viento normal durante el tiempo bala de Shift Wind (comprobar si ya pasa).
+- [ ] **Depuración:** `ChaosOverride` en `DA_GameTuning` (−1 = desactivado; 0–1 fija la intensidad) para probar el final sin jugar toda la partida; valor de `Chaos` en el HUD cuando `bShowDebug` está activo.
+- [ ] Playtest del usuario y ajuste de las rampas
+- **Hecho cuando:** al principio la partida es algo más tranquila que ahora, a mitad se juega como hoy y al final hay claramente más ráfagas, más fuertes y más seguidas, más objetos volando y algo más de pickups, sin caídas de rendimiento ni situaciones injugables.
+- **Rampas propuestas (Inicio → Mitad (actual) → Final):**
+
+| Parámetro | Rampa | Notas |
+|---|---|---|
+| `GustWeakChance` | 0,25 → 0,15 → 0,10 | Menos ráfagas flojas al final |
+| `GustStrongChance` | 0,05 → 0,15 → 0,30 | Más ráfagas fuertes; con ellas suben solos los arranques (≥ `GustStrongMin`, D36) |
+| `StrengthMin / Max` (normal) | 220 / 340 → 220 / 380 → 220 / 420 | El rango se abre por arriba |
+| `GustStrongMin / Max` | 480 / 560 → 480 / 600 → 500 / 720 | El mínimo no baja de 480, para no cambiar el umbral de arranque |
+| `ChangeIntervalMin / Max` | 4 / 11 s → 3 / 8 s → 1,5 / 4,5 s | Con suelo de 1,5 s |
+| `DebrisInterval` | 1,0 → 0,5 → 0,3 s | |
+| `DebrisMaxCount` | 40 → 80 → 120 | Medir rendimiento con 120 |
+| `DebrisHugeChance` | 0,05 → 0,10 → 0,15 | Más árboles volando al final |
+| `UprootChance*` (multiplicador) | ×0,7 → ×1 → ×1,3 | Opcional |
+| `PickupChance` | 0,065 → 0,083 → 0,11 | Sube menos que los obstáculos, para que el caos no se compense |
+| `PedestrianCount` | 120 fijo | No se escala (rendimiento); la «gente patinando» sale del resbalón de D60 con más viento. Si hace falta, `PedWindFactor` 0,9 → 1 → 1,15 |
+
+- **Pregunta para el usuario:** con ráfagas fuertes de hasta 720 al final, la de Shift Wind (`ShiftGustStrength`, 600) sería más floja que algunas naturales. ¿Se queda en 600 o sube con `GustStrongMax`?
+
 ## 8. Decisiones confirmadas
 
 | # | Fecha | Decisión |
@@ -323,6 +417,25 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 | D41 | 2026-11-17 | **Tapa de alcantarilla** (sustituye a la señal voladora): peso 6; al aparecer, 50 % gira en horizontal como un disco y 50 % rueda de canto como una moneda |
 | D42 | 2026-11-17 | **Mitad de árboles** (modifica D38, por rendimiento): en la acera, cada uno de los dos huecos por lado tiene un 37,5 % de árbol (0,75 por lado de media, antes 1–2); las plazas llevan 3×3 árboles en vez de 4×4. Quedan 5023 (antes 9660) |
 | D18 | 2026-11-16 | **Indicador de meta en pantalla:** flecha en el borde que apunta a la meta cuando está fuera de pantalla, y marcador sobre ella cuando se ve; los dos con la distancia en metros. Apunta **en línea recta**, sin tener en cuenta el atajo por los bordes envolventes (cambio pedido por el usuario; interruptor `bMarkerUsesWrap` en `BP_HUD_Paraguas`, apagado) |
+| D43 | 2026-11-17 | **Arte propio en Blender:** el usuario modela el protagonista, los peatones y el kit de edificios, y hace las texturas y los materiales. Los agentes montan materiales, AnimBP y Blueprints en Unreal |
+| D44 | 2026-11-17 | **Animación con rig y capas procedurales:** un esqueleto propio con pocas animaciones hechas a mano (sobre todo el andar) y, encima, capas procedurales en el AnimBP que reaccionan al viento (inclinación, brazo del paraguas, temblor) |
+| D45 | 2026-11-17 | **Peatones generados al azar:** por piezas intercambiables y/o colores al azar, lo que resulte más fácil. Propuesta en §12.7: mismo esqueleto que el protagonista |
+| D46 | 2026-11-17 | **Plazo:** quedan unas 2 semanas de jam (desde el 2026-11-17) para el arte y el resto del pulido |
+| D47 | 2026-11-17 | **Edificios altos que se desvanecen** (sustituye a la altura baja de D15 y D24; los tamaños en planta no cambian): los edificios actuales no son los definitivos. Serán altos, y cuando se interpongan entre la cámara y el jugador se desvanecen con un shader en vez de recortarse. Así lo había previsto D19. Rango de alturas por decidir (A5) |
+| D48 | 2026-11-17 | **Kit de edificios por piezas**, con decals de normales para ventanas, puertas y otros detalles. Si no da tiempo, se queda en buenos materiales sin piezas (plan B de §12.8) |
+| D49 | 2026-11-17 | **Los peatones no llevan paraguas:** van corriendo, tapándose la cabeza o sujetándose el sombrero |
+| D50 | 2026-11-17 | **Estilo visual:** día muy lluvioso y de tormenta; paleta reducida y fría; ni iluminación ni materiales realistas, pero tampoco low poly del todo. Referencia: *Inside*, un poco más caricaturizado. Las texturas importan mucho, para que las cosas parezcan táctiles en un juego de físicas. Si encaja, se usan cuadros del usuario como textura (§12.11) |
+| D51 | 2026-11-17 | **Alturas:** en general, edificios de 5 a 10 plantas, con algunos más bajos de 2 a 4 (concreta D47) |
+| D53 | 2026-11-17 | *(Provisional, hay que probarlo)* **La lluvia sustituye a las rayas de viento de H4:** cae inclinada por el viento alrededor de la cámara y enseña su dirección. Se prueba con un interruptor para comparar (H18) |
+| D54 | 2026-11-18 | **Personajes de una sola malla** (modifica D45 y la propuesta de piezas de §12.7): cada tipo de personaje es una malla con un rig y pesos automáticos de Blender. La variedad de peatones sale de color, escala de huesos y accesorios estáticos enganchados a sockets. Manos de bola (esferas emparentadas al hueso de la mano) |
+| D55 | 2026-11-18 | **Prota más alto y delgado que los peatones**, con el mismo esqueleto (mismos huesos y nombres, otras proporciones). **Diseño:** chaqueta corta, manos de bola, paraguas sujeto en alto con el brazo extendido y **bufanda que ondea al viento** |
+| D56 | 2026-11-18 | **Animaciones** (lista y prioridad en §12.5): peatones corriendo o andando con esfuerzo contra el viento, con poses de cabeza o sombrero; prota andando, con esfuerzo o corriendo según el viento, Shift Wind (cierra el paraguas, apunta y suelta la ráfaga), caída por la alcantarilla y victoria |
+| D57 | 2026-11-18 | **Victoria:** el prota cierra el paraguas y entra andando en el edificio donde trabaja |
+| D58 | 2026-11-18 | **Meta = puerta de un edificio** (modifica D22 y sustituye a `BP_Goal`): entrar en el área alrededor de la puerta cuenta como victoria. Sigue siendo aleatoria a 500–560 m |
+| D59 | 2026-11-18 | *(Hay que probarlo)* **Tiempo bala más marcado** (modifica D28): durante Shift Wind el prota también se mueve más lento; solo el giro (`TurnRate`) se mantiene a velocidad normal |
+| D60 | 2026-11-18 | *(Opcional, solo estético)* **Peatones que caen y resbalan:** por encima de cierta velocidad caen y resbalan por el suelo, y se levantan al frenar. No cambia su comportamiento ni su colisión |
+| D61 | 2026-11-18 | **Escalada de caos con el tiempo** (H20; última feature grande, para cuando el arte esté implementado o en proceso): la partida se vuelve más difícil y caótica según avanza el temporizador. El rango de fuerza del viento se amplía, los cambios de ráfaga llegan cada menos tiempo, aparecen más objetos y también más pickups. El balance actual es el punto medio, a mitad del tiempo; después, más caótico. Cambio moderado; sensación de día de lluvia que se convierte en una locura de cosas volando y gente patinando. Las rampas concretas de H20 son una propuesta pendiente de playtest |
+| D52 | 2026-11-17 | **Dirección de arte del usuario:** el usuario decide y desarrolla el apartado artístico. Los agentes ayudan en lo técnico y sugieren formas más fáciles u óptimas de hacerlo, sin tomar decisiones estéticas por su cuenta |
 
 ## 9. Registro de sesiones
 > Formato: fecha — qué se hizo — problemas — siguiente paso.
@@ -755,16 +868,28 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   — Siguiente paso: playtest del usuario.
 - **2026-11-17** — El usuario confirma que va bien. H13 cerrado.
   — Siguiente paso: decidir el siguiente hito.
+- **2026-11-17** — Conversación con el usuario sobre el arte (sin cambios en el proyecto de Unreal). Decisiones D43–D46: el usuario hace el arte en Blender, rig con capas procedurales, peatones al azar y unas 2 semanas de plazo. Se añade §12 (Arte) y los hitos H14–H17, propuestos y pendientes de confirmar.
+  — Siguiente paso: el usuario confirma §12 y responde A1–A4; después, H14.
+- **2026-11-17** — El usuario responde A1, A2 y A4: edificios altos con desvanecido (D47), kit por piezas con decals de normales (D48) y peatones sin paraguas que corren tapándose la cabeza o sujetándose el sombrero (D49). §12 actualizada. Quedan A3 (estilo) y A5 (altura).
+  — Siguiente paso: A3 y A5; después, H14.
+- **2026-11-17** — El usuario responde A3 (estilo, D50) y A5 (alturas, D51), decide que la dirección de arte es suya (D52) y pide probar la lluvia como indicador del viento en lugar de las rayas (D53, provisional). Se añade H18 con la especificación.
+  — Siguiente paso: H18; después, H14.
+- **2026-11-17** — Se apunta en §12.3 el uso de Blender MCP para las tareas técnicas del pipeline. El usuario lo instalará otro día.
+- **2026-11-18** — Conversación con el usuario sobre personajes y gameplay (sin cambios en el proyecto de Unreal). Decisiones D54–D60: una sola malla por personaje con accesorios estáticos y manos de bola; prota más alto y delgado con el mismo esqueleto, chaqueta corta y bufanda al viento; lista de animaciones; victoria entrando en el edificio; meta en una puerta; tiempo bala que también frena al prota; caída y resbalón estéticos de peatones. Actualizados H14, H15 y H17, §12.5 y §12.7; nuevo H19. El usuario hará H14 paso a paso supervisado por el agente con Blender MCP.
+  — Siguiente paso: H14 (y H18 cuando el usuario quiera); después, H19.
+- **2026-11-19** — Conversación con el usuario (sin cambios en el proyecto de Unreal). Decisión D61: escalada de caos con el tiempo, con el balance actual como punto medio. Nuevo H20 con la propuesta de implementación (`GetChaos`, `C_Chaos`, `S_Ramp` en `DA_GameTuning`) y rampas adaptadas a los parámetros reales. Para cuando el arte esté implementado o en proceso.
+  — Siguiente paso: H14 (y H18); después, H19. H20 más adelante. Pendiente: pregunta sobre `ShiftGustStrength` en H20.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
-- **Prefijos:** `BP_` Blueprint, `BPI_` interfaz, `IA_`/`IMC_` input, `DA_` data asset, `S_` struct, `C_` curva, `L_` mapa, `M_`/`MI_` material, `NS_` Niagara, `SFX_` audio, `WBP_` widget.
+- **Prefijos:** `BP_` Blueprint, `BPI_` interfaz, `IA_`/`IMC_` input, `DA_` data asset, `S_` struct, `C_` curva, `L_` mapa, `M_`/`MI_` material, `MPC_` colección de parámetros de material, `NS_` Niagara, `SFX_` audio, `WBP_` widget, `SM_` static mesh, `SK_` skeletal mesh, `SKEL_` esqueleto, `PA_` physics asset, `ABP_` Animation Blueprint, `A_` animación, `T_` textura.
+- **Arte (D43):** carpetas `Content/Paraguas/{Meshes, Animations, Textures}` con subcarpetas `Characters`, `City` y `Props`. Los `.blend` fuente van en `ShiftingWinds/ArtSource/`, fuera de `Content`, y en Git LFS (§12.3).
 - **Blueprints y agentes:** el editor de Unreal tiene instalado un plugin que conecta al agente con el editor mediante un servidor. **El agente crea y edita Blueprints directamente** a través de esa conexión. Antes de trabajar, comprueba que el editor está abierto y el servidor conectado. Si no hay conexión, pídele al usuario que lo arranque; no pases a dar instrucciones manuales sin avisar. Al terminar, el agente actualiza este GDD con lo que quedó hecho.
 - **Tuning:** ningún número mágico en los Blueprints; todo sale de `DA_GameTuning`.
 
 ## 11. Preguntas abiertas y backlog (sin decidir)
-- [ ] Duración de la jam y fecha de entrega
-- [ ] ¿Equipo o en solitario? ¿Quién hace el arte y el sonido?
+- [ ] Duración de la jam y fecha de entrega → quedan unas 2 semanas desde el 2026-11-17 (D46); falta la fecha exacta
+- [ ] ¿Equipo o en solitario? ¿Quién hace el arte y el sonido? → el arte lo hace el usuario (D43); falta el sonido
 - [x] Objetivo de partida → D11
 - [ ] Acción de **cerrar el paraguas** (propuesta: cerrado, el viento casi no afecta pero vas más lento)
 - [x] Obstáculos y peligros → D12. Sin decidir: ¿zonas de refugio contra el viento (detrás de edificios)?
@@ -773,6 +898,171 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 - [x] Tamaño de los edificios → D15
 - [x] ¿Escudo de viento? → D16 (no, por ahora)
 - [x] Orden de los hitos H6–H11 → aceptado por el usuario
-- [ ] Estilo visual y nombre final del juego
+- [ ] Estilo visual y nombre final del juego (preguntas de arte en §12.9)
 - [ ] ¿Se mantiene alguna flecha de viento en el HUD final?
 - [x] Preguntas de H13 (umbral, probabilidades, colocación, pesos, hueco, contenedor, rebote, tapa) → D36–D41
+
+## 12. Arte (D43–D46; propuesta pendiente de confirmar salvo lo marcado como decisión)
+
+> **Para agentes:** el usuario hace el arte en Blender (D43) y **decide todo lo estético** (D52): propón, no impongas. Tú montas en Unreal todo lo que no es modelar, texturizar ni animar a mano. Los cambios de arte **no pueden cambiar cómo se juega**: la colisión, los tamaños de juego y los parámetros de `DA_GameTuning` se quedan como están, salvo que el usuario diga lo contrario.
+
+### 12.1 Qué se ve desde la cámara
+- La cámara está a 14 m y −60° y solo se ve hasta unos 30 m (§4.4). Se ven **el suelo, la parte de arriba del paraguas y los personajes**.
+- Con edificios altos (D47), **las fachadas que miran a la cámara ocupan mucha pantalla**: ahí va el detalle del kit y de los decals (D48). Los techos casi no se ven, porque los edificios cercanos se desvanecen.
+- En personajes, el detalle va en la silueta vista desde arriba y en el color, no en las caras.
+- El viento tiene que leerse en el arte (pilar 2): árboles, paraguas, peatones y ropa reaccionan al mismo viento global.
+
+### 12.2 Unidades y medidas
+- 1 uu = 1 cm.
+- Calle de 8 m y manzana de 24 m (paso de 32 m). Edificios de planta rectangular (D24); hoy miden de 80 a 400 uu de alto, pero serán altos (D47, altura en A5).
+- Cápsula del jugador: radio 34. Cápsula del peatón: 30 × 80 (1,6 m de alto). El protagonista y los peatones pueden medir unos 1,6–1,7 m; si el modelo final no encaja, se ajusta la cápsula, no el modelo.
+- Las medidas exactas de cada objeto salen de los placeholders actuales (tabla de §12.8, la rellena el agente en H14).
+
+### 12.3 Pipeline Blender → Unreal
+- **Blender:** Scene Units en Metric, *Unit Scale* 0,01 y longitud en centímetros, para trabajar en las mismas unidades que Unreal.
+- **Orientación:** los personajes miran a −Y en Blender (vista frontal). En Unreal la malla se gira −90° de yaw dentro del Blueprint, como el maniquí de las plantillas.
+- **Pivotes:** objetos de suelo con el pivote en la base, en el centro de la planta. Excepciones en §12.8 (copa del árbol, placa de la señal, tapa).
+- **Exportar FBX:**
+  - *Apply Scalings*: «FBX Units Scale». *Apply Transform* activado en mallas estáticas.
+  - *Add Leaf Bones* desactivado.
+  - La armature **no** se llama «Armature» (Unreal añadiría un hueso raíz de más); se llama `root`.
+  - Una animación por FBX, siempre contra el mismo esqueleto.
+- **Importar:** el usuario arrastra el FBX al Content Browser, o el agente si sus herramientas lo permiten. Al importar animaciones y piezas de peatón, se elige el esqueleto existente `SKEL_Human`.
+- **Colisión:** las mallas nuevas no traen colisión propia; los ISM y Blueprints mantienen la que tienen ahora.
+- **Blender MCP (pendiente de instalar; lo hará el usuario otro día):** addon de la comunidad (`ahujasid/blender-mcp`, no oficial de Blender) que deja al agente ejecutar Python dentro de Blender. Se instala el addon en Blender y se añade a Claude Code con `claude mcp add blender uvx blender-mcp` (necesita `uv`). Solo una instancia del servidor a la vez.
+  - **Para qué usarlo (tareas técnicas, D52):**
+    - Exportar en lote con los ajustes y nombres de esta sección.
+    - Revisar antes de exportar: transformaciones aplicadas, pivotes, normales, UVs, polígonos y nombres de huesos de `SKEL_Human`.
+    - Crear el esqueleto y copiar pesos a las piezas de peatón (Data Transfer).
+    - Cajas guía con las medidas del juego para el kit y el mobiliario.
+    - Con Unreal MCP a la vez: exportar, importar y montar materiales seguido.
+  - **Para qué no:** modelar, esculpir, pintar texturas ni generar modelos con IA (D43, D52). Como mucho, placeholders.
+  - **Precaución:** ejecuta Python en la escena, así que hay que guardar el `.blend` antes de cambios grandes.
+- **Fuente:** los `.blend` en `ShiftingWinds/ArtSource/`. Comprobar que `.gitattributes` mete en LFS `*.blend`, `*.fbx`, `*.png` y `*.psd` (D9).
+
+### 12.4 Materiales y texturas
+- Pocos materiales maestros, muchas instancias:
+  - `M_Character`: textura pintada en grises + máscara RGB (R ropa, G piel, B pelo o detalle) que tiñe con colores por instancia (Custom Primitive Data). Además, `EmissiveColor` e intensidad por instancia para el brillo de los portadores (D29).
+  - `M_Building`: texturas en coordenadas de mundo, para que estirar un edificio no deforme ventanas ni ladrillos; color por instancia. Incluye el **desvanecido** de §12.8.
+  - `M_Props`: un atlas pintado para todo el mobiliario y los voladores (`T_Props_Atlas`).
+  - `M_Foliage`: copa de árbol con balanceo por World Position Offset.
+  - `M_Ground`: ver §12.6.
+- **Paletas:** tiras de color pintadas por el usuario (`T_Palette_Clothes`, `T_Palette_Skin`, `T_Palette_Hair`, `T_Palette_Buildings`). El juego elige una posición al azar en la tira, así el usuario controla qué colores existen.
+- **Viento en materiales:** `MPC_Wind` con `WindDir` (XY) y `WindStrength`. `BP_WindManager` lo actualiza cada fotograma. Lo usan las copas, la tela del paraguas y, si da tiempo, la ropa.
+- Texturas de 1024 o 2048 como mucho.
+
+### 12.5 Personajes: malla, esqueleto y animaciones (D44, D54–D57)
+- **Una sola malla por tipo de personaje (D54):** el prota y el peatón (y quizá un peatón «ancho»). Un rig y pesos automáticos de Blender; normalmente solo hay que retocar axilas, entrepierna y cuello.
+  - **Modelar para el rig:** pose A o T, simétrico, **tres loops por articulación** (hombros, codos, muñecas, caderas, rodillas, cuello).
+  - **Plan B sin pintar pesos:** partes separadas emparentadas al 100 % a su hueso y unidas al exportar (aire de muñeco articulado).
+  - **Manos de bola:** esferas emparentadas al hueso de la mano.
+  - **Evitar ropa larga y suelta** que necesite huesos. Lo que deba ondear (bufanda, faldón del abrigo, melena) va con material: color de vértice que marca la zona que se mueve y World Position Offset por `MPC_Wind`. Esas zonas, con algún loop extra.
+- **Accesorios como mallas estáticas sin pesos**, enganchadas a sockets: sombreros, moño, coleta, melena, cascos y bolsos (cabeza o espalda).
+- **Un esqueleto, `SKEL_Human`,** para todos. **Otras proporciones con los mismos huesos (D55):** el prota es más alto y delgado. En Blender se duplica la armature y se ajusta en Edit Mode sin renombrar nada. En Unreal las dos mallas comparten `SKEL_Human` con **retargeting de traslación** (opción Skeleton en casi todos los huesos), para que cada una conserve sus medidas. Plan B: dos esqueletos con los mismos nombres y el AnimBP duplicado.
+- **Huesos** (nombres del maniquí de Unreal): `root`, `pelvis`, `spine_01`, `spine_02`, `neck_01`, `head`, y por lado `clavicle`, `upperarm`, `lowerarm`, `hand`, `thigh`, `calf`, `foot` (`_l` / `_r`). Sin dedos.
+- **Paraguas:** `SK_Umbrella`, **skeletal mesh de un hueso** (las mallas estáticas no importan shape keys), enganchado a `UmbrellaSocket` en `hand_r`. Shape keys `Open`, `Closed` (Shift Wind y victoria) e `Inverted` (opcional).
+- **Diseño del prota (D55):** alto y delgado, chaqueta corta, manos de bola, paraguas en alto con el brazo extendido y **bufanda al viento** (candidata a acento de color con el paraguas). La parte de arriba del paraguas es lo que más se ve desde la cámara: diseñarla con cuidado. Abrigo ondeando: más adelante.
+- **Peatones (boceto del usuario):** con sombrero, ancha con moño, bajita con coleta, melena con plumífero. Sin paraguas (D49).
+- **Animaciones a mano (D56;** ciclos de 8–12 fotogramas y poses de un fotograma). Cada una se anima sobre su propio cuerpo en Blender.
+
+| Prioridad | Prota | Peatones |
+|---|---|---|
+| Imprescindible | `A_Walk`, `A_HoldUmbrella` (torso) | `A_Run`; poses de torso `A_CoverHead` y `A_HoldHat` |
+| Recomendado | `A_Brace` (con esfuerzo de cara), `A_Run` (a favor); Shift Wind: `A_ShiftAim` (paraguas cerrado apuntando, torso) y `A_ShiftRelease` (lanza la ráfaga y abre el paraguas) | `A_Struggle` (andar con esfuerzo contra el viento) |
+| Si sobra tiempo | `A_FallManhole` (caída por la alcantarilla); `A_Victory` (cierra el paraguas y anda hacia la puerta, D57) | `A_Fall` → `A_Slide` (bucle tumbado resbalando) → `A_GetUp` (D60) |
+
+### 12.6 Animación procedural (AnimBP)
+`ABP_Human` lee de su dueño: viento (`WindDir`, `WindStrength`), velocidad, `Catch` (§4.3) y si lleva paraguas. Capas, de abajo arriba:
+1. **Andar:** `A_Walk` con el *play rate* ajustado a la velocidad real, para que los pies no patinen. Con viento de cara se mezcla con `A_Brace`.
+2. **Torso con paraguas:** `A_HoldUmbrella` solo de `spine_01` hacia arriba (Layered Blend per Bone).
+3. **Inclinación contra el viento:** rotación de `spine_01`/`spine_02` hacia el viento, proporcional a la fuerza. Es lo que más vende la sensación.
+4. **Brazo que sigue al paraguas:** el paraguas gira hacia `Facing` con su retardo y su inclinación actuales (`UmbrellaTiltMax`, H4), y el brazo derecho lo sigue con Two Bone IK.
+5. **Temblor:** el de H4 (`UmbrellaShakeAmp/Freq`), aplicado al paraguas y a la mano.
+6. **Empujones:** al recibir `PushVel` (peatones, voladores), un tropiezo procedural: el torso se inclina en la dirección del golpe y vuelve con un muelle.
+7. **Tela del paraguas:** aleteo con World Position Offset por `MPC_Wind`. Con ráfagas fuertes de cara (D21), se puede mezclar la shape key `Inverted`.
+8. **Caída en alcantarilla:** se mantiene la animación actual (hundirse y encogerse), opcionalmente con los brazos arriba.
+
+Los peatones (D49) usan el mismo AnimBP sin paraguas: la capa 1 con `A_Run` en lugar de `A_Walk`, la 2 con `A_CoverHead` o `A_HoldHat` (según lleven sombrero) en lugar de `A_HoldUmbrella`, y las capas 3 y 6. Con ráfagas fuertes se pueden cambiar de pose: tapándose la cabeza → sujetándose el sombrero.
+
+### 12.7 Peatones (D45, D54, D60)
+- **Variedad sin modelar más:** una malla de peatón (y una segunda «ancha» si la escala sola queda rara) con:
+  - **Color:** máscara RGB y paletas por Custom Primitive Data.
+  - **Proporciones:** escala de huesos al azar (altura, anchura de columna y cadera, tamaño de cabeza).
+  - **Accesorios:** sombrero, moño, coleta, melena, bolso… El sombrero decide si el peatón usa `A_HoldHat` o `A_CoverHead`.
+- **En Unreal:** sorteo de todo al crearse y en cada `RecyclePedestrian`, fuera de la vista. `SetPickup` (D29) deja de cambiar el material de `HeadMesh`: activa el emisivo de la cabeza por Custom Primitive Data, dorado o cian.
+- **Animación:** mezcla `A_Run` / `A_Struggle` según lo de cara que les dé el viento; pose de torso de cabeza o sombrero; capas 3 y 6 de §12.6.
+- **Caída y resbalón (D60, opcional):** por encima de una velocidad (empujón o ráfaga fuerte) pasan a `A_Fall` → `A_Slide`, y por debajo de otra más baja, a `A_GetUp`. Dos umbrales distintos para que no parpadee. No cambia el movimiento ni la colisión (sigue la cápsula de pie). Solo en peatones activos.
+- **Rendimiento (120 peatones):** una malla más uno o dos accesorios estáticos por peatón. `VisibilityBasedAnimTickOption` en «Only Tick Pose When Rendered», Update Rate Optimizations y animación pausada en los inactivos (fuera de `PedActiveRadius`). Medir con `BP_DebugConsole`.
+
+### 12.8 Ciudad y lista de assets
+**Suelo:** hoy es un plano con `MI_ProcGrid`. Como la ciudad es una cuadrícula regular, `M_Ground` puede dibujar calzada, acera, bordillo, pasos de cebra e interior de manzana a partir de la posición de mundo, sobre el mismo plano y sin geometría nueva. El usuario pinta las texturas repetibles. Las plazas (D24) llevan una baldosa propia que coloca el generador.
+- **Regla de juego:** la alcantarilla tiene que seguir viéndose como un disco oscuro de radio 130, porque su borde visible **es** el radio de caída (D25).
+
+**Edificios (D47, D48):** el generador crea cajas de cualquier tamaño en planta (`AddRectBuilding`, D24), así que el kit tiene que funcionar a cualquier escala.
+- **Piezas:**
+  - Esquinas `SM_Bld_Corner` (en altura se repiten por plantas o se estiran; no se estiran en planta).
+  - Muros `SM_Bld_Wall` (de 1 m, se estiran a lo largo).
+  - Planta baja `SM_Bld_Ground` (con escaparates o portales) y cornisa `SM_Bld_Cornice`.
+  - Techo `SM_Bld_Roof`.
+  - Con `M_Building` en coordenadas de mundo, nada se deforma al estirar.
+- **Ventanas, puertas y detalles con decals de normales:** el usuario pinta las texturas (color, normal y máscara) y el agente los coloca:
+  - Ventanas repetidas por planta en toda la fachada: mejor dentro de `M_Building` (misma técnica, en coordenadas de mundo), porque miles de decals cuestan rendimiento.
+  - Decals sueltos para lo que no se repite y está cerca del jugador: puertas, carteles de tiendas, grafitis, manchas. Con *DBuffer decals* activado en el proyecto.
+- **Desvanecido (`M_Building`):**
+  - Material *Masked* con dithering (opacidad por patrón de píxeles + TAA), más barato que translúcido y sin problemas de orden.
+  - `MPC_Camera` con la posición del jugador y de la cámara, que actualiza `BP_PlayerCharacter`. Se desvanece lo que queda dentro de un cilindro alrededor de la línea cámara → jugador, con borde suave.
+  - Las sombras no se desvanecen, para no perder la lectura de los edificios.
+  - Objetivo: **el jugador, los peatones, los voladores y las alcantarillas cercanas se ven siempre**.
+- **Generador:** alturas por plantas enteras (D51), para que el kit encaje por planta (~3 m). La colisión sigue siendo la caja actual; el viento sigue sin escudo (D16).
+- **Plan B si falta tiempo:** cajas estiradas con `M_Building` (ventanas en el material, desvanecido incluido), sin piezas.
+
+**Árboles:** el juego usa tronco y copa por separado (ISM `TreeTrunks` + `TreeCanopies`, y `DebrisMesh` + `DebrisMesh2` cuando vuela), así que el árbol **se modela en dos mallas**:
+- `SM_Tree_Trunk` (pivote en la base).
+- `SM_Tree_Canopy` (pivote en el centro; unos 3 m de diámetro, D38).
+- `SM_Tree_Stump` (tocón, D37).
+- La variedad sale de giro, escala y tinte por instancia; un segundo modelo de árbol, solo si da tiempo.
+
+**Lista de assets** (medidas: el agente las mide de los placeholders en H14):
+
+| Asset | Malla(s) | Sustituye a | Medidas |
+|---|---|---|---|
+| Protagonista | `SK_Hero` + bufanda (en la misma malla) | `BodyMesh` (cilindro) | |
+| Paraguas | `SK_Umbrella` | `UmbrellaMesh` (cono) | |
+| Peatón | `SK_Ped` (+ `SK_Ped_Wide` opcional) y accesorios `SM_Acc_*` | cuerpo cilíndrico + `HeadMesh` | |
+| Edificio | `SM_Bld_Corner/Wall/Ground/Cornice/Roof` + decals `M_Decal_*` | cubos de `BP_CityGenerator` | |
+| Árbol | `SM_Tree_Trunk`, `SM_Tree_Canopy`, `SM_Tree_Stump` | ISM y tipo 3 de `BP_FlyingDebris` | copa ≈ 300 |
+| Papelera | `SM_Bin` | `Bins` | |
+| Buzón | `SM_Mailbox` | `Mailboxes` | |
+| Señal | `SM_Sign_Pole`, `SM_Sign_Plate` | `SignPoles`, `SignPlates` | |
+| Base (lo arrancado) | `SM_Base` | `Bases` | 50 de alto |
+| Alcantarilla | `SM_Manhole` | disco de `Manholes` | radio 130 |
+| Tapa de alcantarilla | `SM_ManholeCover` | tipo 2 de `BP_FlyingDebris` | radio 60 |
+| Caja de cartón | `SM_Debris_Box` | tipo 0 | |
+| Cubo de basura | `SM_Debris_Bucket` | tipo 1 | |
+| Meta | puerta del edificio (D58) | `GoalPad`, `GoalPole` | |
+
+### 12.9 Preguntas abiertas de arte
+- [x] **A1 — Edificios:** altos, con desvanecido al tapar al jugador → D47
+- [x] **A2 — Kit:** por piezas con decals de normales; si no da tiempo, materiales → D48
+- [x] **A3 — Estilo visual:** tormenta, paleta reducida y fría, referencia *Inside* algo más caricaturizado, texturas táctiles → D50 y §12.11
+- [x] **A4 — Peatones:** sin paraguas; corren tapándose la cabeza o sujetándose el sombrero → D49
+- [x] **A5 — Altura:** 5–10 plantas en general y algunos de 2–4 → D51. Con plantas de ~3 m: 6–12 m los bajos y 15–30 m los altos. La cámara está a unos 12 m de altura, así que muchos edificios la superan: el desvanecido es imprescindible.
+
+### 12.10 Calendario propuesto (≈ 2 semanas, D46)
+1. **Días 1–3, H14:** pipeline con un humano feo; el agente mide placeholders y monta `ABP_Human`, `MPC_Wind` y `M_Ground` de prueba.
+2. **Resto de la semana 1, H15 y parte de H16:** protagonista final, suelo y kit de edificios.
+3. **Semana 2, resto de H16 y H17:** árboles, mobiliario, voladores y peatones.
+4. **Si va justo, recortar en este orden:** caída y resbalón de peatones → bolsos → decals sueltos → segundo árbol → `A_Brace` → plan B de edificios. El desvanecido **no se recorta**: con edificios altos es necesario para jugar. **No se recorta** la inclinación contra el viento ni el balanceo de los árboles (pilar 2).
+
+### 12.11 Dirección artística (D50; sugerencias técnicas, la decisión es del usuario)
+- **Luz de tormenta:** sin sol marcado. Luz de cielo (`SkyLight`) dominante, una direccional débil y fría, niebla de altura con niebla volumétrica para dar profundidad entre edificios.
+- **Paleta con un LUT pintado:** la gradación de color del postproceso usa un LUT. Se puede sacar de un cuadro tuyo o pintarlo a mano, así toda la escena cae en tu paleta sin rehacer texturas. Más algo de grano y viñeta.
+- **Legibilidad con paleta fría:** lo que importa para jugar necesita un **acento cálido** que destaque sobre lo gris: el paraguas del protagonista (como la camiseta roja de *Inside*), los portadores (D29), la meta y quizá las alcantarillas o los voladores peligrosos.
+- **Lluvia que enseña el viento:** ver H18 y D53. Podría sustituir a las rayas de viento.
+- **Superficies mojadas:** parámetro global `Wetness` en un MPC. Los materiales bajan la rugosidad y oscurecen el color; los charcos salen de una máscara en coordenadas de mundo en `M_Ground`. Es lo que más hace que parezca que llueve.
+- **Texturas táctiles a partir de tus cuadros:**
+  - Como **capa de detalle**: un cuadro (o un trozo) en grises se mezcla con el color y la rugosidad en coordenadas de mundo. Da variación de pincelada sin cambiar la paleta.
+  - **Relieve real:** fotografiar un cuadro con empaste con luz rasante y sacar un mapa de normales. Da un relieve pictórico en paredes, suelo o ropa.
+  - **Dentro del mundo:** carteles, escaparates o vallas publicitarias con tus cuadros, como decals (D48).
+  - Si un cuadro no encaja de color, el LUT lo integra; si no encaja de forma, se queda como detalle sutil o se descarta.
+- **Formas:** proporciones algo exageradas (cabezas un poco grandes, mobiliario robusto), con bordes biselados para que la luz los marque. Ni low poly facetado ni detalle realista.
