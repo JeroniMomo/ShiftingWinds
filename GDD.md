@@ -1,6 +1,64 @@
 # GDD — Shifting Winds (título provisional)
 
-> **Para agentes:** este documento es la fuente de verdad del proyecto. Al empezar una sesión, lee primero **§0 Estado actual** y **§9 Registro de sesiones**. Al terminar, actualízalos. No tomes decisiones de diseño nuevas sin preguntar al usuario: propónlas y regístralas en **§8 Decisiones** solo cuando estén confirmadas.
+> **Para agentes:** este documento es la fuente de verdad del proyecto. Al empezar una sesión, lee primero **§0 Estado actual** y **§9 Registro de sesiones**. Al terminar, actualízalos (y el **Índice** si añades o renombras secciones o hitos). No tomes decisiones de diseño nuevas sin preguntar al usuario: propónlas y regístralas en **§8 Decisiones** solo cuando estén confirmadas.
+
+---
+
+## Índice
+
+**Accesos rápidos:** [Estado actual](#0-estado-actual) · [Parámetros de ajuste](#44-parámetros-de-ajuste-un-solo-sitio) · [Hitos](#7-hitos) · [Decisiones](#8-decisiones-confirmadas) · [Registro de sesiones](#9-registro-de-sesiones) · [Herramienta de diseño de nivel](#13-herramienta-de-diseño-de-nivel-d64-h21)
+
+- [0. Estado actual](#0-estado-actual)
+- [1. Resumen](#1-resumen)
+- [2. Pilares](#2-pilares)
+- [3. Controles](#3-controles)
+- [4. Mecánica principal](#4-mecánica-principal)
+  - [4.1 Movimiento constante](#41-movimiento-constante)
+  - [4.2 Viento global](#42-viento-global)
+  - [4.3 Paraguas como vela](#43-paraguas-como-vela-modelo-de-fuerza)
+  - [4.4 Parámetros de ajuste](#44-parámetros-de-ajuste-un-solo-sitio)
+- [5. Cámara y mundo](#5-cámara-y-mundo)
+- [6. Legibilidad del viento (crítico, porque no hay aviso)](#6-legibilidad-del-viento-crítico-porque-no-hay-aviso)
+- [7. Hitos](#7-hitos)
+  - [H0 — Setup del proyecto](#h0--setup-del-proyecto)
+  - [H1 — Movimiento constante y apuntado](#h1--movimiento-constante-y-apuntado)
+  - [H2 — Sistema de viento](#h2--sistema-de-viento)
+  - [H3 — Paraguas como vela](#h3--paraguas-como-vela)
+  - [H4 — Legibilidad del viento](#h4--legibilidad-del-viento)
+  - [H5 — Playtest y ajuste](#h5--playtest-y-ajuste-punto-de-decisión)
+  - [H6 — Meta, temporizador y reinicio](#h6--meta-temporizador-y-reinicio)
+  - [H7 — Ciudad: blockout del mapa grande](#h7--ciudad-blockout-del-mapa-grande)
+  - [H8 — Alcantarillas](#h8--alcantarillas)
+  - [H9 — Peatones empujados por el viento](#h9--peatones-empujados-por-el-viento)
+  - [H10 — Objetos voladores](#h10--objetos-voladores)
+  - [H11 — Ajuste y pulido del recorrido](#h11--ajuste-y-pulido-del-recorrido)
+  - [H12 — Power-ups](#h12--power-ups-añadido-a-petición-del-usuario-h11-queda-con-el-segundo-playtest-pendiente)
+  - [H13 — Mobiliario arrancable y nuevos objetos voladores](#h13--mobiliario-arrancable-y-nuevos-objetos-voladores)
+  - [H18 — Lluvia como indicador del viento](#h18--lluvia-como-indicador-del-viento-prueba-se-puede-hacer-antes-que-h14)
+  - [H14 — Arte: prueba del pipeline de punta a punta](#h14--arte-prueba-del-pipeline-de-punta-a-punta-pendiente-de-empezar)
+  - [H15 — Protagonista final](#h15--protagonista-final-propuesto)
+  - [H16 — Ciudad: suelo, edificios, árboles y mobiliario](#h16--ciudad-suelo-edificios-árboles-y-mobiliario-propuesto)
+  - [H17 — Peatones](#h17--peatones-propuesto)
+  - [H19 — Meta en una puerta y tiempo bala](#h19--meta-en-una-puerta-y-tiempo-bala-propuesto)
+  - [H20 — Escalada de caos con el tiempo](#h20--escalada-de-caos-con-el-tiempo-propuesto-cuando-el-arte-esté-implementado-o-en-proceso)
+  - [H21 — Power-ups nuevos, meta en puerta y herramienta de diseño de nivel](#h21--power-ups-nuevos-meta-en-puerta-y-herramienta-de-diseño-de-nivel-pedido-por-el-usuario-el-2026-11-20)
+- [8. Decisiones confirmadas](#8-decisiones-confirmadas)
+- [9. Registro de sesiones](#9-registro-de-sesiones)
+- [10. Convenciones técnicas](#10-convenciones-técnicas)
+- [11. Preguntas abiertas y backlog (sin decidir)](#11-preguntas-abiertas-y-backlog-sin-decidir)
+- [12. Arte (D43–D46; propuesta pendiente de confirmar salvo lo marcado como decisión)](#12-arte-d43d46-propuesta-pendiente-de-confirmar-salvo-lo-marcado-como-decisión)
+  - [12.1 Qué se ve desde la cámara](#121-qué-se-ve-desde-la-cámara)
+  - [12.2 Unidades y medidas](#122-unidades-y-medidas)
+  - [12.3 Pipeline Blender → Unreal](#123-pipeline-blender--unreal)
+  - [12.4 Materiales y texturas](#124-materiales-y-texturas)
+  - [12.5 Personajes: malla, esqueleto y animaciones](#125-personajes-malla-esqueleto-y-animaciones-d44-d54d57)
+  - [12.6 Animación procedural](#126-animación-procedural-animbp)
+  - [12.7 Peatones](#127-peatones-d45-d54-d60)
+  - [12.8 Ciudad y lista de assets](#128-ciudad-y-lista-de-assets)
+  - [12.9 Preguntas abiertas de arte](#129-preguntas-abiertas-de-arte)
+  - [12.10 Calendario propuesto](#1210-calendario-propuesto--2-semanas-d46)
+  - [12.11 Dirección artística](#1211-dirección-artística-d50-sugerencias-técnicas-la-decisión-es-del-usuario)
+- [13. Herramienta de diseño de nivel (D64, H21)](#13-herramienta-de-diseño-de-nivel-d64-h21)
 
 ---
 
@@ -10,7 +68,7 @@
 |---|---|
 | Hito activo | H14 — Arte: prueba del pipeline (paso 5). H21 cerrado el 2026-11-20 |
 | Proyecto | `ShiftingWinds.uproject` en `C:\Jerónimo\02_Videojuegos\Unreal\ShiftingWinds` |
-| Siguiente tarea | El compañero prueba el panel `EUW_LevelDesign` (§13). H14 paso 5 (el usuario anima `A_Walk` y `A_HoldUmbrella`) y H18 (lluvia), en el orden que diga el usuario. De H19 queda el tiempo bala (D59). H20 (escalada de caos) queda para cuando el arte esté implementado o en proceso |
+| Siguiente tarea | El compañero prueba el panel `EUW_LevelDesign` (§13). H14 paso 5 (el usuario anima `A_Walk` y `A_HoldUmbrella`) y H18 (lluvia), en el orden que diga el usuario. H19 está hecho salvo su playtest específico. H20 (escalada de caos) queda para cuando el arte esté implementado o en proceso |
 | Bloqueos | Ninguno. El compañero puede clonar el repositorio (`origin` en GitHub) para usar el panel en su ordenador; los `.uasset` van por Git LFS |
 | Última actualización | 2026-11-20 |
 
@@ -960,6 +1018,9 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   — Siguiente paso: playtest del usuario y commit.
 - **2026-11-20** — El usuario confirma que todo funciona: H21 cerrado y commit. Recordatorio: apagar `bDebugKeys` en `BP_PC_Paraguas` antes de entregar.
   — Siguiente paso: H14 paso 5 y H18; el compañero prueba el panel.
+
+- **2026-11-20** — El panel no ofrecía *Run Editor Utility Widget*: se había creado con `UMGToolSet.CreateWidgetBlueprint` (padre `EditorUtilityWidget`), que da un *Widget Blueprint* normal, y esa opción solo existe en los *Editor Utility Widget Blueprint*. Se rehízo con `BlueprintTools.create` (tipo `EditorUtilityWidget`), con el mismo árbol, funciones y botones, y el mismo nombre y ruta. También se añadió el índice al principio del GDD.
+  — **Nota para agentes:** para crear un Editor Utility Widget, usar `BlueprintTools.create`, no `UMGToolSet.CreateWidgetBlueprint`.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
