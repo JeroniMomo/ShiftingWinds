@@ -66,11 +66,11 @@
 
 | Campo | Valor |
 |---|---|
-| Hito activo | H14 — Arte: prueba del pipeline (paso 5). H18 y H21 cerrados el 2026-11-20 |
+| Hito activo | H20 — Escalada de caos: implementada el 2026-11-21, falta el playtest del usuario. En paralelo, H14 (paso 5). H18 y H21 cerrados el 2026-11-20 |
 | Proyecto | `ShiftingWinds.uproject` en `C:\Jerónimo\02_Videojuegos\Unreal\ShiftingWinds` |
-| Siguiente tarea | El compañero prueba el panel `EUW_LevelDesign` (§13). H14 paso 5 (el usuario anima `A_Walk` y `A_HoldUmbrella`). H19 está hecho salvo su playtest específico. H20 (escalada de caos) queda para cuando el arte esté implementado o en proceso |
+| Siguiente tarea | El compañero prueba el panel `EUW_LevelDesign` (§13). H14 paso 5 (el usuario anima `A_Walk` y `A_HoldUmbrella`). H19 está hecho salvo su playtest específico. Playtest de H20 (con `ChaosOverride` se prueba el final sin jugar la partida entera) y ajuste de las rampas |
 | Bloqueos | Ninguno. El compañero puede clonar el repositorio (`origin` en GitHub) para usar el panel en su ordenador; los `.uasset` van por Git LFS |
-| Última actualización | 2026-11-20 |
+| Última actualización | 2026-11-21 |
 
 ---
 
@@ -147,12 +147,12 @@ Todos los parámetros viven en un struct o Data Asset (`DA_GameTuning`) para pod
 | TurnRate | 270 °/s | Velocidad de giro hacia la dirección apuntada |
 | Responsiveness | 4 | Interpolación de la velocidad (inercia) |
 | WindStrength | 300 | Fuerza inicial al empezar la partida |
-| StrengthMin / Max (ráfaga normal) | 220 / 380 | Rango de las ráfagas normales (H11; antes 200 / 400) |
-| GustWeakChance / GustStrongChance | 0,15 / 0,15 | Probabilidad de ráfaga floja y fuerte en cada cambio; el resto (70 %) son normales (H11, D21) |
+| StrengthMin / Max (ráfaga normal) | 220 / 380 | `StrengthMin`: mínimo de las ráfagas normales. Desde H20 el máximo lo da `RampStrengthMax`; `StrengthMax` solo queda como referencia del temblor del paraguas (H4) |
+| *(GustWeakChance / GustStrongChance, sustituidos)* | — | Desde H20: `RampGustWeakChance` / `RampGustStrongChance` (categoría *Caos*, abajo) |
 | GustWeakMin / Max | 100 / 180 | Rango de las ráfagas flojas (H11) |
-| GustStrongMin / Max | 480 / 600 | Rango de las ráfagas fuertes: superan `BaseSpeed`, así que de cara te hacen retroceder (H11) |
+| GustStrongMin | 480 | Umbral de arranque de mobiliario (D36). Desde H20, el rango de las ráfagas fuertes lo dan `RampGustStrongMin` / `RampGustStrongMax` |
 | SideCatch | 0,6* | Viento recogido de canto (inicial: 0,4) |
-| ChangeIntervalMin / Max | 3 s / 8 s | |
+| *(ChangeIntervalMin / Max, sustituidos)* | — | Desde H20: `RampChangeIntervalMin` / `Max` con suelo `ChangeIntervalFloor` |
 | MinAngleChange | 60° | |
 | TransitionTime | 0,3 s | |
 | bVaryStrength | true* | Si está activo, cada cambio elige fuerza en `[StrengthMin, StrengthMax]` (H2) |
@@ -170,8 +170,8 @@ Todos los parámetros viven en un struct o Data Asset (`DA_GameTuning`) para pod
 | PedPushSpeed / PedPushCooldown | 600* uu/s / 0,6 s | Empujón al jugador al chocar y espera entre empujones del mismo peatón (H9; inicial: 450) |
 | PedManholeInterval | 0,1 s | Cada cuánto mira un peatón activo si ha pisado una alcantarilla (antes en cada fotograma; rendimiento, H13) |
 | PedActiveRadius / PedLODInterval | 4500 uu / 0,25 s | LOD de peatones: solo se simulan (y se ven) los que están en este radio; se revisa cada intervalo (H9; 2026-11-20, antes 3500, porque aparecían de golpe en las esquinas) |
-| DebrisMaxCount | 80* | Número máximo de objetos voladores activos a la vez (H10; inicial: 20). Los arrancados (H13) se crean aunque se supere, pero cuentan como activos: mientras haya muchos, no aparecen voladores nuevos |
-| DebrisInterval | 0,5 s* | Cada cuánto se intenta crear un objeto (H10; inicial: 1,2) |
+| *(DebrisMaxCount, sustituido)* | — | Desde H20: `RampDebrisMaxCount` con tope `DebrisMaxCountCap`. Los arrancados (H13) se crean aunque se supere, pero cuentan como activos: mientras haya muchos, no aparecen voladores nuevos |
+| DebrisInterval | 0,5 s* | Desde H20 solo es la espera hasta el primer intento; después manda `RampDebrisInterval` (H10; inicial: 1,2) |
 | DebrisSpawnDistance / DebrisSpread | 3500 / 1500 uu | Aparecen a esta distancia del jugador, en el lado del que sopla el viento, con este desvío lateral (H10; 2026-11-20, antes 2000: aparecían dentro del encuadre) |
 | DebrisHeight | 90 uu | Altura de vuelo (la del jugador, fija por el bloqueo al plano XY) (H10) |
 | DebrisDespawnDistance / DebrisLifetime | 6000 uu / 40 s | Desaparecen al alejarse esta distancia del jugador o al pasar este tiempo (H10) |
@@ -183,7 +183,7 @@ Todos los parámetros viven en un struct o Data Asset (`DA_GameTuning`) para pod
 | DebrisBounce | 0,7 | Restitución del rebote (0 = sin rebote, 1 = rebote perfecto) (H10) |
 | DebrisPushPerWeight | 350 uu/s* | Empujón al jugador o a un peatón por unidad de peso (H10; inicial: 250) |
 | DebrisHitMinSpeed / DebrisHitCooldown | 100 uu/s / 0,3 s | Velocidad mínima de choque para empujar y espera entre empujones del mismo objeto (H10) |
-| DebrisHugeChance | 0,1* | Probabilidad de que un objeto nuevo sea un árbol volador (H11, D26; desde H13 es el árbol, D39; inicial: 0,1) |
+| *(DebrisHugeChance, sustituido)* | — | Desde H20: `RampDebrisHugeChance`, probabilidad de que un objeto nuevo sea un árbol volador (H11, D26, D39) |
 | DebrisHugeRadius | 150 uu | Radio de la esfera física y de la copa del árbol volador (3 m de diámetro, D38); vuela con el centro a radio + 10 (H13; antes 200, el contenedor) |
 | DebrisWeightHuge / DebrisSpeedHuge | 10 / 1,0* | Peso (empuje 350 × 10) y velocidad relativa al viento del árbol (H11; inicial: 0,6) |
 | DebrisPushHugeMult | 0,6 | Multiplica el empujón del árbol volador: 350 × 10 × 0,6 = 2100 en vez de 3500 (H13, a petición del usuario) |
@@ -194,7 +194,7 @@ Todos los parámetros viven en un struct o Data Asset (`DA_GameTuning`) para pod
 | DebrisWeightBin / Mailbox / Sign | 4 / 5 / 6 | Peso al volar de lo arrancado; el árbol usa `DebrisWeightHuge` (H13, D39) |
 | DebrisSpeedBin / Mailbox / Sign | 1,3 / 1,15 / 1,0 | Velocidad relativa al viento de lo arrancado (H13; elegidas por peso, entre las de 4 y 6) |
 | CullDistanceProps / Trees / Buildings | 6500 / 7500 / 8500 uu | Distancia a la cámara a partir de la cual no se dibujan las instancias de mobiliario (papeleras, buzones, alcantarillas, señales, tocones y bases), árboles y edificios. Se aplica en BeginPlay (H13, rendimiento). Con la cámara a 14 m y −60° solo se ve hasta unos 30 m |
-| PickupChance | 0,125 | Probabilidad de que un peatón (al aparecer o recolocarse) lleve power-up: 1 de cada 8 (H21, D63; antes 0,083) |
+| *(PickupChance, sustituido)* | — | Desde H20: `RampPickupChance`, probabilidad de que un peatón (al aparecer o recolocarse) lleve power-up; a mitad, 1 de cada 8 (D63, D68) |
 | PickupWeightTime / Shift / Freeze / Push / Light | 1 / 1 / 1 / 1 / 1 | Peso de cada tipo al sortear el power-up de un portador; con todos a 1, 20 % cada uno (H21, D63). Sustituye a `PickupTimeShare` |
 | FreezeDuration | 3 s | «Quietos»: peatones y objetos voladores parados; el viento y el jugador siguen (H21, D62) |
 | LightDuration / LightWindMult / LightPushMult | 5 s / 2 / 2 | «Ligero»: el viento mueve al jugador el doble y los empujones de peatones y objetos le afectan el doble (H21, D62) |
@@ -202,14 +202,35 @@ Todos los parámetros viven en un struct o Data Asset (`DA_GameTuning`) para pod
 | GoalWalkInTime | 1,2 s | Tiempo que tarda el prota en llegar andando a la puerta al ganar (H21, D57) |
 | PickupTouchRadius | 100 uu | Distancia en planta para coger el power-up de un peatón (H12) |
 | TimeBonus / PopupDuration | 15 s / 1,5 s | Tiempo que suma el power-up y duración del número flotante (H12) |
-| ShiftSlowMo / ShiftMaxHold / ShiftGustStrength | 0,2 / 3 s / 600 | Velocidad del mundo en tiempo bala, tiempo máximo de pulsación (real) y fuerza de la ráfaga final (H12) |
+| ShiftSlowMo / ShiftMaxHold | 0,2 / 3 s | Velocidad del mundo en tiempo bala y tiempo máximo de pulsación (real) (H12). La fuerza de la ráfaga final (antes `ShiftGustStrength` 600) es `RampShiftGustStrength` desde H20 (D68) |
 | ShiftPlayerSpeedScale | 0,5 | Velocidad del prota mientras mantienes Shift Wind (1 = sin ralentizar). Escala la velocidad objetivo (paso, viento y empujones); el giro va a velocidad normal (D59) |
 | ShiftFOVScale / ShiftZoomSpeed | 0,85 / 6 | Zoom de cámara durante Shift Wind: FOV × este factor (90 → 76,5) y rapidez de la transición, en tiempo real |
 | bRainShowsWind | true | Lluvia que enseña el viento (H18, D53); si es false, vuelven las rayas de viento de H4 |
-| RainSpawnRate / RainFallSpeed | 5000 gotas/s / 2000* uu/s | Densidad de la lluvia y velocidad de caída (H18) |
+| RainFallSpeed | 2000* uu/s | Velocidad de caída en el modo vertical (H18). La densidad (antes `RainSpawnRate` 5000) es `RampRainSpawnRate` desde H20 |
 | RainWindFactor / RainUpwindShift | 5* / 1 | Cuánto inclina el viento las gotas (×2,5 la velocidad del viento, para que hasta las ráfagas flojas se lean) y cuánto se desplaza la caja de aparición contra el viento (H18) |
 | bRainHorizontal / RainHorizontalFall / RainHorizontalLife | true / 300 uu/s / 1,2 s | Modo C: lluvia casi horizontal arrastrada por el viento (desactivado = lluvia vertical) |
-| RainHorizontalSpeed / RainSplashRate | 1500 uu/s / 800 por s | Modo C: velocidad fija de las gotas (solo se lee la dirección del viento) y salpicaduras en el suelo por segundo |
+| *(RainHorizontalSpeed / RainSplashRate, sustituidos)* | — | Desde H20: `RampRainSpeed` (velocidad de las gotas en el modo C; no depende de la fuerza del viento) y `RampRainSplashRate` (salpicaduras por segundo) |
+
+**Caos (H20, D61, D68).** Cada rampa es un vector: **X = Inicio, Y = Mitad, Z = Final**. Se interpola de X a Y entre el 0 % y el 50 % de `TimeLimit` jugado, y de Y a Z entre el 50 % y el 100 %; después se queda en Z. *Mitad* son los valores de antes de H20.
+
+| Parámetro | Inicio → Mitad → Final | Notas |
+|---|---|---|
+| ChaosOverride | −1 | Depuración: −1 = desactivado; de 0 a 1 fija la intensidad. **Dejarlo en −1** |
+| RampGustWeakChance | 0,25 → 0,15 → 0,10 | Probabilidad de ráfaga floja |
+| RampGustStrongChance | 0,05 → 0,15 → 0,30 | Probabilidad de ráfaga fuerte; con ellas suben solos los arranques |
+| RampStrengthMax | 340 → 380 → 420 | Máximo de la ráfaga normal (el mínimo es `StrengthMin`) |
+| RampGustStrongMin / Max | 480 / 560 → 480 / 600 → 500 / 720 | Rango de la ráfaga fuerte |
+| RampChangeIntervalMin / Max | 4 / 11 → 3 / 8 → 1,5 / 4,5 s | Espera entre cambios de viento |
+| ChangeIntervalFloor | 1,5 s | Espera mínima entre cambios, pase lo que pase |
+| RampDebrisInterval | 1,0 → 0,5 → 0,3 s | Cada cuánto se intenta crear un volador |
+| RampDebrisMaxCount / DebrisMaxCountCap | 40 → 80 → 120 / 120 | Voladores activos a la vez y tope absoluto (rendimiento) |
+| RampDebrisHugeChance | 0,05 → 0,10 → 0,15 | Árboles voladores |
+| RampUprootMult | 0,7 → 1 → 1,3 | Multiplica las `UprootChance*` |
+| RampPickupChance | 0,10 → 0,125 → 0,16 | Portadores de power-up (D68) |
+| RampShiftGustStrength | 600 → 600 → 720 | Ráfaga de Shift Wind: al final iguala la fuerte más alta (D68) |
+| RampRainSpawnRate | 3500 → 5000 → 8000 gotas/s | Lluvia más densa (D68) |
+| RampRainSpeed | 1200 → 1500 → 2200 uu/s | Lluvia más rápida en el modo C (D68) |
+| RampRainSplashRate | 560 → 800 → 1280 por s | Salpicaduras, proporcionales a la densidad |
 
 ## 5. Cámara y mundo
 - Cámara top-down con ángulo fijo (~-60° de pitch) en SpringArm, **sin rotación**, para que el jugador tenga referencias de dirección estables. Seguimiento suave (`CameraLag`).
@@ -372,7 +393,7 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   2. `SK_TestHuman`: cuerpo base de cajas con tres loops por articulación y manos de bola.
   3. Rig con los nombres de §12.5 y pesos automáticos; poses de prueba (brazos arriba, zancada, giro de torso) para encontrar deformaciones.
   4. `SK_TestHero`: la armature duplicada y estirada (más alto y delgado), sin renombrar huesos. Prueba el esqueleto compartido con otras proporciones (D55).
-  5. `A_Walk` (8–12 fotogramas) y `A_HoldUmbrella` (un fotograma).
+  5. `A_Walk` (8–12 fotogramas) y `A_HoldUmbrella` (un fotograma), animadas sobre el peatón (`root`, D67).
   6. `SK_Umbrella`: cúpula + mango con shape keys `Open` y `Closed`, exportado como **skeletal mesh de un hueso** (las mallas estáticas no importan shape keys).
   7. `SM_TestHat`: una caja, para probar el socket de la cabeza.
   8. Exportar con los ajustes de §12.3 a `Content/Paraguas/Meshes/Characters/Test`.
@@ -409,18 +430,20 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 
 ### H20 — Escalada de caos con el tiempo (propuesto; cuando el arte esté implementado o en proceso)
 > Última feature grande (D61). La partida se vuelve más difícil y caótica según avanza el tiempo. **El balance actual es el punto medio:** se alcanza a mitad de `TimeLimit` y después sigue subiendo. Cambio moderado, no exagerado. Sensación buscada: un día de lluvia fuerte que acaba en una locura de cosas volando y gente patinando. Los valores de la tabla son una propuesta para el primer playtest.
-- [ ] **Intensidad (`Chaos`, 0 → 1):** `BP_GM_Paraguas.GetChaos()` = tiempo de partida transcurrido / `TimeLimit`, limitado a 0–1 y pasado por una curva `C_Chaos` (CurveFloat: suave al principio, se acelera en el último cuarto)
+> **Implementado el 2026-11-21** (jugabilidad, depuración y lluvia; D68). Cómo quedó, en §9.
+- [x] **Intensidad (`Chaos`, 0 → 1):** `BP_GM_Paraguas.GetChaos()` = tiempo de juego / `TimeLimit`, limitado a 0–1. *Sin curva `C_Chaos`:* las herramientas MCP no crean curvas ni structs, así que la intensidad es lineal y la forma la da cada rampa (dos tramos con pendiente propia).
   - Se cuenta el **tiempo jugado**, no el que queda: los +15 s (D27) no bajan el caos; si la partida pasa de `TimeLimit`, se queda en 1.
-  - El tiempo jugado avanza al mismo ritmo que el contador, también en el tiempo bala (D28).
-- [ ] **Struct `S_Ramp` {Inicio, Mitad, Final}** y función `EvalRamp(Ramp, Chaos)`: interpola Inicio → Mitad de 0 a 0,5 y Mitad → Final de 0,5 a 1. Los parámetros que escalan pasan a ser `S_Ramp` en `DA_GameTuning` (categoría *Caos*), con **Mitad = el valor actual**; se reflejan en §4.4.
-- [ ] **Consulta, sin eventos:** cada sistema pide el valor cuando lo usa:
-  - `BP_WindManager.ChangeWind`: probabilidades y rangos de las ráfagas, y el intervalo hasta el siguiente cambio.
-  - Spawner de voladores (H10): intervalo, máximo de activos y probabilidad de árbol.
-  - `UprootFurniture` (H13): probabilidades de arranque.
-  - Peatones al aparecer o en `RecyclePedestrian`: probabilidad de portador (H12).
-- [ ] **Capa estética** (sensación sin subir la dificultad): densidad de lluvia (`RainSpawnRate`, H18), amplitud del ondeo por `MPC_Wind` (bufanda, copas), volumen del loop de viento, temblor de cámara suave y luz algo más oscura. Opcional: un trueno al 50 % y otro al 80 % para marcar el cambio.
-- [ ] **Límites fijos:** máximo absoluto de voladores (rendimiento, medido con `BP_DebugConsole`) y suelo de 1,5 s entre cambios de viento. No empieza un cambio de viento normal durante el tiempo bala de Shift Wind (comprobar si ya pasa).
-- [ ] **Depuración:** `ChaosOverride` en `DA_GameTuning` (−1 = desactivado; 0–1 fija la intensidad) para probar el final sin jugar toda la partida; valor de `Chaos` en el HUD cuando `bShowDebug` está activo.
+  - Se usa el tiempo de juego del mundo (`GetGameTimeInSeconds`), que el tiempo bala ralentiza igual que al contador (D28); al reiniciar el nivel vuelve a 0.
+- [x] **Rampas:** vectores en `DA_GameTuning` (categoría *Caos*), X = Inicio, Y = Mitad, Z = Final, en vez del struct `S_Ramp`. `BP_GM_Paraguas.Ramp(R)` interpola X → Y de 0 a 0,5 y Y → Z de 0,5 a 1. **Mitad = el valor de antes**. Los escalares sustituidos se borraron del tuning; tabla en §4.4.
+- [x] **Consulta, sin eventos:** cada sistema pide el valor cuando lo usa:
+  - `BP_WindManager.ChangeWind` / `ScheduleNextChange`: probabilidades y rangos de las ráfagas, y el intervalo hasta el siguiente cambio.
+  - `BP_CityGenerator.SpawnDebris` y nuevo `DebrisTimer`: intervalo, máximo de activos y probabilidad de árbol.
+  - `UprootFurniture` (H13): multiplicador de las probabilidades de arranque.
+  - `RollPickup` (al aparecer o recolocar peatones): probabilidad de portador (H12).
+  - `BP_PlayerCharacter.ShiftRelease`: fuerza de la ráfaga de Shift Wind (D68).
+- [ ] **Capa estética** (sensación sin subir la dificultad): ~~densidad de lluvia~~ (hecha: densidad, velocidad y salpicaduras, D68), amplitud del ondeo por `MPC_Wind` (bufanda, copas), volumen del loop de viento, temblor de cámara suave y luz algo más oscura. Opcional: un trueno al 50 % y otro al 80 % para marcar el cambio. *Queda para más adelante, a petición del usuario.*
+- [x] **Límites fijos:** `DebrisMaxCountCap` (120) y `ChangeIntervalFloor` (1,5 s). `ChangeWind` no cambia el viento durante el tiempo bala (dilatación global < 1): lo reprograma. Pendiente: medir el rendimiento con 120 voladores en `BP_DebugConsole`.
+- [x] **Depuración:** `ChaosOverride` en `DA_GameTuning` (−1 = desactivado; 0–1 fija la intensidad); «Caos N» (porcentaje) en el HUD cuando `bShowDebug` está activo.
 - [ ] Playtest del usuario y ajuste de las rampas
 - **Hecho cuando:** al principio la partida es algo más tranquila que ahora, a mitad se juega como hoy y al final hay claramente más ráfagas, más fuertes y más seguidas, más objetos volando y algo más de pickups, sin caídas de rendimiento ni situaciones injugables.
 - **Rampas propuestas (Inicio → Mitad (actual) → Final):**
@@ -439,7 +462,7 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 | `PickupChance` | 0,065 → 0,083 → 0,11 | Sube menos que los obstáculos, para que el caos no se compense |
 | `PedestrianCount` | 120 fijo | No se escala (rendimiento); la «gente patinando» sale del resbalón de D60 con más viento. Si hace falta, `PedWindFactor` 0,9 → 1 → 1,15 |
 
-- **Pregunta para el usuario:** con ráfagas fuertes de hasta 720 al final, la de Shift Wind (`ShiftGustStrength`, 600) sería más floja que algunas naturales. ¿Se queda en 600 o sube con `GustStrongMax`?
+- ~~**Pregunta para el usuario:** con ráfagas fuertes de hasta 720 al final, ¿la de Shift Wind se queda en 600 o sube?~~ Sube (D68). La rampa de `PickupChance` de la tabla es anterior a D63; la que se usa es 0,10 → 0,125 → 0,16 (D68).
 
 ### H21 — Power-ups nuevos, meta en puerta y herramienta de diseño de nivel (pedido por el usuario el 2026-11-20)
 - [x] **Quietos** (D62): al coger el power-up, peatones y objetos voladores se paran 3 s (`FreezeDuration`); el viento y el jugador no
@@ -521,6 +544,8 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 | D64 | 2026-11-20 | **Herramienta de diseño de nivel sin agente:** un compañero trabaja desde su ordenador. Panel de parámetros (Editor Utility Widget) que regenera la ciudad en el editor: distribución y tamaño de edificios y mobiliario (árboles, señales, buzones y papeleras), tiempo de la cuenta atrás y distancia de la meta. No hay colocación pieza a pieza |
 | D65 | 2026-11-20 | **Cerrar el paraguas es Shift Wind** (resuelve D7): no hay acción aparte. Mientras mantienes Shift Wind, el prota cierra el paraguas y apunta; al soltar lo vuelve a abrir con la ráfaga. Visualmente, con la shape key `Closed` de `SK_Umbrella` y la animación de Shift Wind (§12.5) |
 | D66 | 2026-11-20 | **Lluvia casi horizontal** (concreta D53, H18): las gotas se arrastran con el viento casi en horizontal, siempre a la misma velocidad (`RainHorizontalSpeed`); solo se lee la dirección del viento, no su fuerza. Con salpicaduras en el suelo y fundido por edad. Se descartan la lluvia vertical (por la perspectiva, las gotas parecen converger en un punto) y la que cae en el plano de la cámara (con viento norte solo cae más lenta) |
+| D67 | 2026-11-20 | **Ciclos de piernas compartidos entre prota y peatones** (modifica D56 y la tabla de §12.5): `A_Walk` (viento de lado o flojo; con viento de cara, la inclinación procedural de §12.6 hace de esfuerzo) y `A_Run` (a favor), animados una vez sobre el cuerpo del peatón y usados por los dos gracias a `SKEL_Human` con retargeting de traslación. Encima, poses de torso propias: `A_HoldUmbrella` (prota), `A_CoverHead` y `A_HoldHat` (peatones). `A_Brace` (que sustituye a `A_Struggle`) solo si en el juego la inclinación no basta |
+| D68 | 2026-11-21 | **Detalles de la escalada de caos** (concreta D61, H20): la ráfaga de Shift Wind sube con el caos (600 → 600 → 720) para igualar al final a la fuerte más alta; portadores de power-up 0,10 → 0,125 → 0,16 (la rampa del GDD era anterior a D63); la lluvia se vuelve más densa y más rápida con el caos. El resto de la capa estética (ondeo, sonido, cámara, luz, truenos) queda para más adelante |
 | D52 | 2026-11-17 | **Dirección de arte del usuario:** el usuario decide y desarrolla el apartado artístico. Los agentes ayudan en lo técnico y sugieren formas más fáciles u óptimas de hacerlo, sin tomar decisiones estéticas por su cuenta |
 
 ## 9. Registro de sesiones
@@ -1073,6 +1098,31 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   - Verificado: material y Niagara compilan, captura en PIE con gotas paralelas y salpicaduras suaves en el suelo, sin errores. No verificado: el fundido en movimiento.
 - **2026-11-20** — El usuario da por buena la lluvia: **H18 cerrado** (D53 confirmada, D66). La lluvia vertical sigue disponible con `bRainShowsWind` activado y `bRainHorizontal` desactivado; las rayas de H4, con `bRainShowsWind` desactivado.
   — Siguiente paso: el compañero prueba el panel; H14 paso 5.
+- **2026-11-20** — Decisión D67: ciclos de piernas compartidos (`A_Walk`, `A_Run`; `A_Brace` solo si hace falta) y poses de torso propias. Actualizados §12.5 y H14. En `TestHuman.blend`, las acciones `A_Walk` (fotogramas 1–12, con la pose de reposo en 1 y 13) y `A_HoldUmbrella` (fotograma 1) pasan al peatón (`root`), con *fake user*; 24 fps. El agente da al usuario un tutorial básico de animación en Blender.
+  — Siguiente paso: el usuario anima `A_Walk` y `A_HoldUmbrella`; el agente las revisa.
+- **2026-11-21** — H14, paso 5: el usuario anima `A_Walk` sobre el peatón (contactos en 1 y 7, paso en 4 y 10; pelvis de 78 a 88 cm). El agente lo revisa y copia el fotograma 1 en el 13 para cerrar el ciclo (9 curvas). El usuario deja como están: pies hundidos hasta 2,5 cm en los contactos, pie apoyado a velocidad no constante (posible patinazo; se mira en Unreal), balanceo vertical de 9 cm y zancada de 83 cm.
+  — Siguiente paso: el usuario anima `A_HoldUmbrella`.
+- **2026-11-21** — El usuario anima `A_HoldUmbrella` (fotograma 1): brazo derecho medio extendido delante, mano a la altura del hombro (≈ 125 cm) y codo doblado unos 65°; torso inclinado 6°. El agente la revisa. Propuesta del usuario apuntada en §12.6, capa 4: el viento desplaza el paraguas y el IK estira o encoge el brazo. En la capa 2, la pose de torso solo se aplica al brazo derecho (y poco a la columna), para no congelar el brazo izquierdo del ciclo.
+  — Siguiente paso: H14, paso 6 (`SK_Umbrella`).
+
+- **2026-11-21** — H20 (escalada de caos) a petición del usuario. Decisión D68 (Shift Wind sube con el caos, rampa de portadores 0,10 → 0,125 → 0,16; alcance: jugabilidad, depuración y lluvia más densa y rápida; el resto de la capa estética, más adelante). Vía Unreal MCP:
+  - **Tuning (`BP_GameTuning` / `DA_GameTuning`, categoría *Caos*):** `ChaosOverride` (−1), `ChangeIntervalFloor` (1,5), `DebrisMaxCountCap` (120) y 15 rampas `Ramp*` como **vectores X/Y/Z = Inicio/Mitad/Final**, con los valores de §4.4. Se borraron los escalares sustituidos: `GustWeakChance`, `GustStrongChance`, `GustStrongMax`, `ChangeIntervalMin/Max`, `DebrisMaxCount`, `DebrisHugeChance`, `PickupChance`, `ShiftGustStrength`, `RainSpawnRate`, `RainHorizontalSpeed` y `RainSplashRate`. Se mantienen `StrengthMax` (referencia del temblor del paraguas), `GustStrongMin` (umbral de arranque, D36) y `DebrisInterval` (solo la primera espera).
+  - **`BP_GM_Paraguas`:** `GetChaos()` = `ChaosOverride` si es ≥ 0; si no, `GetGameTimeInSeconds / TimeLimit`, limitado a 0–1. `Ramp(R)` interpola X → Y → Z. Usar el tiempo del mundo evita guardar estado y el problema del orden de `BeginPlay`. El tiempo bala lo ralentiza igual que al contador, y se reinicia con el nivel.
+  - **`BP_WindManager`:** `ChangeWind` lee las rampas de ráfagas y, si la dilatación global es < 1 (tiempo bala de Shift Wind), no cambia el viento y lo reprograma. `ScheduleNextChange` = máx(`ChangeIntervalFloor`, aleatorio entre las rampas de intervalo).
+  - **`BP_CityGenerator`:** `SpawnDebris` usa mín(`RampDebrisMaxCount`, `DebrisMaxCountCap`) y `RampDebrisHugeChance`. Nueva función **`DebrisTimer`**: llama a `SpawnDebris` y se reprograma sola con `RampDebrisInterval` (mínimo 0,05 s). El temporizador de `BeginPlay` y la pausa de «Quietos» (`FreezeWorld` / `UnfreezeWorld`) apuntan ahora a `DebrisTimer`. `UprootFurniture` multiplica las probabilidades por `RampUprootMult`, y `RollPickup` usa `RampPickupChance`.
+  - **`BP_PlayerCharacter`:** `ShiftRelease` usa `RampShiftGustStrength`. `RainTick` pasa a Niagara `RampRainSpawnRate`, `RampRainSpeed` (modo C) y `RampRainSplashRate`.
+  - **`BP_HUD_Paraguas`:** función `DrawChaosDebug` («Caos N», en naranja, bajo «Viento»), enganchada detrás del texto de viento en la rama de `bShowDebug`. El EventGraph del HUD tiene tres copias de la cadena de dibujo (dos huérfanas, de sesiones anteriores); se enganchó en las tres.
+  - Verificado en PIE: todo compila sin avisos. Con `ChaosOverride` = 1, 79 voladores activos a los 25 s; con 0, 22. Con 0, Niagara recibe 3500 gotas/s, 560 salpicaduras/s y velocidad 1200. Sin override, a los 0,7 s de juego, 3510 gotas/s, lo que cuadra con tiempo / `TimeLimit`. Sin errores de Blueprint en ejecución. `ChaosOverride` vuelve a estar en −1.
+  - No verificado: la sensación en una partida completa, el rendimiento con 120 voladores y el texto del HUD de depuración (no se activó `bShowDebug`).
+  - **Notas para agentes:**
+    - `BlueprintTools.create` con padre `BlueprintFunctionLibrary` abre un diálogo modal en el editor y bloquea el MCP hasta que el usuario lo cierra; por eso las funciones están en la GameMode.
+    - `write_graph_dsl` reemplaza la función entera y es atómico (si falla, no cambia nada).
+    - Al reescribir funciones a partir de `read_graph_dsl`:
+      - los getters que salen como `|GetbX` se escriben `Class|BPGameTuning|GetX` o `Variables|Default|GetX`, sin la `b`;
+      - los literales no se pueden `bind`;
+      - en las funciones propias conviene pasar los argumentos con nombre (`:Loc`, `:Main`…);
+      - los nodos con varias salidas se enlazan con `(bind (a b) …)`.
+  — Siguiente paso: playtest del usuario de H20 y ajuste de las rampas.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
@@ -1159,20 +1209,20 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 - **Paraguas:** `SK_Umbrella`, **skeletal mesh de un hueso** (las mallas estáticas no importan shape keys), enganchado a `UmbrellaSocket` en `hand_r`. Shape keys `Open`, `Closed` (Shift Wind y victoria) e `Inverted` (opcional).
 - **Diseño del prota (D55):** alto y delgado, chaqueta corta, manos de bola, paraguas en alto con el brazo extendido y **bufanda al viento** (candidata a acento de color con el paraguas). La parte de arriba del paraguas es lo que más se ve desde la cámara: diseñarla con cuidado. Abrigo ondeando: más adelante.
 - **Peatones (boceto del usuario):** con sombrero, ancha con moño, bajita con coleta, melena con plumífero. Sin paraguas (D49).
-- **Animaciones a mano (D56;** ciclos de 8–12 fotogramas y poses de un fotograma). Cada una se anima sobre su propio cuerpo en Blender.
+- **Animaciones a mano (D56, D67;** ciclos de 8–12 fotogramas y poses de un fotograma). **Los ciclos de piernas se comparten** y se animan sobre el cuerpo del peatón; cada personaje pone encima su pose de torso.
 
-| Prioridad | Prota | Peatones |
-|---|---|---|
-| Imprescindible | `A_Walk`, `A_HoldUmbrella` (torso) | `A_Run`; poses de torso `A_CoverHead` y `A_HoldHat` |
-| Recomendado | `A_Brace` (con esfuerzo de cara), `A_Run` (a favor); Shift Wind: `A_ShiftAim` (paraguas cerrado apuntando, torso) y `A_ShiftRelease` (lanza la ráfaga y abre el paraguas) | `A_Struggle` (andar con esfuerzo contra el viento) |
-| Si sobra tiempo | `A_FallManhole` (caída por la alcantarilla); `A_Victory` (cierra el paraguas y anda hacia la puerta, D57) | `A_Fall` → `A_Slide` (bucle tumbado resbalando) → `A_GetUp` (D60) |
+| Prioridad | Compartidas (piernas, D67) | Prota | Peatones |
+|---|---|---|---|
+| Imprescindible | `A_Walk` (viento de lado o flojo), `A_Run` (a favor) | `A_HoldUmbrella` (torso) | Poses de torso `A_CoverHead` y `A_HoldHat` |
+| Recomendado | `A_Brace` (de cara, solo si la inclinación procedural no basta) | Shift Wind: `A_ShiftAim` (paraguas cerrado apuntando, torso) y `A_ShiftRelease` (lanza la ráfaga y abre el paraguas) | — |
+| Si sobra tiempo | — | `A_FallManhole` (caída por la alcantarilla); `A_Victory` (cierra el paraguas y anda hacia la puerta, D57) | `A_Fall` → `A_Slide` (bucle tumbado resbalando) → `A_GetUp` (D60) |
 
 ### 12.6 Animación procedural (AnimBP)
 `ABP_Human` lee de su dueño: viento (`WindDir`, `WindStrength`), velocidad, `Catch` (§4.3) y si lleva paraguas. Capas, de abajo arriba:
 1. **Andar:** `A_Walk` con el *play rate* ajustado a la velocidad real, para que los pies no patinen. Con viento de cara se mezcla con `A_Brace`.
-2. **Torso con paraguas:** `A_HoldUmbrella` solo de `spine_01` hacia arriba (Layered Blend per Bone).
+2. **Torso con paraguas:** `A_HoldUmbrella` solo en el brazo derecho (desde `clavicle_r`) y, con poco peso, en `spine_01`/`spine_02` (Layered Blend per Bone). El brazo izquierdo y las piernas siguen el ciclo, para que el brazo libre siga balanceándose.
 3. **Inclinación contra el viento:** rotación de `spine_01`/`spine_02` hacia el viento, proporcional a la fuerza. Es lo que más vende la sensación.
-4. **Brazo que sigue al paraguas:** el paraguas gira hacia `Facing` con su retardo y su inclinación actuales (`UmbrellaTiltMax`, H4), y el brazo derecho lo sigue con Two Bone IK.
+4. **Brazo que sigue al paraguas:** el paraguas gira hacia `Facing` con su retardo y su inclinación actuales (`UmbrellaTiltMax`, H4), y el brazo derecho lo sigue con Two Bone IK. **El viento tira del paraguas** (propuesto por el usuario, 2026-11-21): su posición se desplaza en la dirección del viento, proporcional a `Catch` (§4.3). Con viento de espalda el brazo se estira hacia delante; de cara se encoge con el codo doblado; de lado se abre. Con un límite para que el brazo no llegue a estirarse del todo (el IK queda rígido). `A_HoldUmbrella` es la pose neutra, con el brazo medio extendido.
 5. **Temblor:** el de H4 (`UmbrellaShakeAmp/Freq`), aplicado al paraguas y a la mano.
 6. **Empujones:** al recibir `PushVel` (peatones, voladores), un tropiezo procedural: el torso se inclina en la dirección del golpe y vuelve con un muelle.
 7. **Tela del paraguas:** aleteo con World Position Offset por `MPC_Wind`. Con ráfagas fuertes de cara (D21), se puede mezclar la shape key `Inverted`.
