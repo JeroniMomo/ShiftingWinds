@@ -11,7 +11,7 @@
 | Hito activo | H14 — Arte: prueba del pipeline (paso 5). H21 cerrado el 2026-11-20 |
 | Proyecto | `ShiftingWinds.uproject` en `C:\Jerónimo\02_Videojuegos\Unreal\ShiftingWinds` |
 | Siguiente tarea | El compañero prueba el panel `EUW_LevelDesign` (§13). H14 paso 5 (el usuario anima `A_Walk` y `A_HoldUmbrella`) y H18 (lluvia), en el orden que diga el usuario. De H19 queda el tiempo bala (D59). H20 (escalada de caos) queda para cuando el arte esté implementado o en proceso |
-| Bloqueos | Ninguno. Para que el compañero use el panel en su ordenador necesita una copia del proyecto (hoy no hay remoto de git, D9) |
+| Bloqueos | Ninguno. El compañero puede clonar el repositorio (`origin` en GitHub) para usar el panel en su ordenador; los `.uasset` van por Git LFS |
 | Última actualización | 2026-11-20 |
 
 ---
