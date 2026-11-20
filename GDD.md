@@ -8,11 +8,11 @@
 
 | Campo | Valor |
 |---|---|
-| Hito activo | H14 — Arte: prueba del pipeline (propuesto; confirmar con el usuario) |
+| Hito activo | H14 — Arte: prueba del pipeline (paso 5). H21 cerrado el 2026-11-20 |
 | Proyecto | `ShiftingWinds.uproject` en `C:\Jerónimo\02_Videojuegos\Unreal\ShiftingWinds` |
-| Siguiente tarea | H14, paso 5: el usuario anima `A_Walk` y `A_HoldUmbrella` en `ArtSource/TestHuman.blend` y H18 (lluvia), en el orden que diga el usuario. Después, H19 (meta en puerta y tiempo bala). H20 (escalada de caos) queda para cuando el arte esté implementado o en proceso |
-| Bloqueos | Ninguno |
-| Última actualización | 2026-11-19 |
+| Siguiente tarea | El compañero prueba el panel `EUW_LevelDesign` (§13). H14 paso 5 (el usuario anima `A_Walk` y `A_HoldUmbrella`) y H18 (lluvia), en el orden que diga el usuario. De H19 queda el tiempo bala (D59). H20 (escalada de caos) queda para cuando el arte esté implementado o en proceso |
+| Bloqueos | Ninguno. Para que el compañero use el panel en su ordenador necesita una copia del proyecto (hoy no hay remoto de git, D9) |
+| Última actualización | 2026-11-20 |
 
 ---
 
@@ -106,17 +106,17 @@ Todos los parámetros viven en un struct o Data Asset (`DA_GameTuning`) para pod
 | FallDuration / FallRestartDelay | 0,7 s / 1,5 s | Animación de caída y espera hasta el reinicio automático (H8) |
 | PushDecay | 3 | Amortiguación del empuje externo `PushVel` del jugador (H9) |
 | PedestrianCount | 120 | Peatones que existen a la vez, siempre alrededor del jugador (H11, D23; antes 1000 repartidos por todo el mapa) |
-| PedRecycleRadius | 6000 uu | Un peatón a más de esta distancia del jugador se recoloca en una calle entre `PedActiveRadius` y este radio (H11) |
+| PedRecycleRadius | 7000 uu | Un peatón a más de esta distancia del jugador se recoloca en una calle entre `PedActiveRadius` y este radio (H11; 2026-11-20, antes 6000) |
 | PedWalkSpeed / PedWindFactor | 400* uu/s / 1* | Paseo propio y fracción de la velocidad del viento que arrastra a los peatones (H9; inicial: 120 / 0,6) |
 | PedTurnMin / Max | 2 s / 5 s | Cada cuánto cambia de dirección un peatón (H9) |
 | PedPushSpeed / PedPushCooldown | 600* uu/s / 0,6 s | Empujón al jugador al chocar y espera entre empujones del mismo peatón (H9; inicial: 450) |
 | PedManholeInterval | 0,1 s | Cada cuánto mira un peatón activo si ha pisado una alcantarilla (antes en cada fotograma; rendimiento, H13) |
-| PedActiveRadius / PedLODInterval | 3500 uu / 0,25 s | LOD de peatones: solo se simulan del todo los que están en este radio; se revisa cada intervalo (H9) |
+| PedActiveRadius / PedLODInterval | 4500 uu / 0,25 s | LOD de peatones: solo se simulan (y se ven) los que están en este radio; se revisa cada intervalo (H9; 2026-11-20, antes 3500, porque aparecían de golpe en las esquinas) |
 | DebrisMaxCount | 80* | Número máximo de objetos voladores activos a la vez (H10; inicial: 20). Los arrancados (H13) se crean aunque se supere, pero cuentan como activos: mientras haya muchos, no aparecen voladores nuevos |
 | DebrisInterval | 0,5 s* | Cada cuánto se intenta crear un objeto (H10; inicial: 1,2) |
-| DebrisSpawnDistance / DebrisSpread | 2000 / 1500 uu | Aparecen a esta distancia del jugador, en el lado del que sopla el viento, con este desvío lateral (H10) |
+| DebrisSpawnDistance / DebrisSpread | 3500 / 1500 uu | Aparecen a esta distancia del jugador, en el lado del que sopla el viento, con este desvío lateral (H10; 2026-11-20, antes 2000: aparecían dentro del encuadre) |
 | DebrisHeight | 90 uu | Altura de vuelo (la del jugador, fija por el bloqueo al plano XY) (H10) |
-| DebrisDespawnDistance / DebrisLifetime | 4500 uu / 40 s | Desaparecen al alejarse esta distancia del jugador o al pasar este tiempo (H10) |
+| DebrisDespawnDistance / DebrisLifetime | 6000 uu / 40 s | Desaparecen al alejarse esta distancia del jugador o al pasar este tiempo (H10) |
 | DebrisWeightLight / Medium / Heavy | 2 / 4 / 6* | Peso de cada tipo; escala el empuje y la masa (H10; inicial: 1 / 2 / 3) |
 | DebrisSpeedLight / Medium / Heavy | 1,7 / 1,3 / 1,0* | Velocidad objetivo respecto a la del viento según el tipo (H10; inicial: 1,4 / 1,0 / 0,7). Desde H13, «Heavy» es la tapa de alcantarilla |
 | DebrisWindResponse | 1,5 | Lo rápido que el viento lleva a los objetos a su velocidad objetivo (H10) |
@@ -135,11 +135,18 @@ Todos los parámetros viven en un struct o Data Asset (`DA_GameTuning`) para pod
 | UprootChanceBin / Mailbox / Sign / Tree | 0,4 / 0,25 / 0,2 / 0,1 | Probabilidad de arranque de cada objeto fijo cercano en una ráfaga fuerte (≥ `GustStrongMin`) o de Shift Wind (H13, D36) |
 | DebrisWeightBin / Mailbox / Sign | 4 / 5 / 6 | Peso al volar de lo arrancado; el árbol usa `DebrisWeightHuge` (H13, D39) |
 | DebrisSpeedBin / Mailbox / Sign | 1,3 / 1,15 / 1,0 | Velocidad relativa al viento de lo arrancado (H13; elegidas por peso, entre las de 4 y 6) |
-| CullDistanceProps / Trees / Buildings | 5000 / 6000 / 7000 uu | Distancia a la cámara a partir de la cual no se dibujan las instancias de mobiliario (papeleras, buzones, alcantarillas, señales, tocones y bases), árboles y edificios. Se aplica en BeginPlay (H13, rendimiento). Con la cámara a 14 m y −60° solo se ve hasta unos 30 m |
-| PickupChance / PickupTimeShare | 0,083 / 0,5 | Probabilidad de que un peatón (al aparecer o recolocarse) lleve power-up, y fracción de esos que son de tiempo; el resto son Shift Wind (H12) |
+| CullDistanceProps / Trees / Buildings | 6500 / 7500 / 8500 uu | Distancia a la cámara a partir de la cual no se dibujan las instancias de mobiliario (papeleras, buzones, alcantarillas, señales, tocones y bases), árboles y edificios. Se aplica en BeginPlay (H13, rendimiento). Con la cámara a 14 m y −60° solo se ve hasta unos 30 m |
+| PickupChance | 0,125 | Probabilidad de que un peatón (al aparecer o recolocarse) lleve power-up: 1 de cada 8 (H21, D63; antes 0,083) |
+| PickupWeightTime / Shift / Freeze / Push / Light | 1 / 1 / 1 / 1 / 1 | Peso de cada tipo al sortear el power-up de un portador; con todos a 1, 20 % cada uno (H21, D63). Sustituye a `PickupTimeShare` |
+| FreezeDuration | 3 s | «Quietos»: peatones y objetos voladores parados; el viento y el jugador siguen (H21, D62) |
+| LightDuration / LightWindMult / LightPushMult | 5 s / 2 / 2 | «Ligero»: el viento mueve al jugador el doble y los empujones de peatones y objetos le afectan el doble (H21, D62) |
+| PushPowerRadius / PushPowerSpeed | 1000 uu / 2000 uu/s | «Empuje»: aparta peatones y objetos voladores en 10 m con esta velocidad (H21, D62; por probar) |
+| GoalWalkInTime | 1,2 s | Tiempo que tarda el prota en llegar andando a la puerta al ganar (H21, D57) |
 | PickupTouchRadius | 100 uu | Distancia en planta para coger el power-up de un peatón (H12) |
 | TimeBonus / PopupDuration | 15 s / 1,5 s | Tiempo que suma el power-up y duración del número flotante (H12) |
 | ShiftSlowMo / ShiftMaxHold / ShiftGustStrength | 0,2 / 3 s / 600 | Velocidad del mundo en tiempo bala, tiempo máximo de pulsación (real) y fuerza de la ráfaga final (H12) |
+| ShiftPlayerSpeedScale | 0,5 | Velocidad del prota mientras mantienes Shift Wind (1 = sin ralentizar). Escala la velocidad objetivo (paso, viento y empujones); el giro va a velocidad normal (D59) |
+| ShiftFOVScale / ShiftZoomSpeed | 0,85 / 6 | Zoom de cámara durante Shift Wind: FOV × este factor (90 → 76,5) y rapidez de la transición, en tiempo real |
 
 ## 5. Cámara y mundo
 - Cámara top-down con ángulo fijo (~-60° de pitch) en SpringArm, **sin rotación**, para que el jugador tenga referencias de dirección estables. Seguimiento suave (`CameraLag`).
@@ -331,9 +338,9 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 - **Hecho cuando:** los 120 peatones se ven variados, corren o andan con esfuerzo según el viento, se tapan la cabeza o se sujetan el sombrero y los portadores se distinguen, sin bajar el rendimiento.
 
 ### H19 — Meta en una puerta y tiempo bala (propuesto)
-- [ ] **Meta = puerta (D58):** `BP_Goal` pasa a ser una puerta en una fachada que dé a una calle, con un área de victoria delante. La colocación aleatoria de D22 busca un edificio con fachada a calle a 500–560 m. El indicador de meta (D18) apunta a la puerta. Comprobar que el desvanecido (D47) no oculta el edificio de la meta; quizá ese no se desvanece.
-- [ ] **Victoria (D57):** al entrar en el área, se quita el control y el prota cierra el paraguas y anda hacia la puerta (animación de §12.5; mientras no exista, un movimiento simple hacia la puerta)
-- [ ] **Tiempo bala (D59):** parámetro `ShiftPlayerSpeedScale` en `DA_GameTuning` (1 = como ahora, 0,2 = como el mundo) que escala la velocidad de movimiento del prota durante Shift Wind; `TurnRate` sin cambios. Comprobar que el viento y los empujones sobre el jugador también se sienten coherentes en ese tiempo
+- [x] **Meta = puerta (D58):** `BP_Goal` pasa a ser una puerta en una fachada que dé a una calle, con un área de victoria delante. La colocación aleatoria de D22 busca un edificio con fachada a calle a 500–560 m. El indicador de meta (D18) apunta a la puerta. *(Hecho en H21. Pendiente cuando exista: comprobar que el desvanecido (D47) no oculta el edificio de la meta)*
+- [x] **Victoria (D57):** al entrar en el área, se quita el control y el prota anda hacia la puerta *(hecho en H21 con un movimiento simple; cerrar el paraguas y la animación, cuando existan, §12.5)*
+- [x] **Tiempo bala (D59):** *(hecho el 2026-11-20 con `ShiftPlayerSpeedScale` = 0,5 y zoom por FOV, ver §9)* parámetro `ShiftPlayerSpeedScale` en `DA_GameTuning` (1 = como ahora, 0,2 = como el mundo) que escala la velocidad de movimiento del prota durante Shift Wind; `TurnRate` sin cambios. Comprobar que el viento y los empujones sobre el jugador también se sienten coherentes en ese tiempo
 - [ ] Playtest del usuario
 - **Hecho cuando:** se gana entrando en el área de la puerta y el tiempo bala se nota también en el movimiento del prota sin perder control del giro.
 
@@ -370,6 +377,17 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 | `PedestrianCount` | 120 fijo | No se escala (rendimiento); la «gente patinando» sale del resbalón de D60 con más viento. Si hace falta, `PedWindFactor` 0,9 → 1 → 1,15 |
 
 - **Pregunta para el usuario:** con ráfagas fuertes de hasta 720 al final, la de Shift Wind (`ShiftGustStrength`, 600) sería más floja que algunas naturales. ¿Se queda en 600 o sube con `GustStrongMax`?
+
+### H21 — Power-ups nuevos, meta en puerta y herramienta de diseño de nivel (pedido por el usuario el 2026-11-20)
+- [x] **Quietos** (D62): al coger el power-up, peatones y objetos voladores se paran 3 s (`FreezeDuration`); el viento y el jugador no
+- [x] **Empuje** (D62): habilidad que se guarda y se lanza con Shift o un gatillo, como Shift Wind; aparta peatones y voladores en 10 m. Solo se lleva una habilidad a la vez; icono naranja en el HUD
+- [x] **Ligero** (D62): al cogerlo, durante 5 s el viento y los empujones afectan al prota el doble
+- [x] Cinco tipos de portador al 20 % y portadores 1 de cada 8 (D63)
+- [x] **Meta en puerta** (D58, D57): lo que tocaba de H19
+- [x] **Herramienta de diseño de nivel** (D64): panel `Tools/EUW_LevelDesign`, guía en §13
+- [x] Probar en PIE
+- [x] Playtest del usuario (2026-11-20): funciona; se pidieron más distancia de aparición, atajos de debug 1–5 y el tiempo bala de D59. Falta que el compañero pruebe el panel
+- **Hecho cuando:** los tres power-ups nuevos se cogen de los peatones y se notan, se gana entrando por una puerta a 500–560 m y el compañero puede cambiar la ciudad, el tamaño del mobiliario, el tiempo y la distancia de la meta desde el panel sin ayuda del agente.
 
 ## 8. Decisiones confirmadas
 
@@ -435,6 +453,9 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 | D59 | 2026-11-18 | *(Hay que probarlo)* **Tiempo bala más marcado** (modifica D28): durante Shift Wind el prota también se mueve más lento; solo el giro (`TurnRate`) se mantiene a velocidad normal |
 | D60 | 2026-11-18 | *(Opcional, solo estético)* **Peatones que caen y resbalan:** por encima de cierta velocidad caen y resbalan por el suelo, y se levantan al frenar. No cambia su comportamiento ni su colisión |
 | D61 | 2026-11-18 | **Escalada de caos con el tiempo** (H20; última feature grande, para cuando el arte esté implementado o en proceso): la partida se vuelve más difícil y caótica según avanza el temporizador. El rango de fuerza del viento se amplía, los cambios de ráfaga llegan cada menos tiempo, aparecen más objetos y también más pickups. El balance actual es el punto medio, a mitad del tiempo; después, más caótico. Cambio moderado; sensación de día de lluvia que se convierte en una locura de cosas volando y gente patinando. Las rampas concretas de H20 son una propuesta pendiente de playtest |
+| D62 | 2026-11-20 | **Tres power-ups nuevos** (amplía D27–D29): **Quietos** (al cogerlo, peatones y objetos voladores se paran 3 s; el viento y el jugador no), **Empuje** (habilidad que se lanza con Shift, como Shift Wind; aparta los objetos móviles en unos 10 m, por probar) y **Ligero** (al cogerlo, 5 s con la mitad de peso: el viento y los empujones le afectan el doble). **Solo se lleva una habilidad de activación a la vez**, como en Mario Kart; cada una con su color en el HUD |
+| D63 | 2026-11-20 | **Reparto de portadores:** los cinco tipos (tiempo, Shift Wind, Quietos, Empuje, Ligero) al 20 % y más portadores, 1 de cada 8 (antes 1 de cada 12), para que los de antes no salgan menos |
+| D64 | 2026-11-20 | **Herramienta de diseño de nivel sin agente:** un compañero trabaja desde su ordenador. Panel de parámetros (Editor Utility Widget) que regenera la ciudad en el editor: distribución y tamaño de edificios y mobiliario (árboles, señales, buzones y papeleras), tiempo de la cuenta atrás y distancia de la meta. No hay colocación pieza a pieza |
 | D52 | 2026-11-17 | **Dirección de arte del usuario:** el usuario decide y desarrolla el apartado artístico. Los agentes ayudan en lo técnico y sugieren formas más fáciles u óptimas de hacerlo, sin tomar decisiones estéticas por su cuenta |
 
 ## 9. Registro de sesiones
@@ -891,6 +912,54 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   — Siguiente paso: el usuario revisa el rig en Pose Mode; después, paso 4 (`SK_TestHero`).
 - **2026-11-20** — El usuario da por bueno el rig. **H14, paso 4 (agente, con el visto bueno del usuario):** `SK_TestHero` es una copia estirada del peatón (solo de prueba; el prota de verdad, en H15): malla y armature duplicadas, ×1,1 de alto y ×0,9 de ancho y fondo; cabeza y manos solo desplazadas para que no se deformen. Mide 174 cm. Armature `root.001` (Blender no deja dos objetos con el mismo nombre; **al exportar hay que renombrarla a `root`**), mismos 19 huesos y nombres, en la colección `TestHero` y desplazada a x = 100. El primer estirado escaló dos veces la cabeza de los huesos unidos a su padre y los huesos no cuadraban con la malla; corregido recolocándolos desde el peatón original (error 0). Los dos muñecos deforman bien con las mismas poses. Después, a petición del usuario, se recolocan `thigh`, `calf` y `foot` en los dos rigs según el centro medido de cada pierna (cadera en x = 8,5, rodilla 13, tobillo 16 en el peatón; el prota, igual ×0,9 / ×1,1). Los pesos no se recalculan.
   — Siguiente paso: paso 5 (`A_Walk` y `A_HoldUmbrella`, las anima el usuario).
+- **2026-11-20** — H21 (D62–D64) implementado vía Unreal MCP:
+  - **Tuning (PowerUps, Partida):** `PickupChance` 0,125, `PickupWeight*` (cinco tipos), `FreezeDuration`, `LightDuration`, `LightWindMult`, `LightPushMult`, `PushPowerRadius`, `PushPowerSpeed` y `GoalWalkInTime`. Se quitó `PickupTimeShare`. Valores en §4.4.
+  - **Materiales:** `MI_PickupFreeze` (blanco azulado), `MI_PickupPush` (naranja) y `MI_PickupLight` (verde lima), hijos de `M_PickupGlow`. Colores provisionales: los decide el usuario (D52).
+  - **`BP_Pedestrian`:** `SetPickup` con tipos 1–5; `SetPedFrozen(b)` pone su `CustomTimeDilation` a 0 o 1; `PushTick` no empuja si está congelado.
+  - **`BP_FlyingDebris`:** `FreezeDebris(b)` guarda la velocidad lineal y angular, las pone a 0 y las restaura al soltar; rama al principio del Tick que, si `bFrozen`, solo llama a `FrozenTick` (velocidad 0). `ApplyBlast(Impulse)` suma un impulso (a `FrozenVel` si está congelado). `ApplyKindScale` (al final de `Setup`) escala papelera, buzón y señal arrancados con `BinScale`/`MailboxScale`/`SignScale` del generador.
+  - **`BP_CityGenerator`:**
+    - `FreezeWorld(Duration)` / `UnfreezeWorld`: congela peatones y voladores, pausa el temporizador de `SpawnDebris` y lo reanuda al terminar. `PushAround(Center)` aplica `ApplyPush`/`ApplyBlast` hacia fuera a los peatones activos y voladores a menos de `PushPowerRadius`.
+    - `RollPickup`: sorteo por pesos; la tirada se guarda en `PickupRoll` (si no, el nodo aleatorio se evalúa varias veces, como pasó con `SpreadRoll`).
+    - `PlaceGoal` reescrito: hasta 80 intentos de `RandomStreetPoint` a 500–560 m; desde el centro de la calle lanza una traza horizontal a 1,8 m hacia un lado y acepta si choca con un ISM `Buildings*` a menos de media calle + `GoalMaxSetback` (400). La puerta se coloca en el punto de impacto mirando a la calle. Si no encuentra fachada, vuelve a la calle como antes.
+    - **Herramienta (D64):** el Construction Script llama a `RebuildCity` (el mismo cuerpo de antes más `ScaleStreetProps`). Variables nuevas editables (categoría *Mobiliario*): `FurnitureChance`, `BinShare`, `TreeChance`, `SignChance` (sustituyen a los números fijos 0,3, 0,6, 0,375 y 0,5) y `BinScale`, `MailboxScale`, `TreeScale`, `SignScale`. `AddTree`/`AddSign` usan la escala; papeleras y buzones se reescalan tras generar (`ScaleISM`).
+  - **`BP_PlayerCharacter`:** `bHasPush`, `WindMult`, `PushMult`, `FreezeEnd`, `LightEnd`. `TryPickup` con los cinco tipos (Shift Wind y Empuje solo si el hueco está libre). `ShiftStart` lanza `UsePush` si llevas Empuje (sonido de ráfaga, temblor de cámara y «EMPUJE»). `ApplyPush` multiplica por `PushMult`; en el Tick, `WindVel` se multiplica por `WindMult` (nodo insertado, no se reescribió el EventGraph). `EndLight` vuelve a 1. `DebugPickup(Type)`: solo para pruebas con `ke * DebugPickup N`, porque `ke` no llama funciones con valor de retorno.
+  - **`BP_HUD_Paraguas.DrawPowerUps`:** hueco de habilidad cian (Shift Wind, ahora con segundos enteros) o naranja «EMPUJE»; «QUIETOS n» y «LIGERO n» bajo el contador.
+  - **`BP_Goal`:** `GoalPole` es ahora la puerta (cubo de 30 × 160 × 240 en la fachada), `GoalPad` la alfombra delante (260 × 300) y el trigger cubre esa zona. Al entrar: `GoalReached` y el prota anda hasta la puerta en `GoalWalkInTime` y se oculta. Los valores se pusieron también en la instancia de `L_City`, que guardaba los antiguos.
+  - **`Tools/EUW_LevelDesign`** (guía en §13).
+  - Verificado en PIE (con el jugador quieto por `CustomTimeDilation` = 0 y valores temporales restaurados):
+    - Meta en una fachada a 541 m tras 17 intentos; una traza hacia dentro choca con el edificio y hacia fuera hay 8 m libres. En otra partida, a 560 m por el borde envolvente.
+    - 12 portadores de 120, de varios tipos. El jugador cogió solo un Empuje al moverse.
+    - Quietos: los 43 voladores activos con `bFrozen` y los peatones a dilatación 0; posiciones idénticas en dos lecturas; al soltar, recuperan su velocidad.
+    - Empuje: se gasta y aparta a los peatones cercanos (de 4,6 a 11,4 m y de 8,3 a 20 m en un instante).
+    - Ligero: `WindVel` 379 frente a 189,5 esperado sin él (×2) y `PushMult` 2; vuelve a 1 al terminar.
+    - Meta: `bWon`, el prota acaba a 30 cm de la puerta, mirando al edificio y oculto.
+    - Herramienta: con papeleras ×2 su escala pasa de 0,5 a 1 y la altura de 45 a 90; con `FurnitureChance` 0,35 salen la mitad; al restaurar, los mismos números que antes (6649 papeleras, 4220 buzones, 5023 árboles, 664 señales).
+    - Sin errores de Blueprint en ejecución.
+  - No verificado:
+    - El aspecto de la puerta, los iconos y los colores: la captura solo ve el mundo del editor.
+    - El panel abierto de verdad (compila, pero no se puede lanzar un Editor Utility Widget desde el agente).
+    - Cómo se sienten el empuje (2000 uu/s en 10 m) y el ligero.
+  - Notas:
+    - La meta usa la distancia por el borde envolvente, como antes (D22); el indicador (D18) apunta en línea recta y puede marcar más de 560 m.
+    - Al añadir variables a un Blueprint con instancias en el nivel, la instancia las recibe a 0, no con el valor por defecto: hubo que ponerlas a mano en `L_City` (si no, papeleras a escala 0 y sin árboles).
+    - Los árboles arrancados vuelan con el tamaño de siempre (`DebrisHugeRadius`), aunque `TreeScale` cambie el árbol fijo.
+  — Siguiente paso: playtest del usuario de H21.
+
+- **2026-11-20** — Playtest de H21 (primeras impresiones del usuario). Cambios vía Unreal MCP:
+  - **Objetos que aparecían de golpe en las esquinas de la pantalla:** los voladores nacían a 20 m (dentro del encuadre) y los peatones se ocultaban a 35 m. En `DA_GameTuning`: `DebrisSpawnDistance` 2000 → 3500, `DebrisDespawnDistance` 4500 → 6000, `PedActiveRadius` 3500 → 4500, `PedRecycleRadius` 6000 → 7000 y `CullDistanceProps/Trees/Buildings` 5000/6000/7000 → 6500/7500/8500.
+  - **Atajos de debug 1–5:** `BP_PC_Paraguas.DebugKeysTick` (llamado en el Tick tras `HandleShift`, insertado sin reescribir el EventGraph) da el power-up con las teclas 1 tiempo, 2 Shift Wind, 3 Quietos, 4 Empuje y 5 Ligero, mediante `BP_PlayerCharacter.DebugPickup`, que ahora sustituye la habilidad que lleves (salvo con Shift Wind activo). Interruptor `bDebugKeys` (categoría *Debug*, activado) en el controlador: **apagarlo antes de entregar el juego**.
+  - Verificado en PIE: distancias de dibujado aplicadas, 38 peatones activos, voladores entre 5 y 29 m del jugador, sin errores. No verificado: las teclas (el agente no puede pulsarlas) ni el coste de rendimiento de los radios mayores (≈ 1,65 veces más peatones activos).
+  — Siguiente paso: el usuario sigue con el playtest de H21.
+
+- **2026-11-20** — Tiempo bala más marcado (D59, lo que quedaba de H19), a petición del usuario, vía Unreal MCP:
+  - Tuning (PowerUps): `ShiftPlayerSpeedScale` 0,5, `ShiftFOVScale` 0,85 y `ShiftZoomSpeed` 6.
+  - `BP_PlayerCharacter`: variable `MoveScale` (1 por defecto); `ShiftStart` la pone a `ShiftPlayerSpeedScale` y `ShiftRelease` a 1. En el Tick, la velocidad objetivo (`Facing·BaseSpeed + WindVel + PushVel`) se multiplica por `MoveScale` antes del `VInterpTo` (nodo insertado). El giro no cambia porque la dilatación del prota sigue compensando el tiempo bala.
+  - `ZoomTick` (llamado desde `ShiftUpdate`, cada fotograma): interpola el FOV de `TopDownCamera` hacia `BaseFOV × ShiftFOVScale` mientras Shift Wind está activo y vuelve a `BaseFOV` (90) al soltar, con el delta real (sin la dilatación global).
+  - Verificado en PIE: con Shift mantenido, velocidad 73,4 frente a 146,9 de objetivo sin el efecto (×0,5), FOV 76,5; al soltar, `MoveScale` 1, dilatación 1 y FOV 90. Sin errores. `ShiftMaxHold` se subió a 60 para la prueba y se restauró a 3.
+  - No verificado: la sensación con mando y teclado reales.
+  — Siguiente paso: playtest del usuario y commit.
+- **2026-11-20** — El usuario confirma que todo funciona: H21 cerrado y commit. Recordatorio: apagar `bDebugKeys` en `BP_PC_Paraguas` antes de entregar.
+  — Siguiente paso: H14 paso 5 y H18; el compañero prueba el panel.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
@@ -1080,3 +1149,45 @@ Los peatones (D49) usan el mismo AnimBP sin paraguas: la capa 1 con `A_Run` en l
   - **Dentro del mundo:** carteles, escaparates o vallas publicitarias con tus cuadros, como decals (D48).
   - Si un cuadro no encaja de color, el LUT lo integra; si no encaja de forma, se queda como detalle sutil o se descarta.
 - **Formas:** proporciones algo exageradas (cabezas un poco grandes, mobiliario robusto), con bordes biselados para que la luz los marque. Ni low poly facetado ni detalle realista.
+
+## 13. Herramienta de diseño de nivel (D64, H21)
+
+> **Para quien diseña el nivel sin agente.** Todo se ajusta en un panel; la ciudad se genera sola a partir de los números (no se colocan piezas a mano).
+
+**Abrir el panel**
+1. Abre el mapa `Content/Paraguas/Maps/L_City`.
+2. En el Content Browser, clic derecho sobre `Content/Paraguas/Tools/EUW_LevelDesign` → **Run Editor Utility Widget**. Se abre como una pestaña que se puede acoplar.
+3. Si dice «No hay BP_CityGenerator en el nivel abierto», abre `L_City` y pulsa **Regenerar ciudad**.
+
+**Botones**
+- **Regenerar ciudad:** vuelve a construir la ciudad con los valores actuales (normalmente no hace falta: al cambiar un valor se regenera sola).
+- **Nueva semilla:** cambia `Seed` al azar y regenera; misma configuración, otro reparto.
+- **Guardar todo:** guarda el nivel y `DA_GameTuning`. **Hay que guardar antes de cerrar o de pasar el proyecto.**
+- **Jugar:** lanza una partida en el editor.
+
+**Qué se puede tocar** (100 uu = 1 m; el jugador mide 68 uu de ancho)
+
+| Grupo | Parámetro | Valor actual | Qué hace |
+|---|---|---|---|
+| Ciudad | `Seed` | 7 | Semilla: cambia el reparto sin cambiar las proporciones |
+| | `Blocks` | 36 | Manzanas por lado; el mapa mide `Blocks × Pitch` |
+| | `Pitch` / `StreetWidth` | 3200 / 800 | Manzana + calle, y ancho de la calle |
+| | `MinSide` / `MaxSide` | 340 / 680 | Lado de los edificios normales |
+| | `MinHeight` / `MaxHeight` | 80 / 300 | Altura de los edificios normales |
+| | `BigMinFrac` / `BigMaxFrac`, `BigMinHeight` / `BigMaxHeight` | 0,6 / 0,95, 240 / 400 | Edificio grande: parte de la manzana que ocupa y altura |
+| | `HalvesMinFrac` / `HalvesMaxFrac` | 0,55 / 0,9 | Bloques alargados: parte de su media manzana |
+| | `PlazaChance` / `BigChance` / `HalvesChance` | 0,08 / 0,12 / 0,15 | Probabilidad de plaza, edificio grande y dos bloques por manzana; el resto, celdas normales |
+| | `EmptyChance` | 0,2 | Probabilidad de que una celda normal quede vacía |
+| | `ManholeChance` / `ManholeRadius` | 0,6 / 130 | Alcantarillas: probabilidad y radio |
+| Mobiliario | `FurnitureChance` / `BinShare` | 0,7 / 0,6 | Probabilidad de papelera o buzón en cada hueco de acera, y parte que son papeleras |
+| | `TreeChance` / `SignChance` | 0,375 / 0,5 | Árboles en la acera y señales en las esquinas |
+| | `BinScale` / `MailboxScale` / `TreeScale` / `SignScale` | 1 | Tamaño (1 = actual). Papeleras, buzones y señales arrancados vuelan con ese tamaño; los árboles voladores, no |
+| Meta | `GoalMaxSetback` | 400 | Cuánto puede estar la fachada de la puerta separada de la acera |
+| Partida (`DA_GameTuning`) | `TimeLimit` | 220 s | Cuenta atrás |
+| | `GoalDistanceMin` / `GoalDistanceMax` | 50 000 / 56 000 | Distancia de la salida a la meta (500–560 m); la meta es una puerta al azar en ese anillo cada partida |
+| | `GoalWalkInTime` | 1,2 s | Lo que tarda el prota en entrar por la puerta al ganar |
+
+**Avisos**
+- Con mapas muy grandes (`Blocks` alto) regenerar tarda unos segundos y puede bajar el rendimiento; medirlo jugando.
+- Cuidado con poner la distancia de la meta mayor que medio mapa (`Blocks × Pitch / 2`): por el borde envolvente (D17) quedaría más cerca de lo que parece.
+- Los power-ups y el resto de ajustes de juego están en `Content/Paraguas/Data/DA_GameTuning` (§4.4).
