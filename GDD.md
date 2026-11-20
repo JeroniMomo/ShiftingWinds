@@ -66,9 +66,9 @@
 
 | Campo | Valor |
 |---|---|
-| Hito activo | H14 — Arte: prueba del pipeline (paso 5). H21 cerrado el 2026-11-20 |
+| Hito activo | H14 — Arte: prueba del pipeline (paso 5). H18 y H21 cerrados el 2026-11-20 |
 | Proyecto | `ShiftingWinds.uproject` en `C:\Jerónimo\02_Videojuegos\Unreal\ShiftingWinds` |
-| Siguiente tarea | El compañero prueba el panel `EUW_LevelDesign` (§13). H14 paso 5 (el usuario anima `A_Walk` y `A_HoldUmbrella`) y H18 (lluvia), en el orden que diga el usuario. H19 está hecho salvo su playtest específico. H20 (escalada de caos) queda para cuando el arte esté implementado o en proceso |
+| Siguiente tarea | El compañero prueba el panel `EUW_LevelDesign` (§13). H14 paso 5 (el usuario anima `A_Walk` y `A_HoldUmbrella`). H19 está hecho salvo su playtest específico. H20 (escalada de caos) queda para cuando el arte esté implementado o en proceso |
 | Bloqueos | Ninguno. El compañero puede clonar el repositorio (`origin` en GitHub) para usar el panel en su ordenador; los `.uasset` van por Git LFS |
 | Última actualización | 2026-11-20 |
 
@@ -95,7 +95,7 @@
 |---|---|---|
 | Apuntar / dirección | Posición del cursor proyectada sobre el suelo | Stick izquierdo |
 | Shift Wind (si llevas la habilidad, H12) | Mantener Shift (izquierdo o derecho) | Mantener cualquier gatillo |
-| (Futuro) Cerrar paraguas | Por definir | Por definir |
+| Cerrar el paraguas | Es Shift Wind: mientras lo mantienes, el prota cierra el paraguas y apunta; al soltar lo abre (D65) | Igual |
 
 - Si el stick está en reposo (dentro de la zona muerta), se **mantiene la última dirección**.
 - El personaje **gira hacia la dirección objetivo con una velocidad de giro limitada** (`TurnRate`), así que no hay giros instantáneos.
@@ -205,6 +205,11 @@ Todos los parámetros viven en un struct o Data Asset (`DA_GameTuning`) para pod
 | ShiftSlowMo / ShiftMaxHold / ShiftGustStrength | 0,2 / 3 s / 600 | Velocidad del mundo en tiempo bala, tiempo máximo de pulsación (real) y fuerza de la ráfaga final (H12) |
 | ShiftPlayerSpeedScale | 0,5 | Velocidad del prota mientras mantienes Shift Wind (1 = sin ralentizar). Escala la velocidad objetivo (paso, viento y empujones); el giro va a velocidad normal (D59) |
 | ShiftFOVScale / ShiftZoomSpeed | 0,85 / 6 | Zoom de cámara durante Shift Wind: FOV × este factor (90 → 76,5) y rapidez de la transición, en tiempo real |
+| bRainShowsWind | true | Lluvia que enseña el viento (H18, D53); si es false, vuelven las rayas de viento de H4 |
+| RainSpawnRate / RainFallSpeed | 5000 gotas/s / 2000* uu/s | Densidad de la lluvia y velocidad de caída (H18) |
+| RainWindFactor / RainUpwindShift | 5* / 1 | Cuánto inclina el viento las gotas (×2,5 la velocidad del viento, para que hasta las ráfagas flojas se lean) y cuánto se desplaza la caja de aparición contra el viento (H18) |
+| bRainHorizontal / RainHorizontalFall / RainHorizontalLife | true / 300 uu/s / 1,2 s | Modo C: lluvia casi horizontal arrastrada por el viento (desactivado = lluvia vertical) |
+| RainHorizontalSpeed / RainSplashRate | 1500 uu/s / 800 por s | Modo C: velocidad fija de las gotas (solo se lee la dirección del viento) y salpicaduras en el suelo por segundo |
 
 ## 5. Cámara y mundo
 - Cámara top-down con ángulo fijo (~-60° de pitch) en SpringArm, **sin rotación**, para que el jugador tenga referencias de dirección estables. Seguimiento suave (`CameraLag`).
@@ -344,11 +349,11 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 
 ### H18 — Lluvia como indicador del viento (prueba; se puede hacer antes que H14)
 > Pedido por el usuario (D53, provisional): probar a quitar las rayas de viento de H4 y que la propia lluvia, inclinada por el viento, enseñe hacia dónde sopla.
-- [ ] `NS_Rain` pegado al jugador como las rayas de H4 (la cámara lo sigue), con las especificaciones de abajo
-- [ ] Interruptor `bRainShowsWind` en `DA_GameTuning`: activado, lluvia sin rayas; desactivado, las rayas de H4 como ahora. Así el usuario compara las dos versiones sin rehacer nada
-- [ ] Parámetros nuevos en `DA_GameTuning` (categoría *Lluvia*) y en §4.4
-- [ ] Probar en PIE con ráfagas flojas, normales y fuertes (D21) y con Shift Wind
-- **Hecho cuando:** sin las rayas, el usuario sabe hacia dónde sopla el viento y nota cada cambio solo con la lluvia; si no, se vuelve a las rayas o se combinan.
+- [x] `NS_Rain` pegado al jugador como las rayas de H4 (la cámara lo sigue), con las especificaciones de abajo
+- [x] Interruptor `bRainShowsWind` en `DA_GameTuning`: activado, lluvia sin rayas; desactivado, las rayas de H4 como ahora. Así el usuario compara las dos versiones sin rehacer nada
+- [x] Parámetros nuevos en `DA_GameTuning` (categoría *Lluvia*) y en §4.4
+- [x] Probar en PIE con ráfagas flojas, normales y fuertes (D21) y con Shift Wind *(comprobada la velocidad con varias ráfagas y una captura; falta el playtest del usuario)*
+- **Hecho cuando:** sin las rayas, el usuario sabe hacia dónde sopla el viento y nota cada cambio solo con la lluvia; si no, se vuelve a las rayas o se combinan. *(Cerrado el 2026-11-20 con la lluvia casi horizontal, D66)*
 - **Especificación:**
   - **Gotas:** sprites finos alineados con su velocidad (*velocity aligned*), estirados según la velocidad, para que la inclinación se vea como rayas.
   - **Velocidad:** caída vertical `RainFallSpeed` + viento × `RainWindFactor`, leído **cada fotograma** de un parámetro de usuario `WindVelocity` (lo pone el personaje o `BP_WindManager`). Las gotas que ya están cayendo también cambian de rumbo durante la transición de 0,3 s; si solo cambiaran las nuevas, el cambio de viento se notaría tarde, y no hay aviso previo (§6).
@@ -502,7 +507,7 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 | D49 | 2026-11-17 | **Los peatones no llevan paraguas:** van corriendo, tapándose la cabeza o sujetándose el sombrero |
 | D50 | 2026-11-17 | **Estilo visual:** día muy lluvioso y de tormenta; paleta reducida y fría; ni iluminación ni materiales realistas, pero tampoco low poly del todo. Referencia: *Inside*, un poco más caricaturizado. Las texturas importan mucho, para que las cosas parezcan táctiles en un juego de físicas. Si encaja, se usan cuadros del usuario como textura (§12.11) |
 | D51 | 2026-11-17 | **Alturas:** en general, edificios de 5 a 10 plantas, con algunos más bajos de 2 a 4 (concreta D47) |
-| D53 | 2026-11-17 | *(Provisional, hay que probarlo)* **La lluvia sustituye a las rayas de viento de H4:** cae inclinada por el viento alrededor de la cámara y enseña su dirección. Se prueba con un interruptor para comparar (H18) |
+| D53 | 2026-11-17 | *(Confirmada el 2026-11-20, ver D66)* **La lluvia sustituye a las rayas de viento de H4:** cae inclinada por el viento alrededor de la cámara y enseña su dirección. Se prueba con un interruptor para comparar (H18) |
 | D54 | 2026-11-18 | **Personajes de una sola malla** (modifica D45 y la propuesta de piezas de §12.7): cada tipo de personaje es una malla con un rig y pesos automáticos de Blender. La variedad de peatones sale de color, escala de huesos y accesorios estáticos enganchados a sockets. Manos de bola (esferas emparentadas al hueso de la mano) |
 | D55 | 2026-11-18 | **Prota más alto y delgado que los peatones**, con el mismo esqueleto (mismos huesos y nombres, otras proporciones). **Diseño:** chaqueta corta, manos de bola, paraguas sujeto en alto con el brazo extendido y **bufanda que ondea al viento** |
 | D56 | 2026-11-18 | **Animaciones** (lista y prioridad en §12.5): peatones corriendo o andando con esfuerzo contra el viento, con poses de cabeza o sombrero; prota andando, con esfuerzo o corriendo según el viento, Shift Wind (cierra el paraguas, apunta y suelta la ráfaga), caída por la alcantarilla y victoria |
@@ -514,6 +519,8 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 | D62 | 2026-11-20 | **Tres power-ups nuevos** (amplía D27–D29): **Quietos** (al cogerlo, peatones y objetos voladores se paran 3 s; el viento y el jugador no), **Empuje** (habilidad que se lanza con Shift, como Shift Wind; aparta los objetos móviles en unos 10 m, por probar) y **Ligero** (al cogerlo, 5 s con la mitad de peso: el viento y los empujones le afectan el doble). **Solo se lleva una habilidad de activación a la vez**, como en Mario Kart; cada una con su color en el HUD |
 | D63 | 2026-11-20 | **Reparto de portadores:** los cinco tipos (tiempo, Shift Wind, Quietos, Empuje, Ligero) al 20 % y más portadores, 1 de cada 8 (antes 1 de cada 12), para que los de antes no salgan menos |
 | D64 | 2026-11-20 | **Herramienta de diseño de nivel sin agente:** un compañero trabaja desde su ordenador. Panel de parámetros (Editor Utility Widget) que regenera la ciudad en el editor: distribución y tamaño de edificios y mobiliario (árboles, señales, buzones y papeleras), tiempo de la cuenta atrás y distancia de la meta. No hay colocación pieza a pieza |
+| D65 | 2026-11-20 | **Cerrar el paraguas es Shift Wind** (resuelve D7): no hay acción aparte. Mientras mantienes Shift Wind, el prota cierra el paraguas y apunta; al soltar lo vuelve a abrir con la ráfaga. Visualmente, con la shape key `Closed` de `SK_Umbrella` y la animación de Shift Wind (§12.5) |
+| D66 | 2026-11-20 | **Lluvia casi horizontal** (concreta D53, H18): las gotas se arrastran con el viento casi en horizontal, siempre a la misma velocidad (`RainHorizontalSpeed`); solo se lee la dirección del viento, no su fuerza. Con salpicaduras en el suelo y fundido por edad. Se descartan la lluvia vertical (por la perspectiva, las gotas parecen converger en un punto) y la que cae en el plano de la cámara (con viento norte solo cae más lenta) |
 | D52 | 2026-11-17 | **Dirección de arte del usuario:** el usuario decide y desarrolla el apartado artístico. Los agentes ayudan en lo técnico y sugieren formas más fáciles u óptimas de hacerlo, sin tomar decisiones estéticas por su cuenta |
 
 ## 9. Registro de sesiones
@@ -1022,6 +1029,51 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 - **2026-11-20** — El panel no ofrecía *Run Editor Utility Widget*: se había creado con `UMGToolSet.CreateWidgetBlueprint` (padre `EditorUtilityWidget`), que da un *Widget Blueprint* normal, y esa opción solo existe en los *Editor Utility Widget Blueprint*. Se rehízo con `BlueprintTools.create` (tipo `EditorUtilityWidget`), con el mismo árbol, funciones y botones, y el mismo nombre y ruta. También se añadió el índice al principio del GDD.
   — **Nota para agentes:** para crear un Editor Utility Widget, usar `BlueprintTools.create`, no `UMGToolSet.CreateWidgetBlueprint`.
 
+- **2026-11-20** — Decisión D65: cerrar el paraguas es la habilidad Shift Wind (resuelve D7). H18 (lluvia) implementado vía Unreal MCP:
+  - **`VFX/NS_Rain`**, duplicado de `NS_WindStreaks` (el emisor se sigue llamando `Streaks`): CPU, espacio de mundo, caja de 36 × 36 × 10 m, sprites alineados con la velocidad (6–9 × 90–160 uu), sin sombras. Variables de usuario `User.RainVelocity`, `User.RainSpawnRate` y `User.RainLifetime`. La velocidad se pone al nacer (`AddVelocity`) y además **en cada fotograma** con un módulo *Set Parameters* (`Particles.Velocity` = `User.RainVelocity`) tras `SolveForcesAndVelocity`, así las gotas que ya caen giran con el viento.
+  - **`Materials/M_Rain`** (translúcido, sin iluminación, para sprites de Niagara): emisivo = `Tint` × color de partícula × `Brightness`; opacidad = alfa × `Opacity` × máscara esférica (bordes suaves). **`MI_Rain`** es la instancia para ajustar a mano (`Brightness` 2,5, `Opacity` 0,6, `Tint` azul claro).
+  - **`BP_PlayerCharacter`**: componente `RainFX` (rotación absoluta, sin autoactivar) y `RainTick`, llamado cada fotograma desde `ShiftUpdate` (como `ZoomTick`). La primera vez activa la lluvia o las rayas según `bRainShowsWind`. Después pone `User.RainVelocity` = viento × `RainWindFactor` + caída, la vida (1100 / caída) y el ritmo, y coloca la caja a 6 m de altura, desplazada contra el viento (`RainUpwindShift`).
+  - Verificado en PIE: `User.RainVelocity` coincide con el viento × 2,5 (−196,7; 1231,3 con viento de 499), lluvia activa y rayas apagadas, sin errores. En la primera captura las gotas (1,5–2,5 uu) no se veían a la distancia de la cámara; se ensancharon y se subieron brillo y densidad. En la segunda se ven claras e inclinadas.
+  - No verificado: rendimiento (unas 3700 partículas en CPU) y la opinión del usuario sobre si la lluvia basta para leer el viento (D53, provisional). Opcional sin hacer: salpicaduras y lluvia más densa con ráfagas fuertes.
+  - Nota para agentes: `EditorAppToolset.CaptureEditorImage` **sí** captura la vista de juego durante PIE (`CaptureViewport` no).
+  — Siguiente paso: el usuario prueba la lluvia frente a las rayas (`bRainShowsWind`).
+- **2026-11-20** — El usuario ajusta los parámetros de lluvia a su gusto y pide gotas a la mitad: `Sprite Size Min/Max` de `NS_Rain` pasan a 3 × 45 / 4,5 × 80 uu (antes 6 × 90 / 9 × 160). Se editan en `NS_Rain` → emisor `Streaks` → *Particle Spawn* → *Initialize Particle* → *Sprite Attributes*.
+- **2026-11-20** — Playtest de la lluvia: las gotas no se veían paralelas y parecía que caían hacia un punto del suelo; además había huecos. Valores del usuario: `RainFallSpeed` 2000, `RainWindFactor` 5.
+  - **Causa de la convergencia:** perspectiva. Las gotas sí son paralelas en el mundo, pero son líneas casi verticales vistas desde una cámara inclinada (−60°), y convergen hacia el punto del suelo bajo la cámara.
+  - **Arreglo:** el sprite ya no se alinea con su velocidad (`CustomAlignment` en el renderer). `RainTick` calcula `User.RainAlign` = dirección de la lluvia menos su componente en la dirección de `TopDownCamera` (normalizada), es decir, proyectada en el plano de la cámara, y el módulo *Set Parameters* la copia a `Particles.SpriteAlignment` en cada fotograma. Las rectas paralelas al plano de imagen se ven paralelas en pantalla.
+  - **Huecos:** la caja de aparición (36 m) no llegaba a las esquinas de arriba del encuadre; pasa a 50 × 50 × 10 m y `RainSpawnRate` de 5000 a 9600 para mantener la densidad (≈ 5300 partículas en CPU).
+  - Verificado con una captura en PIE: todas las gotas paralelas y el encuadre cubierto, sin errores.
+- **2026-11-20** — El usuario prueba la alineación proyectada y **no le convence**: con el viento hacia arriba de la pantalla las gotas se ven tumbadas y sigue notándose que caen hacia un punto (lo que converge es también el *movimiento* de las gotas, no solo su orientación). **Revertido** a lo anterior: `VelocityAligned`, caja de 36 m, `RainSpawnRate` 5000 y `RainTick` sin `RainAlign`. La variable de usuario `User.RainAlign` sigue en `NS_Rain` sin usarse (la herramienta no la deja borrar). Pendiente: elegir otra técnica.
+- **2026-11-20** — El usuario elige la **lluvia en el plano de la cámara** (opción A de tres: A plano de cámara, B capa sobre la pantalla, C lluvia casi horizontal con salpicaduras). Implementado:
+  - Las gotas ya no caen hacia el suelo: su velocidad es paralela a la pantalla, `RainVelocity` = viento × `RainWindFactor` proyectado en el plano de la cámara (sin su componente en la dirección de `TopDownCamera`) − «arriba» de la cámara × `RainFallSpeed`. Como movimiento y orientación (sprites alineados con la velocidad) son paralelos al plano de imagen, todas las gotas se ven paralelas con cualquier viento y conservan la profundidad (las cercanas, más grandes y rápidas). No «aterrizan» en el suelo; las que quedan detrás del suelo o de un edificio se ocultan solas.
+  - Caja de aparición orientada como la cámara (`RainFX` toma su rotación): de 7 a 26 m de profundidad (19 m de grosor, centro a 16,5 m), y de ancho y alto 52 × 30 m (lo que se ve a 26 m) más el recorrido de una gota en su vida. Se desplaza contra el movimiento medio recorrido (`RainUpwindShift`). Tamaño por la nueva variable de usuario `User.RainBoxSize`.
+  - `RainFallSpeed` pasa a ser la velocidad de caída **en pantalla**. Nuevo `RainDropLifetime` (0,6 s) en *Lluvia*; ya no se usa la vida 1100 / caída.
+  - Verificado en PIE: con el viento forzado hacia arriba de la pantalla (+X, 600), gotas verticales y paralelas, sin tumbarse (con `RainWindFactor` 5 el viento casi anula la caída y suben despacio). La velocidad que recibe Niagara cuadra con la fórmula (−2092; −1214; −1208 con viento de 261 a −112°). Sin errores.
+  - No verificado: cómo se ve en movimiento. Con la caja nueva la densidad aparente es menor (la superficie cubierta es ~2,4 veces mayor); si se ve escasa, subir `RainSpawnRate`.
+- **2026-11-20** — El usuario descarta también la opción A: con viento hacia el norte (arriba de la pantalla) la lluvia solo cae más lenta y queda raro. **Vuelta a la primera versión de H18:** caja horizontal de 36 × 36 × 10 m a 6 m de altura sobre el jugador, desplazada contra el viento y sin rotación; gotas que caen de verdad (viento × `RainWindFactor` + caída vertical `RainFallSpeed`), alineadas con su velocidad. Se mantienen los valores del usuario (caída 2000, factor 5, 5000 gotas/s) y las gotas a la mitad (3 × 45 / 4,5 × 80). Se quitó `RainDropLifetime`. `User.RainAlign` y `User.RainBoxSize` quedan en `NS_Rain` sin usarse. Verificado en PIE: velocidad (−1458; 353; −2000) con viento de 300, rotación 0, sin errores.
+  — Queda abierto: la convergencia por perspectiva de la primera versión. Opciones no probadas: B (capa sobre la pantalla) y C (lluvia casi horizontal con salpicaduras).
+- **2026-11-20** — Se descarta caer «en el ángulo de la cámara»: toda dirección que no sea paralela al plano de la imagen tiene punto de fuga, y en ese caso estaría en el centro de la pantalla. El usuario pide probar la **C** y, si no convence, la vertical actual más las rayas de viento de H4. Implementada la C con interruptor:
+  - Tuning (*Lluvia*): `bRainHorizontal` (activado = modo C; desactivado = la vertical de antes, intacta), `RainHorizontalFall` 300 y `RainHorizontalLife` 1,2 s.
+  - `RainTick`: en modo C la velocidad es viento × `RainWindFactor` en horizontal + caída de `RainHorizontalFall`. Caja de 52 × 52 × 6 m (por `User.RainBoxSize`) centrada a 3 m de altura y desplazada contra el viento media vida. En modo vertical, todo como antes (caja de 36 × 36 × 10 m a 6 m).
+  - Verificado en PIE con capturas: con viento norte, rayas hacia arriba de la pantalla; con viento este, rayas horizontales hacia la derecha. En los dos casos, paralelas y cubriendo el encuadre. Velocidad (1485; 212; −300) con viento de 300 casi al norte. Sin errores.
+  - Sin hacer todavía: salpicaduras en el suelo (si la C convence).
+- **2026-11-20** — El usuario sigue con la C. Pide salpicaduras y que las gotas vayan **siempre a la misma velocidad**: solo importa leer la dirección del viento, no su fuerza.
+  - Tuning (*Lluvia*): `RainHorizontalSpeed` 1500 (velocidad fija de las gotas en modo C; `RainWindFactor` ya solo afecta al modo vertical) y `RainSplashRate` 800.
+  - `NS_Rain` tiene un segundo emisor, **`Splashes`** (plantilla `Minimal`, CPU, espacio de mundo):
+    - `SpawnRate` = `User.SplashRate`.
+    - `ShapeLocation`: caja de 52 × 52 m y 1 uu de alto; *Offset Mode* = Default, *Offset* = `User.SplashOffset`, que la baja al suelo (z ≈ 3) y anula el desplazamiento contra el viento de la lluvia.
+    - Vida aleatoria de 0,12–0,25 s, alfa 0,7, tamaño aleatorio de 12–26 uu, material `MI_Rain` (borde redondo por la máscara esférica) y sin sombras.
+    - En los tejados no hay salpicaduras y las de debajo de los edificios quedan ocultas.
+  - `RainTick`: en modo C, velocidad = dirección del viento × `RainHorizontalSpeed`. Pone `User.SplashRate` y `User.SplashOffset`.
+  - Verificado en PIE: velocidad horizontal de 1500 con viento de 265, 302 y 600 (dirección igual a la del viento), salpicaduras configuradas a 800/s en el suelo, sin errores.
+  - No verificado: el aspecto de las salpicaduras (las capturas fallaron porque la ventana del editor no estaba visible). No tienen fundido: aparecen y desaparecen de golpe en 0,12–0,25 s.
+- **2026-11-20** — Las salpicaduras parpadeaban: se añade **fundido por edad** en `M_Rain`. La opacidad se multiplica por `saturate(min(t, 1 − t) × FadeSharpness)`, con `t` = `Particle Relative Time` (la edad normalizada que el renderer de Niagara pasa en `Particles.NormalizedAge`). Así suben al nacer y bajan al morir.
+  - `MI_Rain` (gotas): `FadeSharpness` 10, fundido en el 10 % inicial y final de la vida, para que tampoco aparezcan de golpe.
+  - Nueva **`MI_RainSplash`**, hija de `MI_Rain` (hereda color y brillo): `FadeSharpness` 2,5, fundido largo. Es el material del emisor `Splashes`, cuya vida pasa a 0,2–0,4 s para que se aprecie.
+  - Verificado: material y Niagara compilan, captura en PIE con gotas paralelas y salpicaduras suaves en el suelo, sin errores. No verificado: el fundido en movimiento.
+- **2026-11-20** — El usuario da por buena la lluvia: **H18 cerrado** (D53 confirmada, D66). La lluvia vertical sigue disponible con `bRainShowsWind` activado y `bRainHorizontal` desactivado; las rayas de H4, con `bRainShowsWind` desactivado.
+  — Siguiente paso: el compañero prueba el panel; H14 paso 5.
+
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
 - **Prefijos:** `BP_` Blueprint, `BPI_` interfaz, `IA_`/`IMC_` input, `DA_` data asset, `S_` struct, `C_` curva, `L_` mapa, `M_`/`MI_` material, `MPC_` colección de parámetros de material, `NS_` Niagara, `SFX_` audio, `WBP_` widget, `SM_` static mesh, `SK_` skeletal mesh, `SKEL_` esqueleto, `PA_` physics asset, `ABP_` Animation Blueprint, `A_` animación, `T_` textura.
@@ -1033,7 +1085,7 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 - [ ] Duración de la jam y fecha de entrega → quedan unas 2 semanas desde el 2026-11-17 (D46); falta la fecha exacta
 - [ ] ¿Equipo o en solitario? ¿Quién hace el arte y el sonido? → el arte lo hace el usuario (D43); falta el sonido
 - [x] Objetivo de partida → D11
-- [ ] Acción de **cerrar el paraguas** (propuesta: cerrado, el viento casi no afecta pero vas más lento)
+- [x] Acción de **cerrar el paraguas** → D65 (es la habilidad Shift Wind, no una acción aparte)
 - [x] Obstáculos y peligros → D12. Sin decidir: ¿zonas de refugio contra el viento (detrás de edificios)?
 - [x] Estructura → D14 (un mapa grande). Bordes → D17 (envolvente, provisional)
 - [x] Valor de `TimeLimit` y tamaño del mapa → D20 (provisional, se reajusta en el segundo playtest)
