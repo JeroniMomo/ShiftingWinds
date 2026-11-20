@@ -18,3 +18,7 @@ Plugins/**/Intermediate/
 
 # Claude Code local
 .claude/settings.local.json
+
+# Copias de seguridad de Blender
+*.blend1
+*.blend2

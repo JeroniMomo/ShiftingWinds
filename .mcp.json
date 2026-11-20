@@ -5,6 +5,16 @@
 		{
 			"type": "http",
 			"url": "http://127.0.0.1:8000/mcp"
+		},
+		"blender":
+		{
+			"type": "stdio",
+			"command": "uvx",
+			"args": ["--python", "3.12", "--python-preference", "only-system", "--from", "blender-mcp", "python", "-c", "from blender_mcp.server import main; main()"],
+			"env":
+			{
+				"DISABLE_TELEMETRY": "true"
+			}
 		}
 	}
 }

@@ -10,7 +10,7 @@
 |---|---|
 | Hito activo | H14 — Arte: prueba del pipeline (propuesto; confirmar con el usuario) |
 | Proyecto | `ShiftingWinds.uproject` en `C:\Jerónimo\02_Videojuegos\Unreal\ShiftingWinds` |
-| Siguiente tarea | H14 (prueba del pipeline de personajes, el usuario la supervisa con Blender MCP) y H18 (lluvia), en el orden que diga el usuario. Después, H19 (meta en puerta y tiempo bala). H20 (escalada de caos) queda para cuando el arte esté implementado o en proceso |
+| Siguiente tarea | H14, paso 5: el usuario anima `A_Walk` y `A_HoldUmbrella` en `ArtSource/TestHuman.blend` y H18 (lluvia), en el orden que diga el usuario. Después, H19 (meta en puerta y tiempo bala). H20 (escalada de caos) queda para cuando el arte esté implementado o en proceso |
 | Bloqueos | Ninguno |
 | Última actualización | 2026-11-19 |
 
@@ -879,6 +879,18 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   — Siguiente paso: H14 (y H18 cuando el usuario quiera); después, H19.
 - **2026-11-19** — Conversación con el usuario (sin cambios en el proyecto de Unreal). Decisión D61: escalada de caos con el tiempo, con el balance actual como punto medio. Nuevo H20 con la propuesta de implementación (`GetChaos`, `C_Chaos`, `S_Ramp` en `DA_GameTuning`) y rampas adaptadas a los parámetros reales. Para cuando el arte esté implementado o en proceso.
   — Siguiente paso: H14 (y H18); después, H19. H20 más adelante. Pendiente: pregunta sobre `ShiftGustStrength` en H20.
+- **2026-11-19** — Instalado y conectado Blender MCP (§12.3): `uv`, Python 3.12 oficial, addon en Blender 5.3 y servidor `blender` en `.mcp.json`. Verificado leyendo la escena. El usuario guarda la escena de inicio como `ArtSource/TestHuman.blend`. Sin cambios en el proyecto de Unreal.
+  — Siguiente paso: H14, paso 1 (unidades y orientación).
+- **2026-11-20** — H14 en Blender (`ArtSource/TestHuman.blend`), vía Blender MCP:
+  - **Paso 1 hecho:** Metric, *Unit Scale* 0,01, centímetros; recorte de la vista a 0,1 cm–1 km. Colección `Guides` (sin render ni selección): `Guide_Hero_r34_h176` y `Guide_Pedestrian_r30_h160`, medidos en Unreal (cápsula del jugador 34 × 88, del peatón 30 × 80), y la flecha `Guide_Front_-Y`.
+  - **Paso 2:** el agente hizo un muñeco de cajas con el modificador Skin, pero **el usuario prefiere modelar él los personajes**. El muñeco queda en la colección `Agent_Placeholder`, desactivada. El agente pone de referencia el boceto del usuario (`ArtSource/Reference/IMG_0660.jpg`) como imagen `Ref_Front` en la colección `Reference`: plano frontal, detrás (y = 60), solo en ortográfica, al 50 % y escalada para que el peatón de abajo a la derecha mida 160 cm, centrado y con los pies en z = 0. El usuario modela primero el peatón (`SK_TestHuman`); el prota sale después estirando su armature (paso 4).
+  — Siguiente paso: el usuario modela; después, paso 3 (rig).
+- **2026-11-20** — H14, pasos 2 y 3 en `ArtSource/TestHuman.blend`:
+  - **Paso 2 (usuario):** el usuario modela el peatón `SK_TestHuman` (160 cm, pose A, una malla con Mirror, manos y cabeza de esfera dentro de la malla). El agente revisa topología y loops: codos y rodillas con tres loops a unos 2 cm, un loop en el antebrazo cerca de la muñeca. El agente borra la mitad −X de la cabeza, que el Mirror duplicaba.
+  - **Paso 3 (agente):** borrado el muñeco descartado, Mirror aplicado. Armature `root` (objeto; en Unreal hace de hueso raíz) con los 19 huesos de §12.5 desde `pelvis`, colocados según la malla del usuario; codos un poco hacia atrás y rodillas hacia delante, para que doblen bien con IK. Pesos automáticos sin vértices sueltos; cabeza y manos al 100 % a `head` y `hand_l/_r`. Poses de prueba (brazos arriba, zancada, giro de torso de 50°) sin roturas a simple vista. Pesos pequeños (≤ 0,13) del muslo contrario en la entrepierna y de `thigh` en la cintura (z ≈ 104). Pose restaurada.
+  — Siguiente paso: el usuario revisa el rig en Pose Mode; después, paso 4 (`SK_TestHero`).
+- **2026-11-20** — El usuario da por bueno el rig. **H14, paso 4 (agente, con el visto bueno del usuario):** `SK_TestHero` es una copia estirada del peatón (solo de prueba; el prota de verdad, en H15): malla y armature duplicadas, ×1,1 de alto y ×0,9 de ancho y fondo; cabeza y manos solo desplazadas para que no se deformen. Mide 174 cm. Armature `root.001` (Blender no deja dos objetos con el mismo nombre; **al exportar hay que renombrarla a `root`**), mismos 19 huesos y nombres, en la colección `TestHero` y desplazada a x = 100. El primer estirado escaló dos veces la cabeza de los huesos unidos a su padre y los huesos no cuadraban con la malla; corregido recolocándolos desde el peatón original (error 0). Los dos muñecos deforman bien con las mismas poses. Después, a petición del usuario, se recolocan `thigh`, `calf` y `foot` en los dos rigs según el centro medido de cada pierna (cadera en x = 8,5, rodilla 13, tobillo 16 en el peatón; el prota, igual ×0,9 / ×1,1). Los pesos no se recalculan.
+  — Siguiente paso: paso 5 (`A_Walk` y `A_HoldUmbrella`, las anima el usuario).
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
@@ -929,7 +941,9 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   - Una animación por FBX, siempre contra el mismo esqueleto.
 - **Importar:** el usuario arrastra el FBX al Content Browser, o el agente si sus herramientas lo permiten. Al importar animaciones y piezas de peatón, se elige el esqueleto existente `SKEL_Human`.
 - **Colisión:** las mallas nuevas no traen colisión propia; los ISM y Blueprints mantienen la que tienen ahora.
-- **Blender MCP (pendiente de instalar; lo hará el usuario otro día):** addon de la comunidad (`ahujasid/blender-mcp`, no oficial de Blender) que deja al agente ejecutar Python dentro de Blender. Se instala el addon en Blender y se añade a Claude Code con `claude mcp add blender uvx blender-mcp` (necesita `uv`). Solo una instancia del servidor a la vez.
+- **Blender MCP (instalado el 2026-11-19):** addon de la comunidad (`ahujasid/blender-mcp`, no oficial de Blender) que deja al agente ejecutar Python dentro de Blender. Solo una instancia del servidor a la vez.
+  - **Instalación en este equipo:** `uv` y Python 3.12 oficial (python.org) con winget. El addon está en `ArtSource/Tools/blender_mcp_addon.py`. El servidor `blender` está en `.mcp.json` y se lanza con `uvx --python 3.12 --python-preference only-system --from blender-mcp python -c "from blender_mcp.server import main; main()"`, porque el Control inteligente de aplicaciones de Windows bloquea el Python sin firmar que descarga `uv` y el lanzador `blender-mcp.exe`. Telemetría desactivada (`DISABLE_TELEMETRY`), y generadores y librerías apagados.
+  - **Para conectar:** abrir Blender, pestaña *MCP for Blender* de la barra lateral (N) > *Connect to MCP server* (puerto 9876). Si se reinicia Blender, hay que volver a conectar.
   - **Para qué usarlo (tareas técnicas, D52):**
     - Exportar en lote con los ajustes y nombres de esta sección.
     - Revisar antes de exportar: transformaciones aplicadas, pivotes, normales, UVs, polígonos y nombres de huesos de `SKEL_Human`.
