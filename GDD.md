@@ -66,9 +66,9 @@
 
 | Campo | Valor |
 |---|---|
-| Hito activo | H20 — Escalada de caos: implementada el 2026-11-21, falta el playtest del usuario. En paralelo, H14 (personajes de prueba ya en el juego; faltan las capas 4 y 6 y la tabla de §12.8). H18 y H21 cerrados el 2026-11-20 |
+| Hito activo | H20 — Escalada de caos: implementada, falta el playtest del usuario. H14 cerrado el 2026-11-21 (personajes de prueba en el juego, pipeline Blender → Unreal probado). H18 y H21 cerrados el 2026-11-20 |
 | Proyecto | `ShiftingWinds.uproject` en `C:\Jerónimo\02_Videojuegos\Unreal\ShiftingWinds` |
-| Siguiente tarea | H14: capas 4 (brazo con IK y el viento tirando del paraguas) y 6 (tropiezo) de §12.6 y la tabla de medidas de §12.8; los personajes de prueba ya andan en el juego. Playtests pendientes de H19 y H20 (con `ChaosOverride`). El compañero prueba el panel `EUW_LevelDesign` (§13). Después, el arte final: H15 (prota), H16 (ciudad), H17 (peatones) |
+| Siguiente tarea | Playtests pendientes de H19 y H20 (con `ChaosOverride`). El compañero prueba el panel `EUW_LevelDesign` (§13). Después, el arte final: H15 (prota, con la capa 4 de §12.6), H16 (ciudad) y H17 (peatones), con las medidas de §12.8 |
 | Bloqueos | Ninguno. El compañero puede clonar el repositorio (`origin` en GitHub) para usar el panel en su ordenador; los `.uasset` van por Git LFS |
 | Última actualización | 2026-11-21 |
 
@@ -160,7 +160,7 @@ Todos los parámetros viven en un struct o Data Asset (`DA_GameTuning`) para pod
 | UmbrellaShakeAmp / Freq | 6° / 12 Hz | Temblor del paraguas, escalado por `Catch` × fuerza relativa (H4) |
 | TimeLimit | 220 s | Tiempo para llegar a la meta (H11; antes 90 s) |
 | GoalDistanceMin / Max | 50 000 / 56 000 uu | Distancia en línea recta de la salida a la meta aleatoria (H11, D22) |
-| *(ManholeFallRadius, eliminado)* | — | Desde H11 la caída usa el radio visible del disco (`ManholeRadius` = 130 en `BP_CityGenerator`), para jugador y peatones (D25) |
+| *(ManholeFallRadius, eliminado)* | — | Desde H11 la caída usa el radio visible del disco (`ManholeRadius` = 104 en `BP_CityGenerator`, D69; antes 130), para jugador y peatones (D25) |
 | FallDuration / FallRestartDelay | 0,7 s / 1,5 s | Animación de caída y espera hasta el reinicio automático (H8) |
 | PushDecay | 3 | Amortiguación del empuje externo `PushVel` del jugador (H9) |
 | PedestrianCount | 120 | Peatones que existen a la vez, siempre alrededor del jugador (H11, D23; antes 1000 repartidos por todo el mapa) |
@@ -385,9 +385,9 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   - **Rendimiento:** medir con `BP_DebugConsole` (GPU y Niagara) y ajustar `RainSpawnRate`.
   - **Ojo:** con la paleta fría (D50), la lluvia tiene que contrastar con el suelo mojado para leerse. Brillo y opacidad de las gotas, en el material, para que el usuario los ajuste.
 
-### H14 — Arte: prueba del pipeline de punta a punta (pendiente de empezar)
+### H14 — Arte: prueba del pipeline de punta a punta (cerrado el 2026-11-21)
 > Objetivo: descubrir los problemas de Blender → Unreal con un muñeco feo antes de hacer el arte final. El usuario lo hace paso a paso supervisado por el agente con **Blender MCP** (§12.3). Detalle en §12.5.
-- [ ] **Agente:** medir los placeholders actuales (cápsulas, mobiliario, voladores, tamaños de edificio y de calle) y rellenar la tabla de §12.8
+- [x] **Agente:** medir los placeholders actuales (cápsulas, mobiliario, voladores, tamaños de edificio y de calle) y rellenar la tabla de §12.8
 - [x] **Usuario + agente (Blender MCP):** paso a paso, revisando cada uno antes de seguir y guardando el `.blend` antes de cada cambio del agente:
   1. Unidades y orientación de la escena.
   2. `SK_TestHuman`: cuerpo base de cajas con tres loops por articulación y manos de bola.
@@ -398,7 +398,7 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   7. `SM_TestHat`: una caja, para probar el socket de la cabeza.
   8. Exportar con los ajustes de §12.3 a `Content/Paraguas/Meshes/Characters/Test`. *(Pasos 1–8 hechos el 2026-11-20/21.)*
 - [x] **Agente:** importar las dos mallas con el mismo `SKEL_Human` y retargeting de traslación (§12.5) *(el retargeting lo puso el usuario: el MCP no puede)*
-- [ ] **Agente:** `ABP_Human` con el andar y las capas procedurales de §12.6 en `BP_PlayerCharacter`; paraguas en `UmbrellaSocket`; sombrero de prueba en un peatón *(hechos andar, paraguas en la mano, sombrero y capas 1–3; faltan capas 4 y 6)*
+- [x] **Agente:** `ABP_Human` con el andar y las capas procedurales de §12.6 en `BP_PlayerCharacter`; paraguas en `UmbrellaSocket`; sombrero de prueba en un peatón *(capas 1, 2, 3, 5 (en la rotación del paraguas), 6 y 7 (material); la capa 4 pasa a H15)*
 - [x] **Agente:** `MPC_Wind` alimentado por `BP_WindManager` y un material de prueba que se mueva con el viento (`M_Umbrella`)
 - **Hecho cuando:** los dos muñecos andan en el juego con sus proporciones, el prota se inclina contra el viento y el paraguas tiembla, gira en su mano y se cierra con la shape key, sin errores de importación.
 
@@ -406,6 +406,7 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 - [ ] **Usuario:** modelo (D55, con bufanda), texturas, rig y animaciones finales del protagonista y del paraguas (lista en §12.5)
 - [ ] **Agente:** bufanda ondeando por material (color de vértice + `MPC_Wind`), sin huesos; animaciones de Shift Wind, caída y victoria conectadas
 - [ ] **Agente:** sustituir los placeholders `BodyMesh` y `UmbrellaMesh`; ajustar la cápsula al modelo; caída (D13) con la malla nueva
+- [ ] **Agente:** capa 4 de §12.6 con el prota final: brazo derecho con Two Bone IK hacia el paraguas, y el viento desplazando el paraguas según `Catch` (pasa de H14 a H15, 2026-11-21)
 - **Hecho cuando:** el protagonista final se juega igual que el placeholder (misma colisión) y se lee el viento en su cuerpo y en el paraguas.
 
 ### H16 — Ciudad: suelo, edificios, árboles y mobiliario (propuesto)
@@ -546,6 +547,7 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 | D66 | 2026-11-20 | **Lluvia casi horizontal** (concreta D53, H18): las gotas se arrastran con el viento casi en horizontal, siempre a la misma velocidad (`RainHorizontalSpeed`); solo se lee la dirección del viento, no su fuerza. Con salpicaduras en el suelo y fundido por edad. Se descartan la lluvia vertical (por la perspectiva, las gotas parecen converger en un punto) y la que cae en el plano de la cámara (con viento norte solo cae más lenta) |
 | D67 | 2026-11-20 | **Ciclos de piernas compartidos entre prota y peatones** (modifica D56 y la tabla de §12.5): `A_Walk` (viento de lado o flojo; con viento de cara, la inclinación procedural de §12.6 hace de esfuerzo) y `A_Run` (a favor), animados una vez sobre el cuerpo del peatón y usados por los dos gracias a `SKEL_Human` con retargeting de traslación. Encima, poses de torso propias: `A_HoldUmbrella` (prota), `A_CoverHead` y `A_HoldHat` (peatones). `A_Brace` (que sustituye a `A_Struggle`) solo si en el juego la inclinación no basta |
 | D68 | 2026-11-21 | **Detalles de la escalada de caos** (concreta D61, H20): la ráfaga de Shift Wind sube con el caos (600 → 600 → 720) para igualar al final a la fuerte más alta; portadores de power-up 0,10 → 0,125 → 0,16 (la rampa del GDD era anterior a D63); la lluvia se vuelve más densa y más rápida con el caos. El resto de la capa estética (ondeo, sonido, cámara, luz, truenos) queda para más adelante |
+| D69 | 2026-11-21 | **Alcantarillas un 20 % más pequeñas y tapas del mismo tamaño** (pedido por el usuario al ver los personajes en el juego): `ManholeRadius` 130 → 104, que sigue siendo el radio de caída (D25), así que caer es algo más difícil. La tapa voladora (tipo 2) pasa a Ø 208 (escala 2,08) con colisión de radio 85 (con 104 se clavaba en el suelo: los voladores van a `DebrisHeight` 90). **Papeleras un 20 % más pequeñas** (`BinScale` 1,5 → 1,2). El resto de tamaños de §12.8, confirmados por el usuario |
 | D52 | 2026-11-17 | **Dirección de arte del usuario:** el usuario decide y desarrolla el apartado artístico. Los agentes ayudan en lo técnico y sugieren formas más fáciles u óptimas de hacerlo, sin tomar decisiones estéticas por su cuenta |
 
 ## 9. Registro de sesiones
@@ -1161,6 +1163,23 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   — Siguiente paso: playtest del usuario de H20 y ajuste de las rampas.
 - **2026-11-21** — Arreglo (aviso de Unreal al jugar: «Body HitSphere is being terminated but has 2 welded bodies», en `BP_FlyingDebris`). El tronco del árbol volador (`DebrisMesh2`, con colisión desde H13) queda soldado al cuerpo de `HitSphere`, y al apagar esa física con el tronco aún soldado Unreal se queja. Según el log saltó al cerrar la partida. Ahora `DebrisMesh2` pasa a `NoCollision` (se suelta) al principio de `Deactivate` y en un nuevo evento `EndPlay`. No se pudo comprobar: Unreal solo muestra ese aviso una vez por sesión del editor y ya había salido.
   — Confirmado por el usuario tras reiniciar el editor: el aviso ya no sale.
+- **2026-11-21** — H14, cierre de lo pendiente (salvo la capa 4):
+  - **Tabla de §12.8 rellenada** con las medidas de los placeholders (`BP_CityGenerator`, `BP_FlyingDebris` y cápsulas), con las escalas actuales del mobiliario.
+  - **Capa 6, tropiezo** (`ABP_Human`): función `UpdateStumble`, llamada en cada actualización. Si la velocidad horizontal cambia de golpe más de `StumbleThreshold` (80 cm/s en un fotograma; los giros y los cambios de viento quedan muy por debajo), ese cambio se suma a `StumbleVec`, que vuelve a cero con `VInterpTo` (velocidad 4). `StumbleRot` inclina el torso hacia el golpe: `StumbleVec` × `StumbleGain` (0,03), hasta `StumbleMax` (20°). Se aplica con un segundo Transform (Modify) Bone en `spine_02`. Vale para el prota y los peatones, y para cualquier empujón (peatones, voladores, power-up de empuje), sin tocar sus Blueprints.
+  - Comprobado en PIE: compila y no salta solo (60 peatones y el prota a 0 sin empujones). **No comprobado con un empujón real:** con el editor en segundo plano la partida no avanza entre llamadas del MCP. Lo mira el usuario chocando con peatones.
+  - **Capa 4** (brazo con IK y el viento tirando del paraguas) se deja para H15, con el prota final.
+  — Siguiente paso: el usuario comprueba el tropiezo; con eso H14 se puede cerrar (capa 4 pasa a H15).
+- **2026-11-21** — El usuario no nota el tropiezo. Causa: en `UpdateStumble` se guardaba `LastVel` antes de comprobar el cambio, y en Blueprint los nodos puros se evalúan al usarse, así que la diferencia siempre daba 0. Corregido: `LastVel` se guarda después; la vuelta a cero, más lenta (velocidad 2,5). Un empujón de peatón (`PedPushSpeed` 600) da unos 18°.
+  - **Ojo (MCP):** `write_graph_dsl` sobre una función que ya tiene nodos **no borra los antiguos**: los deja sueltos. Se limpiaron los nodos huérfanos de `UpdateStumble` (29), `UpdateArt` (12) y `SetPickup` (46). No afectaban al juego.
+  — Siguiente paso: el usuario vuelve a probar el tropiezo.
+- **2026-11-21** — El usuario nota algo de tropiezo en algunos choques, pero poco con todo el movimiento del juego. Se exagera: `StumbleGain` 0,06 (un empujón de peatón ≈ 35°), `StumbleMax` 35° y vuelta a cero más lenta (velocidad 1,8).
+  — Siguiente paso: el usuario vuelve a probar; si se ve, H14 cerrado.
+- **2026-11-21** — El usuario confirma que el tropiezo ya se nota bien. **H14 cerrado.** La capa 4 de §12.6 (brazo con IK y el viento tirando del paraguas) pasa a H15.
+  — Siguiente paso: playtests de H19 y H20; después, el arte final (H15, H16, H17).
+- **2026-11-21** — Tamaños (D69, pedido por el usuario): `ManholeRadius` 104 en la instancia de `L_City` y por defecto en `BP_CityGenerator`; tapa voladora con escala 2,08 × 2,08 × 0,08 y `HitSphere` de radio 104 en `BP_FlyingDebris.Setup`. Comprobado en PIE (radio 104). El panel `EUW_LevelDesign` no toca este valor. De paso se borraron 307 nodos huérfanos de `Setup` (restos de reescrituras con el MCP). Actualizados §4.4, §12.8, §13 y D25.
+  — Siguiente paso: el usuario ajusta el resto de tamaños y se actualiza la tabla de §12.8.
+- **2026-11-21** — El usuario pide las papeleras un 20 % más pequeñas (`BinScale` 1,2 en `L_City` y por defecto) y da por buenos los demás tamaños. Arreglo de las tapas, que tras D69 se quedaban quietas y las de pie atravesaban el suelo: los voladores flotan a `DebrisHeight` (90) con Z bloqueada, y con `HitSphere` de radio 104 la esfera se clavaba 14 cm en el suelo. Ahora el radio es 85, y la malla de la tapa de pie sube 15 (`SetRelativeLocation` de `DebrisMesh` en `Setup`, que se pone a 0 al principio de `Setup` para los demás tipos). Comprobado en PIE: tapas planas y de pie moviéndose (130–710 cm/s). Tabla de §12.8 actualizada.
+  — Siguiente paso: commit y push; después, playtests de H19 y H20 y el arte final.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
@@ -1280,7 +1299,7 @@ Los peatones (D49) usan el mismo AnimBP sin paraguas: la capa 1 con `A_Run` en l
 
 ### 12.8 Ciudad y lista de assets
 **Suelo:** hoy es un plano con `MI_ProcGrid`. Como la ciudad es una cuadrícula regular, `M_Ground` puede dibujar calzada, acera, bordillo, pasos de cebra e interior de manzana a partir de la posición de mundo, sobre el mismo plano y sin geometría nueva. El usuario pinta las texturas repetibles. Las plazas (D24) llevan una baldosa propia que coloca el generador.
-- **Regla de juego:** la alcantarilla tiene que seguir viéndose como un disco oscuro de radio 130, porque su borde visible **es** el radio de caída (D25).
+- **Regla de juego:** la alcantarilla tiene que seguir viéndose como un disco oscuro de radio 104 (D69), porque su borde visible **es** el radio de caída (D25).
 
 **Edificios (D47, D48):** el generador crea cajas de cualquier tamaño en planta (`AddRectBuilding`, D24), así que el kit tiene que funcionar a cualquier escala.
 - **Piezas:**
@@ -1306,24 +1325,24 @@ Los peatones (D49) usan el mismo AnimBP sin paraguas: la capa 1 con `A_Run` en l
 - `SM_Tree_Stump` (tocón, D37).
 - La variedad sale de giro, escala y tinte por instancia; un segundo modelo de árbol, solo si da tiempo.
 
-**Lista de assets** (medidas: el agente las mide de los placeholders en H14):
+**Lista de assets** (medidas en cm, tomadas de los placeholders el 2026-11-21 y **confirmadas por el usuario** tras ver los personajes en el juego (D69); escalas de `BP_CityGenerator`: papeleras ×1,2, buzones ×1,5, árboles ×1,2, señales ×1. «Ø» = diámetro; las cajas, ancho × fondo × alto):
 
 | Asset | Malla(s) | Sustituye a | Medidas |
 |---|---|---|---|
-| Protagonista | `SK_Hero` + bufanda (en la misma malla) | `BodyMesh` (cilindro) | |
-| Paraguas | `SK_Umbrella` | `UmbrellaMesh` (cono) | |
-| Peatón | `SK_Ped` (+ `SK_Ped_Wide` opcional) y accesorios `SM_Acc_*` | cuerpo cilíndrico + `HeadMesh` | |
-| Edificio | `SM_Bld_Corner/Wall/Ground/Cornice/Roof` + decals `M_Decal_*` | cubos de `BP_CityGenerator` | |
-| Árbol | `SM_Tree_Trunk`, `SM_Tree_Canopy`, `SM_Tree_Stump` | ISM y tipo 3 de `BP_FlyingDebris` | copa ≈ 300 |
-| Papelera | `SM_Bin` | `Bins` | |
-| Buzón | `SM_Mailbox` | `Mailboxes` | |
-| Señal | `SM_Sign_Pole`, `SM_Sign_Plate` | `SignPoles`, `SignPlates` | |
-| Base (lo arrancado) | `SM_Base` | `Bases` | 50 de alto |
-| Alcantarilla | `SM_Manhole` | disco de `Manholes` | radio 130 |
-| Tapa de alcantarilla | `SM_ManholeCover` | tipo 2 de `BP_FlyingDebris` | radio 60 |
-| Caja de cartón | `SM_Debris_Box` | tipo 0 | |
-| Cubo de basura | `SM_Debris_Bucket` | tipo 1 | |
-| Meta | puerta del edificio (D58) | `GoalPad`, `GoalPole` | |
+| Protagonista | `SK_Hero` + bufanda (en la misma malla) | `BodyMesh` (cilindro) | 176 de alto (cápsula r 34, media altura 88); el muñeco de prueba mide 174 |
+| Paraguas | `SK_Umbrella` | `UmbrellaMesh` (cono) | cúpula Ø 129; mango 94; origen en la empuñadura (el de prueba, D55) |
+| Peatón | `SK_Ped` (+ `SK_Ped_Wide` opcional) y accesorios `SM_Acc_*` | cuerpo cilíndrico + `HeadMesh` | 160 de alto (cápsula r 30, media altura 80); sombrero de prueba 24 × 24 × 10 |
+| Edificio | `SM_Bld_Corner/Wall/Ground/Cornice/Roof` + decals `M_Decal_*` | cubos de `BP_CityGenerator` | calle 800, manzana 2400 (paso 3200, 3 × 3 celdas). Normales: planta de 340 a 680 por lado, alto 80–300. Grandes: 60–95 % de la manzana, alto 240–400. Las alturas cambiarán con D47/D51 (por plantas de ~300) |
+| Árbol | `SM_Tree_Trunk`, `SM_Tree_Canopy`, `SM_Tree_Stump` | ISM y tipo 3 de `BP_FlyingDebris` | tronco Ø 42 × 264; copa Ø 360 × 288, centro a 396 del suelo; tocón Ø 45 × 50 |
+| Papelera | `SM_Bin` | `Bins` (cilindro) | Ø 60 × 108 (D69; antes Ø 75 × 135) |
+| Buzón | `SM_Mailbox` | `Mailboxes` (caja) | 68 × 53 × 165 |
+| Señal | `SM_Sign_Pole`, `SM_Sign_Plate` | `SignPoles`, `SignPlates` | poste Ø 12 × 260; placa 70 × 6 × 50, centro a 235 del suelo, girada 45° |
+| Base (lo arrancado) | `SM_Base` | `Bases` | 30 × 30 × 50 |
+| Alcantarilla | `SM_Manhole` | disco de `Manholes` | Ø 208 (radio 104 = radio de caída, D25, D69), disco de 2 de grosor |
+| Tapa de alcantarilla | `SM_ManholeCover` | tipo 2 de `BP_FlyingDebris` | Ø 208 × 8, igual que el agujero (colisión r 85, D69). Pivote en el centro: vuela a 90 del suelo, y la de pie sube 15 para rodar sin atravesarlo |
+| Caja de cartón | `SM_Debris_Box` | tipo 0 | 60 × 50 × 40 (colisión r 35) |
+| Cubo de basura | `SM_Debris_Bucket` | tipo 1 | Ø 60 × 80 (colisión r 40) |
+| Meta | puerta del edificio (D58) | `BP_Goal` (puerta, H21) | se mide cuando se diseñe la puerta |
 
 ### 12.9 Preguntas abiertas de arte
 - [x] **A1 — Edificios:** altos, con desvanecido al tapar al jugador → D47
@@ -1379,7 +1398,7 @@ Los peatones (D49) usan el mismo AnimBP sin paraguas: la capa 1 con `A_Run` en l
 | | `HalvesMinFrac` / `HalvesMaxFrac` | 0,55 / 0,9 | Bloques alargados: parte de su media manzana |
 | | `PlazaChance` / `BigChance` / `HalvesChance` | 0,08 / 0,12 / 0,15 | Probabilidad de plaza, edificio grande y dos bloques por manzana; el resto, celdas normales |
 | | `EmptyChance` | 0,2 | Probabilidad de que una celda normal quede vacía |
-| | `ManholeChance` / `ManholeRadius` | 0,6 / 130 | Alcantarillas: probabilidad y radio |
+| | `ManholeChance` / `ManholeRadius` | 0,6 / 104 (D69) | Alcantarillas: probabilidad y radio |
 | Mobiliario | `FurnitureChance` / `BinShare` | 0,7 / 0,6 | Probabilidad de papelera o buzón en cada hueco de acera, y parte que son papeleras |
 | | `TreeChance` / `SignChance` | 0,375 / 0,5 | Árboles en la acera y señales en las esquinas |
 | | `BinScale` / `MailboxScale` / `TreeScale` / `SignScale` | 1 | Tamaño (1 = actual). Papeleras, buzones y señales arrancados vuelan con ese tamaño; los árboles voladores, no |
