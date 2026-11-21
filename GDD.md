@@ -66,9 +66,9 @@
 
 | Campo | Valor |
 |---|---|
-| Hito activo | H20 — Escalada de caos: implementada el 2026-11-21, falta el playtest del usuario. En paralelo, H14 (paso 5). H18 y H21 cerrados el 2026-11-20 |
+| Hito activo | H20 — Escalada de caos: implementada el 2026-11-21, falta el playtest del usuario. En paralelo, H14 (personajes de prueba ya en el juego; faltan las capas 4 y 6 y la tabla de §12.8). H18 y H21 cerrados el 2026-11-20 |
 | Proyecto | `ShiftingWinds.uproject` en `C:\Jerónimo\02_Videojuegos\Unreal\ShiftingWinds` |
-| Siguiente tarea | El compañero prueba el panel `EUW_LevelDesign` (§13). H14 paso 5 (el usuario anima `A_Walk` y `A_HoldUmbrella`). H19 está hecho salvo su playtest específico. Playtest de H20 (con `ChaosOverride` se prueba el final sin jugar la partida entera) y ajuste de las rampas |
+| Siguiente tarea | H14: capas 4 (brazo con IK y el viento tirando del paraguas) y 6 (tropiezo) de §12.6 y la tabla de medidas de §12.8; los personajes de prueba ya andan en el juego. Playtests pendientes de H19 y H20 (con `ChaosOverride`). El compañero prueba el panel `EUW_LevelDesign` (§13). Después, el arte final: H15 (prota), H16 (ciudad), H17 (peatones) |
 | Bloqueos | Ninguno. El compañero puede clonar el repositorio (`origin` en GitHub) para usar el panel en su ordenador; los `.uasset` van por Git LFS |
 | Última actualización | 2026-11-21 |
 
@@ -1159,6 +1159,8 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
       - en las funciones propias conviene pasar los argumentos con nombre (`:Loc`, `:Main`…);
       - los nodos con varias salidas se enlazan con `(bind (a b) …)`.
   — Siguiente paso: playtest del usuario de H20 y ajuste de las rampas.
+- **2026-11-21** — Arreglo (aviso de Unreal al jugar: «Body HitSphere is being terminated but has 2 welded bodies», en `BP_FlyingDebris`). El tronco del árbol volador (`DebrisMesh2`, con colisión desde H13) queda soldado al cuerpo de `HitSphere`, y al apagar esa física con el tronco aún soldado Unreal se queja. Según el log saltó al cerrar la partida. Ahora `DebrisMesh2` pasa a `NoCollision` (se suelta) al principio de `Deactivate` y en un nuevo evento `EndPlay`. No se pudo comprobar: Unreal solo muestra ese aviso una vez por sesión del editor y ya había salido.
+  — Confirmado por el usuario tras reiniciar el editor: el aviso ya no sale.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
