@@ -388,7 +388,7 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 ### H14 — Arte: prueba del pipeline de punta a punta (pendiente de empezar)
 > Objetivo: descubrir los problemas de Blender → Unreal con un muñeco feo antes de hacer el arte final. El usuario lo hace paso a paso supervisado por el agente con **Blender MCP** (§12.3). Detalle en §12.5.
 - [ ] **Agente:** medir los placeholders actuales (cápsulas, mobiliario, voladores, tamaños de edificio y de calle) y rellenar la tabla de §12.8
-- [ ] **Usuario + agente (Blender MCP):** paso a paso, revisando cada uno antes de seguir y guardando el `.blend` antes de cada cambio del agente:
+- [x] **Usuario + agente (Blender MCP):** paso a paso, revisando cada uno antes de seguir y guardando el `.blend` antes de cada cambio del agente:
   1. Unidades y orientación de la escena.
   2. `SK_TestHuman`: cuerpo base de cajas con tres loops por articulación y manos de bola.
   3. Rig con los nombres de §12.5 y pesos automáticos; poses de prueba (brazos arriba, zancada, giro de torso) para encontrar deformaciones.
@@ -397,9 +397,9 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   6. `SK_Umbrella`: cúpula + mango con shape keys `Open` y `Closed`, exportado como **skeletal mesh de un hueso** (las mallas estáticas no importan shape keys).
   7. `SM_TestHat`: una caja, para probar el socket de la cabeza.
   8. Exportar con los ajustes de §12.3 a `Content/Paraguas/Meshes/Characters/Test`. *(Pasos 1–8 hechos el 2026-11-20/21.)*
-- [ ] **Agente:** importar las dos mallas con el mismo `SKEL_Human` y retargeting de traslación (§12.5)
-- [ ] **Agente:** `ABP_Human` con el andar y las capas procedurales de §12.6 en `BP_PlayerCharacter`; paraguas en `UmbrellaSocket`; sombrero de prueba en un peatón
-- [ ] **Agente:** `MPC_Wind` alimentado por `BP_WindManager` y un material de prueba que se mueva con el viento
+- [x] **Agente:** importar las dos mallas con el mismo `SKEL_Human` y retargeting de traslación (§12.5) *(el retargeting lo puso el usuario: el MCP no puede)*
+- [ ] **Agente:** `ABP_Human` con el andar y las capas procedurales de §12.6 en `BP_PlayerCharacter`; paraguas en `UmbrellaSocket`; sombrero de prueba en un peatón *(hechos andar, paraguas en la mano, sombrero y capas 1–3; faltan capas 4 y 6)*
+- [x] **Agente:** `MPC_Wind` alimentado por `BP_WindManager` y un material de prueba que se mueva con el viento (`M_Umbrella`)
 - **Hecho cuando:** los dos muñecos andan en el juego con sus proporciones, el prota se inclina contra el viento y el paraguas tiembla, gira en su mano y se cierra con la shape key, sin errores de importación.
 
 ### H15 — Protagonista final (propuesto)
@@ -1118,6 +1118,28 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   — Siguiente paso: el usuario importa `SK_Umbrella`; después, retargeting y `ABP_Human`.
 - **2026-11-21** — El usuario importa `SK_Umbrella` a mano (Interchange, con *Import Morph Targets* y *Convert Static Meshes with Morph Targets to Skeletal*). Comprobado: morph target `Closed`, un solo hueso `umbrella`, origen en la empuñadura y tamaño correcto (129 cm de diámetro). Crea `SK_Umbrella_Skeleton` y `SK_Umbrella_PhysicsAsset` (este no se usa). **Paso 8 de H14 hecho.**
   — Siguiente paso: retargeting de traslación en `SKEL_Human` y `ABP_Human` (agente).
+- **2026-11-21** — H14, parte de Unreal (agente, vía Unreal MCP), primera tanda:
+  - **`MPC_Wind`** (`/Game/Paraguas/Materials`): `WindDir` (vector), `WindStrength` y `WindStrength01` (fuerza / `StrengthMax`). `BP_WindManager` los actualiza cada fotograma con la nueva función `UpdateMPC`, llamada en el tick tras `UpdateTransition`.
+  - **`M_Umbrella`**, material de prueba con viento: dos caras, parámetro `Color`, y World Position Offset que hace aletear la tela en la dirección del viento, proporcional a `WindStrength01` × `FlutterAmp` (5) y a la distancia al mango (el mango no se mueve). Asignado a `SK_Umbrella`.
+  - **Sockets:** `UmbrellaSocket` en `hand_r` de `SK_TestHero` y `HatSocket` en `head` de `SK_TestHuman`. **Ojo (pipeline):** en Unreal el eje Y local de los huesos importados apunta al revés que en Blender (hacia la raíz); `HatSocket` va en y = −22 con roll −90 y `UmbrellaSocket` en y = −4,4.
+  - **`BP_PlayerCharacter`:** malla `SK_TestHero` en `CharacterMesh0` (z = −88, yaw −90); `BodyMesh` y `UmbrellaMesh` ocultos (siguen calculando, sin verse). Nuevo `UmbrellaSK` (`SK_Umbrella`, rotación absoluta), enganchado a `UmbrellaSocket` en el script de construcción. Nueva función `UpdateArt` en el tick: copia al paraguas la rotación que ya calculaba `UmbrellaMesh` (giro, inclinación y temblor de H4; apunta hacia delante como el cono) y lleva la morph `Closed` a 1 mientras Shift Wind está activo (D65), con suavizado (`UmbrellaClosed`).
+  - **`BP_Pedestrian`:** malla `SK_TestHuman` (z = −80, yaw −90); `BodyMesh` oculto; `HeadMesh` se mantiene visible porque marca a los portadores (D29). Nuevo `HatMesh` (`SM_TestHat`) enganchado a `HatSocket` en el script de construcción, en todos los peatones de momento.
+  - Comprobado en el editor con actores temporales (ya borrados): muñecos en el suelo a su tamaño, paraguas en la mano y sombrero en la cabeza; PIE sin errores de Blueprint.
+  - **Bloqueado por el MCP (lo hace el usuario):** el modo de retargeting por hueso de `SKEL_Human` no se puede escribir, y crear un Animation Blueprint abre una ventana que el MCP no puede contestar.
+  — Siguiente paso: el usuario pone el retargeting y crea `ABP_Human`; el agente monta el AnimGraph.
+- **2026-11-21** — H14, segunda tanda (el usuario pone el retargeting de traslación en `SKEL_Human`, con `root` en Animation, `pelvis` en Animation Scaled y el resto en Skeleton, y crea `ABP_Human`):
+  - **Paraguas inclinado hacia arriba** (pedido por el usuario): en `UpdateArt`, el mango apunta hacia delante como el cono pero levantado `UmbrellaUpAngle` = 40° (variable del Blueprint, categoría *Arte*).
+  - **`ABP_Human`** (`/Game/Paraguas/Blueprints`), montado por el agente vía MCP:
+    - *EventGraph* (Update Animation): `Speed` = velocidad XY del dueño; `PlayRate` = `Speed` / `WalkRefSpeed` (330, limitado a 0,2–2,5); `UmbrellaWeight` = 1 si el dueño es `BP_PlayerCharacter`; `LeanRot` = giro alrededor de un eje horizontal que inclina el torso contra el viento, `LeanMax` (12°) × `WindStrength01`, leyendo `MPC_Wind` (vale para prota y peatones).
+    - *AnimGraph*: `A_Walk` (con `PlayRate`) → Layered Blend per Bone con `A_HoldUmbrella` desde `clavicle_r` (peso `UmbrellaWeight`, rotación en espacio de malla) → Transform (Modify) Bone en `spine_01`, rotación aditiva en espacio de mundo con `LeanRot` → salida. Cubre las capas 1, 2 y 3 de §12.6.
+    - Asignado como Anim Class a `CharacterMesh0` del prota y de los peatones (los peatones usan `A_Walk` hasta que exista `A_Run`).
+  - **Comprobado en PIE** leyendo los valores (la captura de la ventana del editor no funcionó): con viento hacia −X a 9,4° de inclinación, el torso se inclina hacia +X; `PlayRate` sigue a la velocidad; `UmbrellaWeight` 1 en el prota y 0 en los peatones; sin errores de Blueprint. **Falta que el usuario lo vea en el juego.**
+  - **Sin hacer de §12.6:** capa 4 (brazo con Two Bone IK y el viento tirando del paraguas), 6 (tropiezo al recibir empujones), 7 (aleteo: hecho en el material, sin shape key `Inverted`). El temblor de la capa 5 está en la rotación del paraguas, no en la mano. Tampoco la tabla de medidas de §12.8.
+  — Siguiente paso: el usuario prueba en el juego; después, lo que falte de §12.6 y la tabla de §12.8.
+- **2026-11-21** — El usuario lo prueba: todo bien, pero los pies patinan un poco. Causa: la misma velocidad de referencia para los dos, y el prota tiene las piernas un 10 % más largas. Nueva variable `StrideScale` en `ABP_Human` (1,1 en el prota y 1,0 en los peatones): `PlayRate` = `Speed` / (`WalkRefSpeed` × `StrideScale`). Con `A_Walk`, el pie apoyado recorre 83 cm en 0,25 s (≈ 332 cm/s en el peatón, ≈ 365 en el prota). Comprobado en PIE: el valor de `PlayRate` cuadra con la fórmula. Si aún patina, se ajusta `WalkRefSpeed`; el resto viene de que el pie apoyado no va a velocidad constante en la animación.
+  — Siguiente paso: el usuario vuelve a mirar los pies; después, capas 4 y 6 de §12.6 y la tabla de §12.8.
+- **2026-11-21** — A petición del usuario, `HeadMesh` (la bola de la cabeza de prueba) se oculta en los peatones normales: oculta por defecto, y `SetPickup` la muestra solo si `PickupType` > 0. Los portadores siguen con la bola brillante de su power-up (D29). Comprobado en PIE con 60 peatones: visible solo en los 6 portadores. Cuando exista el material de personaje con brillo por instancia (§12.4), brillará la propia cabeza y la bola desaparecerá.
+  — Siguiente paso: commit; después, capas 4 y 6 de §12.6 y la tabla de §12.8.
 
 - **2026-11-21** — H20 (escalada de caos) a petición del usuario. Decisión D68 (Shift Wind sube con el caos, rampa de portadores 0,10 → 0,125 → 0,16; alcance: jugabilidad, depuración y lluvia más densa y rápida; el resto de la capa estética, más adelante). Vía Unreal MCP:
   - **Tuning (`BP_GameTuning` / `DA_GameTuning`, categoría *Caos*):** `ChaosOverride` (−1), `ChangeIntervalFloor` (1,5), `DebrisMaxCountCap` (120) y 15 rampas `Ramp*` como **vectores X/Y/Z = Inicio/Mitad/Final**, con los valores de §4.4. Se borraron los escalares sustituidos: `GustWeakChance`, `GustStrongChance`, `GustStrongMax`, `ChangeIntervalMin/Max`, `DebrisMaxCount`, `DebrisHugeChance`, `PickupChance`, `ShiftGustStrength`, `RainSpawnRate`, `RainHorizontalSpeed` y `RainSplashRate`. Se mantienen `StrengthMax` (referencia del temblor del paraguas), `GustStrongMin` (umbral de arranque, D36) y `DebrisInterval` (solo la primera espera).
