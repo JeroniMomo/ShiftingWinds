@@ -42,6 +42,9 @@
   - [H19 — Meta en una puerta y tiempo bala](#h19--meta-en-una-puerta-y-tiempo-bala-propuesto)
   - [H20 — Escalada de caos con el tiempo](#h20--escalada-de-caos-con-el-tiempo-propuesto-cuando-el-arte-esté-implementado-o-en-proceso)
   - [H21 — Power-ups nuevos, meta en puerta y herramienta de diseño de nivel](#h21--power-ups-nuevos-meta-en-puerta-y-herramienta-de-diseño-de-nivel-pedido-por-el-usuario-el-2026-11-20)
+  - [H22 — Animaciones propias del prota con paraguas y maletín](#h22--animaciones-propias-del-prota-con-paraguas-y-maletín-propuesto-pedido-por-el-usuario-el-2026-11-22-si-da-tiempo)
+  - [H23 — Menús y flujo de partida](#h23--menús-y-flujo-de-partida-propuesto-pedido-por-el-usuario-el-2026-11-22-prioridad-alta)
+  - [H24 — Sonido](#h24--sonido-propuesto-2026-11-22-lo-hace-el-compañero)
 - [8. Decisiones confirmadas](#8-decisiones-confirmadas)
 - [9. Registro de sesiones](#9-registro-de-sesiones)
 - [10. Convenciones técnicas](#10-convenciones-técnicas)
@@ -70,7 +73,7 @@
 | Proyecto | `ShiftingWinds.uproject` en `C:\Jerónimo\02_Videojuegos\Unreal\ShiftingWinds` |
 | Siguiente tarea | H15: prota final en el juego (bufanda con viento, maletín). Quedan colores finales, paraguas final (paso 5), animaciones del prota (paso 6), capa 4 de §12.6 y revisar la caída. H22 (ciclos propios del prota) si da tiempo. Playtests pendientes de H19 y H20 |
 | Bloqueos | Ninguno. El compañero puede clonar el repositorio (`origin` en GitHub) para usar el panel en su ordenador; los `.uasset` van por Git LFS |
-| Última actualización | 2026-11-21 |
+| Última actualización | 2026-11-22 |
 
 ---
 
@@ -490,6 +493,58 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 - [ ] **Agente:** exportar e importar; en `ABP_Human`, el prota usa sus ciclos en vez de los compartidos y se quitan (o se bajan) las capas de los brazos; medir la zancada para `WalkRefSpeed` / `RunRefSpeed` del prota
 - **Hecho cuando:** el prota anda y corre con paraguas y maletín sin brazos rígidos ni maletín atravesando la pierna, y los pies no patinan.
 
+### H23 — Menús y flujo de partida (propuesto, pedido por el usuario el 2026-11-22; prioridad alta)
+> Objetivo: un ciclo completo título → menú → partida → final (victoria o derrota) → volver a jugar, **sin salir nunca del nivel**. Decisiones en D76–D78. Sustituye las pantallas mínimas de victoria y derrota de H6.
+- **Principios (D76):**
+  - Los menús se ven **sobre el propio nivel en marcha**, con la **misma cámara de juego** en su encuadre de partida (sin transición de cámara al pulsar Play). Peatones andando y lluvia activa; **sin prota en escena y sin viento** hasta que empieza la partida.
+  - **Todos los textos en inglés.**
+  - Widgets UMG (`WBP_`) navegables con **ratón, teclado y mando**; cada pantalla con un botón con foco por defecto; Esc / B = atrás en submenús.
+- [ ] **Ráfagas en los menús de inicio (D77):** solo en Menú 0, Menú 1 y Opciones abierto desde el Menú 1 (no en pausa ni en victoria o derrota). Al **pulsar un botón** o **cambiar de menú** (no al pasar el ratón o el foco por encima) se lanza una ráfaga corta que empuja a los peatones.
+  - Función reutilizable en `BP_WindManager`: `TriggerGust(Dirección, Fuerza, Duración)`, que sube la fuerza y la devuelve a cero con una curva; independiente del viento de partida. Los peatones ya reaccionan al viento (H9), así que se reutiliza ese empuje.
+  - Dirección aleatoria o ligada a la transición (el menú sale hacia la izquierda → ráfaga hacia la izquierda). La lluvia (D66) se inclina con la ráfaga y suena un golpe de viento (SFX) cuando haya sonido.
+  - Cooldown corto (~0,3 s, en `DA_GameTuning`) para que pulsar rápido o arrastrar los sliders no encadene ráfagas.
+- [ ] **Menú 0 — Título:** **WIND SHIFT** en grande y **«Press Shift to start»**. Si se detecta mando, el texto cambia a **«Press any button»** y vale cualquier botón. → Menú 1.
+- [ ] **Menú 1 — Principal:** **Play**, **Options**, **Quit** (cierra el juego). Play → secuencia de inicio.
+- [ ] **Menú 2 — Opciones:** sliders **Master**, **Music** y **Effects**; **Back** (y Esc / B) vuelve al menú desde el que se abrió (Menú 1 o pausa).
+  - Sound Classes (Master / Music / SFX) + Sound Class Mix; todos los sonidos del juego llevan su Sound Class (tenerlo en cuenta al hacer el sonido).
+  - Valores guardados en un SaveGame y cargados al arrancar.
+- [ ] **Secuencia de inicio (al pulsar Play):**
+  1. Mensaje **«Your shift starts in [TimeLimit]. Get to work!»**.
+  2. Desaparecen las letras y el **timer sube a su posición en el HUD** (hoy el timer se dibuja con Canvas en `BP_HUD_Paraguas`: interpolar su posición ahí o pasarlo a un widget).
+  3. Aparece el **indicador de meta (D18) parpadeando**.
+  4. El **prota entra desde el borde de la pantalla**.
+  5. **Empieza el viento.**
+  - Input del jugador bloqueado hasta el final de la secuencia; el timer (y el caos de H20) empiezan a contar cuando el jugador recibe el control.
+- [ ] **Menú 3a — Victoria:** el prota entra en el edificio (D57) → **iris** (máscara negra circular) que se cierra hacia la puerta de la meta → **«Congratulations!»** y **«You made it with [m:ss] to spare»** → botón **Play again**.
+- [ ] **Menú 3b — Derrota (tiempo agotado):** se quita el control y se para el viento → iris que se cierra hacia el prota → **«You're late!»** → botón **Play again**.
+- [ ] **Menú 4 — Pausa:** Esc (teclado) o Start (mando) durante la partida; pausa el juego. Botones **Resume**, **Restart**, **Options** (su Back vuelve a la pausa) y **Main menu**. Salir del juego solo desde el Menú 1.
+- [ ] **Reinicio (D78):** recargando el nivel, con fundido a negro y de negro a imagen. Un flag en un **GameInstance** nuevo dice qué mostrar tras la recarga:
+  - Play again / Restart → se salta título y menú y arranca **directamente la secuencia de inicio**.
+  - Main menu → Menú 1.
+  - Arranque normal del juego → Menú 0.
+  - El volumen sobrevive a la recarga.
+- [ ] Probar en PIE con teclado y ratón y con mando
+- [ ] Playtest del usuario
+- **Fuera de alcance por ahora (si sobra tiempo):** indicación de controles en pantalla y créditos.
+- **Caída por alcantarilla (D78):** reinicia como Play again, directo a la secuencia de inicio, sin pantalla propia.
+- **Hecho cuando:** se puede arrancar el juego, pasar por título, menú y opciones con ráfagas que mueven a los peatones, jugar, ganar o perder con su pantalla, pausar y volver a jugar, todo con ratón, teclado o mando y sin salir del nivel.
+
+### H24 — Sonido (propuesto, 2026-11-22; lo hace el compañero)
+> Lista de sonidos hecha por el usuario y su compañero. **El compañero crea los sonidos**; el agente los importa y los conecta en los Blueprints. Todos llevan su Sound Class (Master / Music / SFX) para los sliders de opciones de H23. Carpeta `Content/Paraguas/Audio`, prefijo `SFX_`.
+- [ ] **Compañero:** sonidos de la lista
+  - **Música:** un tema en loop (Sound Class Music).
+  - **Ambiente:** viento ambiente (loop), ráfaga de viento (cambio de viento, Shift Wind y ráfagas de los menús de H23), lluvia (loop).
+  - **Prota:** aleteo del paraguas; choque del prota; caída por una alcantarilla.
+  - **Peatones:** gritillos de la gente.
+  - **Choques de voladores:** caja, buzón / papelera, tapa de alcantarilla, señal, árbol y peatón. Contra un edificio no hay sonido propio: si es el prota quien choca, suena solo el choque del prota
+  - **Arrancar mobiliario (H13):** árbol, buzón / papelera y señal.
+  - **Coger power-up:** Shift Wind, Tiempo, Ligero (peso), Quietos (stop) y Empuje (onda expansiva).
+  - **Lanzar Empuje:** onda expansiva.
+  - **UI:** pulsar botón, atrás / salir, empezar partida, victoria, derrota por tiempo y derrota por alcantarilla.
+- [ ] **Agente:** Sound Classes y Sound Class Mix (Master / Music / SFX); importar y conectar cada sonido en su evento; volumen y tono algo variados en los que se repiten mucho (choques, gritillos) y límite de sonidos a la vez para que no se saturen
+- [ ] Playtest del usuario y del compañero
+- **Hecho cuando:** todos los sonidos de la lista suenan en su momento, los sliders de opciones los controlan y no se satura con muchos choques a la vez.
+
 ## 8. Decisiones confirmadas
 
 | # | Fecha | Decisión |
@@ -569,6 +624,9 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 | D74 | 2026-11-22 | **Cámara un 20 % más cerca** (pedido por el usuario tras ver los modelos nuevos a escala): `CameraBoom.TargetArmLength` 1400 → 1120 uu, mismo ángulo (−60°) y FOV. Se ve menos ciudad alrededor, así que hay algo menos de tiempo para reaccionar; se valora en el playtest |
 | D75 | 2026-11-22 | **Bufanda que se mueve con el viento** (elección del usuario: la tira rígida rompía la inmersión): cinco huesos `scarf_01–05` colgando de `neck_01`, movidos por una cadena procedural en `ABP_Human` (solo en el prota) que sigue al viento, cae un poco, se queda atrás al moverse, ondea y no se mete en el cuerpo. El intento con física (RigidBody) se descartó: la cadena colapsaba dentro del cuello. **Maletín agarrado:** va fijo en la mano izquierda con una pose de brazo animada a mano, `A_HoldBriefcase` (como `A_HoldUmbrella`); el intento de giro por código se descarta |
 | D52 | 2026-11-17 | **Dirección de arte del usuario:** el usuario decide y desarrolla el apartado artístico. Los agentes ayudan en lo técnico y sugieren formas más fáciles u óptimas de hacerlo, sin tomar decisiones estéticas por su cuenta |
+| D76 | 2026-11-22 | **Menús sobre el juego en marcha** (H23): título, menú principal, opciones de volumen, pausa y pantallas de victoria y derrota se ven sobre el nivel con la misma cámara de juego, con peatones y lluvia pero sin prota ni viento hasta empezar. Textos en inglés. Navegables con ratón, teclado y mando («Press any button» con mando). Pausa: Resume, Restart, Options, Main menu. Derrota cuando se acaba el tiempo con «You're late!»; victoria con el tiempo sobrante. Al pulsar Play, secuencia de inicio («Your shift starts in…»), timer al HUD, indicador de meta parpadeando, el prota entra por el borde y empieza el viento |
+| D77 | 2026-11-22 | **Ráfagas en los menús de inicio** (H23): al pulsar un botón o cambiar de menú (no al pasar por encima), una ráfaga corta empuja a los peatones. Solo antes de la partida; no en pausa ni en las pantallas finales |
+| D78 | 2026-11-22 | **Reinicio recargando el nivel** (H23, concreta D13): con fundido a negro; un flag en el GameInstance decide si tras la recarga sale el título, el menú principal o directamente la secuencia de inicio. Caer por una alcantarilla reinicia como Play again (directo a la secuencia de inicio) |
 
 ## 9. Registro de sesiones
 > Formato: fecha — qué se hizo — problemas — siguiente paso.
@@ -1282,6 +1340,8 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   - **Bufanda — cadena procedural:** nueva función `ABP_Human.UpdateScarf` (Dt, Wind, Strength, Vel), llamada después de `UpdateLoco`. Dirección objetivo = viento × `Strength` × `ScarfWind` (3) + caída `ScarfGravity` (1) − velocidad × `ScarfDrag` (0,002). En espacio de la malla se limita para que no apunte hacia el cuerpo (x ≤ 0,3) ni caiga del todo (z ≥ −0,4). Cada tramo (`ScarfD1–5`) persigue al anterior con `VInterpTo` (`ScarfLag` 6), más un ondeo lateral creciente hacia la punta (`ScarfFlutter` 0,25, seno del tiempo × 9). Las rotaciones relativas entre tramos (`ScarfRot1–5`) se aplican con cinco Transform (Modify) Bone aditivos en espacio de mundo sobre `scarf_01–05` (*Alpha* = `UmbrellaWeight`, solo en el prota). Comprobado con capturas: la bufanda sale a favor del viento, algo caída, y ondea.
   - **Maletín:** la capa del brazo (`A_HoldBriefcase` al 75 %) pasa a mezclar en espacio local, y una tercera capa desde `hand_l` al 100 % en espacio de malla fija la orientación de la mano a la de la pose. El brazo conserva el balanceo y el maletín cuelga siempre igual, sin el giro brusco. Comprobado con tres capturas en distintos momentos del paso.
   — El usuario lo prueba: «ahora está genial». Siguiente paso: colores finales, paraguas final (paso 5), animaciones del prota (paso 6) y capa 4 de §12.6.
+- **2026-11-22** — El usuario define los menús y el flujo de partida (chat, sin agente en el editor). Se añade H23 y D76–D78. — El usuario decide que caer por una alcantarilla reinicia como Play again (D78). — Siguiente paso: H23 cuando el usuario lo active.
+- **2026-11-22** — El usuario pasa la lista de sonidos que hizo con su compañero (que se encarga del sonido). Se añade H24. Después confirma: hay música (un tema en loop) y el choque contra un edificio no tiene sonido propio, solo el del prota. — Siguiente paso: H23 y H24 cuando el usuario los active.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
@@ -1292,7 +1352,7 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 
 ## 11. Preguntas abiertas y backlog (sin decidir)
 - [ ] Duración de la jam y fecha de entrega → quedan unas 2 semanas desde el 2026-11-17 (D46); falta la fecha exacta
-- [ ] ¿Equipo o en solitario? ¿Quién hace el arte y el sonido? → el arte lo hace el usuario (D43); falta el sonido
+- [x] ¿Equipo o en solitario? ¿Quién hace el arte y el sonido? → el arte lo hace el usuario (D43); el sonido, su compañero (H24)
 - [x] Objetivo de partida → D11
 - [x] Acción de **cerrar el paraguas** → D65 (es la habilidad Shift Wind, no una acción aparte)
 - [x] Obstáculos y peligros → D12. Sin decidir: ¿zonas de refugio contra el viento (detrás de edificios)?
