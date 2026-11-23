@@ -69,9 +69,9 @@
 
 | Campo | Valor |
 |---|---|
-| Hito activo | H15 — Protagonista final: pasos 1–3 hechos (`SK_Human`, `A_Walk` y `A_Run` en `ArtSource/Human.blend`); siguiente, paso 4 (prota) (D72). H20 — Escalada de caos: implementada, falta el playtest del usuario. H14 cerrado el 2026-11-21 (personajes de prueba en el juego, pipeline Blender → Unreal probado). H18 y H21 cerrados el 2026-11-20 |
+| Hito activo | **H23 — Menús y flujo de partida: implementado el 2026-11-23**, falta probar con mando y el playtest del usuario. H15 — Protagonista final: pasos 1–3 hechos (`SK_Human`, `A_Walk` y `A_Run` en `ArtSource/Human.blend`); siguiente, paso 4 (prota) (D72). H20 — Escalada de caos: implementada, falta el playtest del usuario. H14 cerrado el 2026-11-21 (personajes de prueba en el juego, pipeline Blender → Unreal probado). H18 y H21 cerrados el 2026-11-20 |
 | Proyecto | `ShiftingWinds.uproject` en `C:\Jerónimo\02_Videojuegos\Unreal\ShiftingWinds` |
-| Siguiente tarea | H15: prota final en el juego (bufanda con viento, maletín). Capa 4 de §12.6 hecha y validada. Quedan colores finales, paraguas final (paso 5), animaciones del prota (paso 6) y revisar la caída. H22 (ciclos propios del prota) si da tiempo. Playtests pendientes de H19 y H20 |
+| Siguiente tarea | H23: playtest del usuario (con mando incluido) y confirmar las propuestas pendientes del hito. H15: prota final en el juego (bufanda con viento, maletín). Capa 4 de §12.6 hecha y validada. Quedan colores finales, paraguas final (paso 5), animaciones del prota (paso 6) y revisar la caída. H22 (ciclos propios del prota) si da tiempo. Playtests pendientes de H19 y H20 |
 | Bloqueos | Ninguno. El compañero puede clonar el repositorio (`origin` en GitHub) para usar el panel en su ordenador; los `.uasset` van por Git LFS |
 | Última actualización | 2026-11-23 |
 
@@ -499,32 +499,33 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   - Los menús se ven **sobre el propio nivel en marcha**, con la **misma cámara de juego** en su encuadre de partida (sin transición de cámara al pulsar Play). Peatones andando y lluvia activa; **sin prota en escena y sin viento** hasta que empieza la partida.
   - **Todos los textos en inglés.**
   - Widgets UMG (`WBP_`) navegables con **ratón, teclado y mando**; cada pantalla con un botón con foco por defecto; Esc / B = atrás en submenús.
-- [ ] **Ráfagas en los menús de inicio (D77):** solo en Menú 0, Menú 1 y Opciones abierto desde el Menú 1 (no en pausa ni en victoria o derrota). Al **pulsar un botón** o **cambiar de menú** (no al pasar el ratón o el foco por encima) se lanza una ráfaga corta que empuja a los peatones.
+- [x] **Ráfagas en los menús de inicio (D77):** solo en Menú 0, Menú 1 y Opciones abierto desde el Menú 1 (no en pausa ni en victoria o derrota). Al **pulsar un botón** o **cambiar de menú** (no al pasar el ratón o el foco por encima) se lanza una ráfaga corta que empuja a los peatones.
   - Función reutilizable en `BP_WindManager`: `TriggerGust(Dirección, Fuerza, Duración)`, que sube la fuerza y la devuelve a cero con una curva; independiente del viento de partida. Los peatones ya reaccionan al viento (H9), así que se reutiliza ese empuje.
   - Dirección aleatoria o ligada a la transición (el menú sale hacia la izquierda → ráfaga hacia la izquierda). La lluvia (D66) se inclina con la ráfaga y suena un golpe de viento (SFX) cuando haya sonido.
   - Cooldown corto (~0,3 s, en `DA_GameTuning`) para que pulsar rápido o arrastrar los sliders no encadene ráfagas.
-- [ ] **Menú 0 — Título:** **WIND SHIFT** en grande y **«Press Shift to start»**. Si se detecta mando, el texto cambia a **«Press any button»** y vale cualquier botón. → Menú 1.
-- [ ] **Menú 1 — Principal:** **Play**, **Options**, **Quit** (cierra el juego). Play → secuencia de inicio.
-- [ ] **Menú 2 — Opciones:** sliders **Master**, **Music** y **Effects**; **Back** (y Esc / B) vuelve al menú desde el que se abrió (Menú 1 o pausa).
+- [x] **Menú 0 — Título:** **WIND SHIFT** en grande y **«Press Shift to start»**. Si se detecta mando, el texto cambia a **«Press any button»** y vale cualquier botón. → Menú 1.
+- [x] **Menú 1 — Principal:** **Play**, **Options**, **Quit** (cierra el juego). Play → secuencia de inicio.
+- [x] **Menú 2 — Opciones:** sliders **Master**, **Music** y **Effects**; **Back** (y Esc / B) vuelve al menú desde el que se abrió (Menú 1 o pausa).
   - Sound Classes (Master / Music / SFX) + Sound Class Mix; todos los sonidos del juego llevan su Sound Class (tenerlo en cuenta al hacer el sonido).
   - Valores guardados en un SaveGame y cargados al arrancar.
-- [ ] **Secuencia de inicio (al pulsar Play):**
+- [x] **Secuencia de inicio (al pulsar Play):**
   1. Mensaje **«Your shift starts in [TimeLimit]. Get to work!»**.
   2. Desaparecen las letras y el **timer sube a su posición en el HUD** (hoy el timer se dibuja con Canvas en `BP_HUD_Paraguas`: interpolar su posición ahí o pasarlo a un widget).
   3. Aparece el **indicador de meta (D18) parpadeando**.
   4. El **prota entra desde el borde de la pantalla**.
   5. **Empieza el viento.**
   - Input del jugador bloqueado hasta el final de la secuencia; el timer (y el caos de H20) empiezan a contar cuando el jugador recibe el control.
-- [ ] **Menú 3a — Victoria:** el prota entra en el edificio (D57) → **iris** (máscara negra circular) que se cierra hacia la puerta de la meta → **«Congratulations!»** y **«You made it with [m:ss] to spare»** → botón **Play again**.
-- [ ] **Menú 3b — Derrota (tiempo agotado):** se quita el control y se para el viento → iris que se cierra hacia el prota → **«You're late!»** → botón **Play again**.
-- [ ] **Menú 4 — Pausa:** Esc (teclado) o Start (mando) durante la partida; pausa el juego. Botones **Resume**, **Restart**, **Options** (su Back vuelve a la pausa) y **Main menu**. Salir del juego solo desde el Menú 1.
-- [ ] **Reinicio (D78):** recargando el nivel, con fundido a negro y de negro a imagen. Un flag en un **GameInstance** nuevo dice qué mostrar tras la recarga:
+- [x] **Menú 3a — Victoria:** el prota entra en el edificio (D57) → **iris** (máscara negra circular) que se cierra hacia la puerta de la meta → **«Congratulations!»** y **«You made it with [m:ss] to spare»** → botón **Play again**.
+- [x] **Menú 3b — Derrota (tiempo agotado):** se quita el control y se para el viento → iris que se cierra hacia el prota → **«You're late!»** → botón **Play again**.
+- [x] **Menú 4 — Pausa:** Esc (teclado) o Start (mando) durante la partida; pausa el juego. Botones **Resume**, **Restart**, **Options** (su Back vuelve a la pausa) y **Main menu**. Salir del juego solo desde el Menú 1.
+- [x] **Reinicio (D78):** recargando el nivel, con fundido a negro y de negro a imagen. Un flag en un **GameInstance** nuevo dice qué mostrar tras la recarga:
   - Play again / Restart → se salta título y menú y arranca **directamente la secuencia de inicio**.
   - Main menu → Menú 1.
   - Arranque normal del juego → Menú 0.
   - El volumen sobrevive a la recarga.
-- [ ] Probar en PIE con teclado y ratón y con mando
+- [ ] Probar en PIE con teclado y ratón y con mando — teclado probado por el agente (2026-11-23); **mando sin probar**
 - [ ] Playtest del usuario
+- **Propuestas del agente pendientes de confirmar** (no están en §8): pausa también con **P** (en PIE, Esc cierra la sesión); atrás también con **Retroceso**; `Start` deja de reiniciar (ahora es pausa; R sigue reiniciando en partida); dirección de las ráfagas al azar; durante el mensaje de inicio el timer se ve grande en el centro y de ahí sube; estilo de los menús provisional (Roboto, botones oscuros) hasta que el usuario decida el arte (D52).
 - **Fuera de alcance por ahora (si sobra tiempo):** indicación de controles en pantalla y créditos.
 - **Caída por alcantarilla (D78):** reinicia como Play again, directo a la secuencia de inicio, sin pantalla propia.
 - **Hecho cuando:** se puede arrancar el juego, pasar por título, menú y opciones con ráfagas que mueven a los peatones, jugar, ganar o perder con su pantalla, pausar y volver a jugar, todo con ratón, teclado o mando y sin salir del nivel.
@@ -1361,6 +1362,19 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   — Siguiente paso: el usuario prueba Shift Wind jugando.
 - **2026-11-23** — El usuario prueba Shift Wind: apunta un poco a la derecha del ratón y pide que el torso coja más de la pose (la hizo con el torso muy girado; no importa si entra la cadera). En la pose de Blender la mano apunta recta al frente (1° de desvío, 29° hacia arriba). El desvío venía de mezclar la capa en espacio local, que suma el giro del torso al de la cadera del andar. La capa de `A_ShiftAim` (desde `spine_01`) pasa a **espacio de malla**: el torso toma la orientación exacta de la pose, con todo su giro, sin meter la cadera (arrastraría las piernas). **Medido en PIE** con variables de depuración (ya quitadas): con la pose al 100 %, el mango del paraguas va a 45–48° en horizontal con el prota mirando a 45° (0–3° de diferencia) y sube unos 33°. La ráfaga sale hacia donde mira el prota (`ShiftRelease` usa su vector hacia delante); si el prota aún está girando hacia el ratón (`TurnRate`), el gesto va con él.
   — El usuario lo prueba: «ahora está estupendo». Siguiente paso: paraguas final (paso 5), colores, caída y, si sobra tiempo, `A_FallManhole` y `A_Victory`.
+- **2026-11-23** — H23 (menús y flujo de partida), por el agente en el editor:
+  - **Audio:** `SC_Master`, `SC_Music` y `SC_SFX` (hijas de Master) y la mezcla `SCM_Volumes` en `Audio/`, duplicadas de las del motor (el MCP no crea Sound Classes). `SFX_WindGust` y `SFX_WindLoop` pasan a `SC_SFX`.
+  - **`BP_GI_Paraguas`** (GameInstance, puesto en Project Settings > Maps): `StartMode` (0 título, 1 menú principal, 2 directo a la secuencia de inicio) y los volúmenes; `LoadSettings` en Init, `SaveSettings` (slot «Settings», `BP_SG_Settings`) y `ApplyVolumes` (override de la mezcla por clase). El GameMode llama a `ApplyVolumes` en BeginPlay.
+  - **`DA_GameTuning`** (categoría *Menus*): `MenuGustStrength` 700, `MenuGustDuration` 1,2, `MenuGustCooldown` 0,3, `IntroTextTime` 2,5, `IntroFlyTime` 0,8, `IntroWalkDistance` 900, `FadeTime` 0,5, `IrisTime` 1, `IrisLoseDelay` 0,6.
+  - **`BP_WindManager`:** empieza sin viento (`bGustMode`). `TriggerGust(Dir, Strength, Duration)` (curva seno arriba y abajo, con cooldown), `GustTick`, `StartWind` (arranca el viento de partida con `ForceWind`) y `StopWind` (para los cambios y baja a 0).
+  - **`BP_GM_Paraguas`:** `Phase` (0 menús, 1 secuencia, 2 partida, 3 final). `bGameOver` empieza a true, así que timer, alcantarillas, meta y Shift Wind quedan parados hasta `StartRun`. `StartIntro`, `IntroTick` (a los 3,3 s el prota entra desde abajo; al cruzar el punto de salida empieza la partida), `StartRun`, `ReloadWith(Mode)` (flag en el GI + fundido + recarga), `GetIntroTime`. `GetChaos` cuenta desde `PlayStartTime`. `EndGame` pone la fase 3 y para el viento. `RestartLevel` (caída) = `ReloadWith(2)`.
+  - **`BP_PlayerCharacter`:** `bScripted` (rama al principio del Tick → `ScriptedTick`: velocidad guionizada + `UpdateArt`). `EnterMenuState` oculta la malla y el paraguas (no el actor: la lluvia es un componente suyo), sin colisión ni movimiento. `BeginEntry` fija el `CameraBoom` en el punto de salida y pone al prota fuera de pantalla andando en modo *Flying*; `GiveControl` devuelve cámara, colisión y control. Los peatones no dan power-ups mientras `bScripted`.
+  - **`WBP_Menu`** (`UI/`): un WidgetSwitcher con Título, Principal, Opciones, Pausa, Final y vacío; encima `Fade` (negro) y debajo `Iris` (`M_UI_Iris`, que lee `MPC_UI`: centro, radio y aspecto). Funciones `SetPanel`, `FocusDefault`, `SetFade`, `SetIris`, `SetEndTexts`, `SyncSliders`, `SetGamepadText`. Botones → `PC.MenuAction`; sliders → GI + `ApplyVolumes` + ráfaga.
+  - **`BP_PC_Paraguas`:** crea el menú en el primer tick (`InitFlow`, lee `StartMode`), `ShowPanel`, `MenuAction`, `Gust` (solo en fase 0), `MenuInput` (Shift o cualquier botón del mando en el título; Esc/B/Retroceso atrás; Esc/P/Start pausa; reenfoca el botón por defecto si se pierde el foco), `FadeTick`, `EndTick` (iris hacia la puerta o el prota y pantalla final). Shift Wind, F y R solo funcionan en fase 2. En `IMC_Default` se quita `Gamepad_Special_Right` de `IA_Restart`.
+  - **`BP_HUD_Paraguas`:** dibuja según la fase: `DrawIntro` (mensaje «Your shift starts in 3:40. Get to work!», timer grande que sube a su sitio y marcador de meta parpadeando), en partida igual que antes, en el final solo el timer. Se quitan los textos viejos de victoria y derrota.
+  - **Comprobado en PIE con teclado** (teclas simuladas): título → menú principal (ráfaga registrada en el WindManager), Play → secuencia → el prota entra → partida con viento; pausa (P) → opciones → atrás → Main menu (fundido y recarga al menú principal); derrota (tiempo forzado a 0) → «You're late!» → Play again (recarga directa a la secuencia); victoria (prota llevado a la puerta) → «Congratulations! You made it with 3:29 to spare». Sin errores en el log. **No comprobado:** mando, el iris circular a mitad de cierre (las capturas tardan más que la animación; el final en negro sí), que las ráfagas se noten en los peatones, la caída por alcantarilla con el flujo nuevo y el sonido de los sliders (aún no hay sonidos con clase salvo dos).
+  - Notas para agentes: en el DSL de grafos, las llamadas `CallFunction|X` y las de otros objetos van con argumentos con nombre (`:Pin valor`); los bools se leen como `Variables|Default|GetFoo` (sin la b). `StartPlay` choca con una función del GameMode (por eso `StartRun`). En PIE, los actores están en `/Game/Paraguas/Maps/UEDPIE_0_L_City.L_City:PersistentLevel.<Nombre>_C_0`.
+  — Siguiente paso: playtest del usuario con teclado y con mando; confirmar las propuestas pendientes de H23.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
