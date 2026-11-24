@@ -45,6 +45,7 @@
   - [H22 — Animaciones propias del prota con paraguas y maletín](#h22--animaciones-propias-del-prota-con-paraguas-y-maletín-propuesto-pedido-por-el-usuario-el-2026-11-22-si-da-tiempo)
   - [H23 — Menús y flujo de partida](#h23--menús-y-flujo-de-partida-propuesto-pedido-por-el-usuario-el-2026-11-22-prioridad-alta)
   - [H24 — Sonido](#h24--sonido-propuesto-2026-11-22-lo-hace-el-compañero)
+  - [H25 — Rediseño de la dirección artística](#h25--rediseño-de-la-dirección-artística-propuesto-pedido-por-el-usuario-el-2026-11-24)
 - [8. Decisiones confirmadas](#8-decisiones-confirmadas)
 - [9. Registro de sesiones](#9-registro-de-sesiones)
 - [10. Convenciones técnicas](#10-convenciones-técnicas)
@@ -69,11 +70,11 @@
 
 | Campo | Valor |
 |---|---|
-| Hito activo | **H23 — Menús y flujo de partida: implementado el 2026-11-23**, falta probar con mando y el playtest del usuario. H16 — edificios altos con desvanecido del edificio entero y zócalo (D80): hecho el 2026-11-24 con las cajas actuales y probado por el usuario; falta ver el edificio de la meta y medir el rendimiento. H15 — Protagonista final: pasos 1–3 hechos (`SK_Human`, `A_Walk` y `A_Run` en `ArtSource/Human.blend`); siguiente, paso 4 (prota) (D72). H20 — Escalada de caos: implementada, falta el playtest del usuario. H14 cerrado el 2026-11-21 (personajes de prueba en el juego, pipeline Blender → Unreal probado). H18 y H21 cerrados el 2026-11-20 |
+| Hito activo | **H25 — Rediseño de la dirección artística (D81–D86):** look probado en `L_LookTest` (materiales con los cuadros del usuario, suelo de plastilina con baldosas y hierba, *boiling*); kit de edificios modelado por el usuario y **montado en `L_City` por manzanas alrededor de la cámara, con desvanecido en GPU** (2026-11-25), pendiente de playtest y rendimiento. **H23 — Menús y flujo de partida: implementado el 2026-11-23**, falta probar con mando y el playtest del usuario. H16 — edificios altos con desvanecido del edificio entero y zócalo (D80): hecho el 2026-11-24 con las cajas actuales y probado por el usuario; falta ver el edificio de la meta y medir el rendimiento. H15 — Protagonista final: pasos 1–3 hechos (`SK_Human`, `A_Walk` y `A_Run` en `ArtSource/Human.blend`); siguiente, paso 4 (prota) (D72). H20 — Escalada de caos: implementada, falta el playtest del usuario. H14 cerrado el 2026-11-21 (personajes de prueba en el juego, pipeline Blender → Unreal probado). H18 y H21 cerrados el 2026-11-20 |
 | Proyecto | `ShiftingWinds.uproject` en `C:\Jerónimo\02_Videojuegos\Unreal\ShiftingWinds` |
-| Siguiente tarea | H23: playtest del usuario (con mando incluido) y confirmar las propuestas pendientes del hito. H16: comprobar el edificio de la meta desvanecido y medir el rendimiento con `BP_DebugConsole`. H15: prota final en el juego (bufanda con viento, maletín). Capa 4 de §12.6 hecha y validada. Quedan colores finales, paraguas final (paso 5), animaciones del prota (paso 6) y revisar la caída. H22 (ciclos propios del prota) si da tiempo. Playtests pendientes de H19 y H20 |
+| Siguiente tarea | **H25 (pendiente, 2026-11-25):** (1) personajes cartoon (D81): el usuario remodela el prota y los peatones; el agente reajusta poses, IK, `UmbrellaSocket` y bufanda; (2) `A_CatchWind` (D82): la anima el usuario y el agente la conecta con la elevación; (3) *boiling* en el prota del juego (`SK_Hero` aún con sus materiales antiguos) y en los peatones; (4) tiras de paleta definitivas (edificios y remates) y texturas a mano del usuario; (5) puerta de meta con el kit (D58, D84); (6) mover los materiales de `LookTest/` a `Materials/` y limpiar lo que no se usa (`M_LT_Ink`, bloques provisionales); (7) optimización y tirones al cruzar manzanas (más adelante, lo decide el usuario); (8) hierba en 3D con viento (más adelante). Otros: H23 playtest con mando; H15 paraguas final, `A_FallManhole`/`A_Victory` y colores finales; playtests de H19 y H20; H22 si da tiempo; H24 sonido (compañero). Nada de H25 está en commit |
 | Bloqueos | Ninguno. El compañero puede clonar el repositorio (`origin` en GitHub) para usar el panel en su ordenador; los `.uasset` van por Git LFS |
-| Última actualización | 2026-11-24 |
+| Última actualización | 2026-11-25 |
 
 ---
 
@@ -424,7 +425,7 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 - [ ] **Agente:** `M_Ground` por posición de mundo (calzada, acera, bordillo, pasos de cebra, interior de manzana) sobre el plano actual
 - [ ] **Usuario:** texturas de suelo; kit de edificios; árbol (tronco + copa + tocón); mobiliario y voladores (§12.8)
 - [x] **Agente:** desvanecido de edificios y alturas nuevas (D47, D51, D80) *(hecho el 2026-11-24 con las cajas actuales: `M_Building` + `MPC_Buildings`, desvanecido del edificio entero y zócalo; probado por el usuario, salvo el edificio de la meta y el rendimiento)*
-- [ ] **Agente:** `BP_CityGenerator` usa las piezas del kit y coloca los decals (D48), sin cambiar la colisión ni los tamaños en planta; color por instancia; árboles con balanceo por `MPC_Wind`
+- [ ] **Agente:** `BP_CityGenerator` usa las piezas del kit y coloca los decals (D48), sin cambiar la colisión; desde D84 los tamaños en planta se redondean al módulo del kit (se hace en H25); color por instancia; árboles con balanceo por `MPC_Wind`
 - **Hecho cuando:** la ciudad se ve con el arte nuevo, el rendimiento se mantiene (medido con `BP_DebugConsole`) y todo se juega igual.
 
 ### H17 — Peatones (propuesto)
@@ -546,6 +547,19 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 - [ ] Playtest del usuario y del compañero
 - **Hecho cuando:** todos los sonidos de la lista suenan en su momento, los sliders de opciones los controlan y no se satura con muchos choques a la vez.
 
+### H25 — Rediseño de la dirección artística (propuesto, pedido por el usuario el 2026-11-24)
+> Personajes más cartoon, animación de coger el viento, materiales con los cuadros del usuario y kit de edificios por piezas (D81–D84). Cambia partes de H15, H16 y H17.
+- [ ] **Usuario + agente:** *(montada el 2026-11-24 en `L_LookTest` con ruido procedural; falta la opinión del usuario y las texturas de cuadros)* **prueba de look** en una escena pequeña antes de rehacer nada: un trozo de fachada con ventana, suelo mojado con charco, una textura de cuadro con su normal y el prota con la ropa en *boiling* y la piel iluminada
+- [ ] **Usuario:** fotos de los cuadros (con luz rasante si se quiere relieve real), texturas repetibles y normales
+- [ ] **Agente:** materiales: `M_Character` con ropa *unlit* y *boiling* y piel iluminada (D83); `Wetness` en un MPC, charcos en `M_Ground`, texturas de los cuadros en coordenadas de mundo; LUT sacado de un cuadro
+- [ ] **Usuario:** remodelar el prota y los peatones (D81) y volver a pesarlos; el agente prepara los pesos con Data Transfer y revisa huesos, *roll* y nombres antes de exportar
+- [ ] **Agente:** reajustar lo que depende de las proporciones: `A_HoldUmbrella`, `A_HoldBriefcase` y `A_ShiftAim` (que no atraviesen el cuerpo), IK de la capa 4, `UmbrellaSocket`, cadena de la bufanda y patinaje de pies
+- [ ] **Usuario:** reanimar lo que no encaje (sobre todo peatones) y la animación de coger el viento (nombre provisional `A_CatchWind`, D82)
+- [ ] **Agente:** conectar `A_CatchWind` en `ABP_Human` (ráfaga fuerte + viento por la espalda, con histéresis) y la elevación de la malla
+- [ ] **Usuario:** piezas del kit de edificios con el módulo elegido (D84) y la puerta de la meta
+- [ ] **Agente:** `BP_CityGenerator` con módulo y piezas (ISM por pieza), desvanecido por edificio con todas sus piezas, puerta de meta; medir el rendimiento con `BP_DebugConsole` *(2026-11-25: módulo, piezas por manzanas alrededor de la cámara y desvanecido en GPU hechos, D86; faltan playtest, rendimiento y la puerta de meta con el kit)*
+- **Hecho cuando:** los personajes nuevos se juegan igual (mismas cápsulas) y leen el viento, el mundo se ve mojado y táctil con los cuadros del usuario, los edificios tienen esquinas, ventanas y puertas, y el rendimiento se mantiene.
+
 ## 8. Decisiones confirmadas
 
 | # | Fecha | Decisión |
@@ -630,6 +644,12 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 | D76 | 2026-11-22 | **Menús sobre el juego en marcha** (H23): título, menú principal, opciones de volumen, pausa y pantallas de victoria y derrota se ven sobre el nivel con la misma cámara de juego, con peatones y lluvia pero sin prota ni viento hasta empezar. Textos en inglés. Navegables con ratón, teclado y mando («Press any button» con mando). Pausa: Resume, Restart, Options, Main menu. Derrota cuando se acaba el tiempo con «You're late!»; victoria con el tiempo sobrante. Al pulsar Play, secuencia de inicio («Your shift starts in…»), timer al HUD, indicador de meta parpadeando, el prota entra por el borde y empieza el viento |
 | D77 | 2026-11-22 | **Ráfagas en los menús de inicio** (H23): al pulsar un botón o cambiar de menú (no al pasar por encima), una ráfaga corta empuja a los peatones. Solo antes de la partida; no en pausa ni en las pantallas finales |
 | D78 | 2026-11-22 | **Reinicio recargando el nivel** (H23, concreta D13): con fundido a negro; un flag en el GameInstance decide si tras la recarga sale el título, el menú principal o directamente la secuencia de inicio. Caer por una alcantarilla reinicia como Play again (directo a la secuencia de inicio) |
+| D81 | 2026-11-24 | **Personajes más cartoon** (H25, elección del usuario): el prota y los peatones se remodelan con más personalidad y otras proporciones; los peatones son los que más cambian. Siguen siendo simples y low poly, con **los mismos huesos y nombres de `SKEL_Human`** y sin huesos nuevos. En Blender se mueven las articulaciones en Edit Mode **sin cambiar el *roll*** de los huesos, y se vuelven a pesar las mallas (con Data Transfer desde las actuales como punto de partida). Las animaciones se reutilizan; si alguna no encaja con las proporciones nuevas, el usuario la vuelve a animar (sobre todo las de peatones). Las cápsulas de colisión no cambian |
+| D82 | 2026-11-24 | **Coger el viento de espaldas** (H25, elección del usuario): con una ráfaga fuerte (≥ `GustStrongMin`) y el viento casi por la espalda (ángulo pequeño, unos 25°, provisional), el prota pasa a una animación propia que hace el usuario (paraguas tirando hacia delante y arriba, cuerpo estirado) y **la malla se eleva un poco del suelo**, sin mover la cápsula. **Solo visual: sin extra de velocidad.** Entra y sale con umbrales distintos para que no parpadee. Con ráfagas flojas o normales sigue lo de ahora (`A_Run` y la capa 4 de §12.6) |
+| D83 | 2026-11-24 | **Look de personajes y mundo** (H25, elección del usuario; modifica D71): **la ropa de los personajes se dibuja plana, sin sombreado, con una textura de ruido animada a saltos (*boiling*, como en *Ape Out*)**; las manos y la cabeza van iluminadas, y se prueba cómo queda la mezcla antes de aplicarlo a todos. **El mundo sí va iluminado:** texturas y colores de los cuadros del usuario, normales sacadas de fotos de los cuadros, y aspecto mojado (rugosidad baja, charcos, luces que se reflejen) aunque el día sea nublado (§12.11). Materiales no realistas, pero táctiles |
+| D84 | 2026-11-24 | **Kit de edificios por piezas con módulo fijo** (H25, elección del usuario; concreta D48 y sustituye las ventanas como decals de normales): esquinas, muros con ventana, muros lisos y, en planta baja, muros con puerta (y escaparates), además de cornisa y techo. `BP_CityGenerator` redondea los lados de los edificios a múltiplos del módulo (**200 cm**, elegido por el usuario para no cargar el rendimiento con más instancias) para que las piezas no se estiren; las alturas ya van por plantas de 300 (D80). La colisión sigue siendo la caja actual. El desvanecido (D80) se adapta para que actúe sobre todas las piezas de un edificio. **La puerta de la meta** (D58) es una variante del muro con puerta |
+| D85 | 2026-11-24 | **Edificios brutalistas cartoon y paleta más colorida** (H25, elección del usuario; modifica la «paleta reducida y fría» de D50 y concreta D84): edificios de hormigón brutalista con un aire cartoon, **aristas algo deformadas** y **ventanas de distintos tamaños y formas**, no en cuadrícula (referencia: foto de maqueta brutalista que pasó el usuario). **Suelo y edificios** en tonos claros de azul, verde y amarillo. **Efectos atmosféricos** (niebla, lluvia, luz) en azul, violeta y verde. El juego es colorido y bonito sin perder el día lluvioso. **Los peatones son lo más oscuro** y **el prota destaca con colores propios** |
+| D86 | 2026-11-25 | **Kit en el generador por manzanas y desvanecido en GPU** (H25, propuesta del agente aceptada por el usuario; concreta D84 y modifica D80). La ciudad tiene unos 7–8 mil edificios: montar todas las piezas serían más de un millón de instancias. Por eso: (1) **las cajas actuales siguen, invisibles**, para la colisión, la meta y lo demás, con los lados redondeados a módulos de 200; (2) **las piezas solo se montan en las manzanas alrededor del jugador** (unas 5×5), en «ranuras» que se reutilizan al moverse, de forma determinista y repartiendo el trabajo en varios fotogramas; (3) **el desvanecido lo calcula el material**: cada pieza lleva los datos de su edificio (posición, tamaño, altura y color) y el generador solo publica el punto al que mira la cámara. Misma regla de D80, pero **gradual con la distancia** en vez de animado en 0,3 s, y con una **trama de puntos fija en pantalla (halftone)** en vez del dither temporal, que se emborronaba al moverse (`MPC_Buildings.DotSize`). El pie del edificio (por debajo de `FadeBaseHeight`) no se desvanece y hace de zócalo |
 
 ## 9. Registro de sesiones
 > Formato: fecha — qué se hizo — problemas — siguiente paso.
@@ -1392,6 +1412,210 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   — Siguiente paso: playtest.
 - **2026-11-24** — El usuario prueba el desvanecido, el zócalo y las alturas jugando: «parece que va bien». Sin probar: el edificio de la meta desvaneciéndose y el rendimiento.
   — Siguiente paso: el edificio de la meta y el rendimiento con `BP_DebugConsole`.
+- **2026-11-24** — El usuario plantea un rediseño de la dirección artística para la recta final. Se analiza qué es viable: reutilizar el esqueleto y las animaciones con proporciones nuevas, la animación de coger el viento, normales sacadas de fotos de cuadros, el aspecto mojado (hacen falta luces que se reflejen), la textura plana animada de *Ape Out* y el kit de edificios por piezas (obliga a redondear los tamaños al módulo y a adaptar el desvanecido). Elecciones del usuario: los peatones también cambian, y son los que más; el viento de espaldas, solo animación con la malla algo elevada; *boiling* solo en la ropa, y manos y cabeza iluminadas, a probar; kit por piezas → D81–D84 y nuevo hito H25. No se ha tocado el proyecto.
+  Después, el usuario elige un módulo de 200 cm (D84). Se repasa lo que ya hay para no dibujar lo que no se ve: el culling por cámara y por oclusión del motor, `CullDistanceProps/Trees/Buildings` y el LOD de peatones.
+  El usuario sube a Drive el boceto de los personajes nuevos (`Ilustración_sin_título.PNG`, sin escala):
+  - **Prota:** muy alto y delgado, con piernas y brazos largos y finos, cabeza grande con pinchos de estrella, gafas redondas, nariz de pico, bufanda, chaleco y manos de bola.
+  - **Peatones:** traje con corbata, sombrero, torso de caja ancho, piernas finas, pies grandes y manos de bola. Las variantes son de cabeza: con sombrero y antifaz, calvo con ojos grandes, cabeza de seta y otro con cuello alto y gafas encima.
+
+  Se explica al usuario cómo fotografiar los cuadros (color con luz difusa, cuatro fotos con luz rasante para las normales).
+  El usuario pasa una referencia para los edificios (maqueta brutalista con ventanas como huecos irregulares) y define la paleta → D85. El cuadro que mencionaba para el *mood* no llegó adjunto.
+  — Siguiente paso: prueba de look de H25.
+- **2026-11-24** — H25, prueba de look montada (todo provisional, en `Content/Paraguas/LookTest/`; no toca el juego):
+  - **Blender:** tres bloques brutalistas provisionales (`SM_LookTest_BlockA/B/C`, 600×400×900, 400×400×1500 y 800×600×600) con huecos de ventana irregulares por módulo de 200 y planta de 300, hundidos 70 cm, aristas biseladas. Hechos con un script en una escena temporal dentro de `Hero.blend`, exportados a `ArtSource/Export/LookTest/` y la escena borrada; `Hero.blend` queda como estaba.
+  - **Nivel `L_LookTest`** (copia de `L_TestWind`): una calle con seis bloques y el prota (`SK_Hero` como SkeletalMeshActor con `A_Run` en bucle y la ropa con *boiling*).
+  - **Materiales** (nodos Custom en HLSL, ruido procedural mientras no hay texturas de cuadros):
+    - `M_LT_Concrete`: mezcla de los tres colores de la paleta, grano, regueros verticales, manchas mojadas (rugosidad baja), relieve por ruido y **deformación de aristas por World Position Offset** en coordenadas de mundo (`WobbleAmp` 18).
+    - `M_LT_Window`: hueco oscuro y brillante; un 30 % de ventanas encendidas (amarillo o verde).
+    - `M_LT_Ground`: losas de 2 m, paleta clara, charcos con reflejo y **ondas de gotas animadas**.
+    - `M_LT_ClothBoil` (+ `MI_LT_Cloth_*`): ropa *unlit* con trazos verticales que saltan a 8 fps (posición antes del *skinning*, así la textura va pegada a la ropa). Piel y pelo, con sus materiales iluminados.
+  - **Luz:** direccional débil y fría, niebla violeta con niebla volumétrica, cielo lavanda, postproceso con viñeta, grano y sombras hacia violeta.
+  - **Visto en capturas:** el prota naranja destaca mucho; los reflejos de las ventanas en los charcos y las aristas torcidas funcionan. Los charcos aún parecen manchas desde la cámara de juego. La ropa *unlit* brillaba demasiado: se bajaron sus colores, sin volver a comprobarlo. El *boiling* casi no se aprecia a la distancia de juego.
+  - **Notas para agentes:** en `MaterialExpressionCustom`, las `inputs` se añaden de una en una con el elemento completo (`inputName` + `input`), o falla con «elements changed alongside the size change». `bTangentSpaceNormal` (no `tangentSpaceNormal`). La salida de un Custom sin salidas extra se conecta con su nombre real (`get_expression_output_names`). `PreSkinnedPosition` solo existe en el vertex shader: pasarlo por un `VertexInterpolator`. `CaptureViewport` devuelve la imagen en base64 a un archivo; se decodifica con Python.
+  — Siguiente paso: el usuario mira `L_LookTest` en el editor y da su opinión; después, las texturas de sus cuadros.
+- **2026-11-24** — H25, texturas de los cuadros del usuario en la prueba de look:
+  - **Fotos recibidas** (descargas de Drive, en HEIC; Windows no tiene el códec HEVC: se convierten con `pillow-heif` en un entorno temporal de `uv`):
+    - 13 fotos cenitales de dos cuadros: uno liso (rosas, olivas, azules) y otro con mucho empaste (azul, amarillo, rojo).
+    - 4 fotos con luz desde varios lados. No sirven para sacar el relieve: domina la luz de la sala, la lámpara cambia poco la imagen y el encuadre se mueve entre fotos.
+    - 5 fotos del **cuadro de un edificio** (ocre, amarillo pálido, verde lima, cielo gris azulado con chorreones), que el usuario elige como **paleta y *mood* del entorno**.
+  - **Texturas** en `ArtSource/Paintings/Textures/` (script en `ArtSource/Paintings/Tools/maketex.py`):
+    - Recorte, quitar el degradado de luz de la foto, hacerla repetible (mezcla por ejes con la copia desplazada) y normal sacada del brillo (paso alto, formato DirectX).
+    - `T_Paint_Facade` (del cuadro del edificio), `T_Paint_Wall` (azul, oliva y ocre), `T_Paint_Ground` (grises), `T_Paint_Grass` (hierba con empaste), `T_Paint_Drip` (chorreones) y `T_Paint_Stroke_Mask` (pinceladas rojas en grises, giradas a vertical, para el *boiling*).
+  - **Paleta** del cuadro del edificio (k-means) en `ArtSource/Paintings/Reference/Palette_Mood_8309.png`: grises verdosos, oliva, ocre, amarillo pálido y marrón oliva.
+  - **Materiales de `L_LookTest`:**
+    - `M_LT_Concrete`: `T_Paint_Facade` proyectada por ejes en coordenadas de mundo (`TexScale` 400), teñida por la paleta del cuadro (`TexColor` 0,85).
+    - `M_LT_Ground`: textura de grises teñida con la paleta del suelo, normal del cuadro, charcos y ondas.
+    - `M_LT_ClothBoil`: el trazo de `T_Paint_Stroke_Mask` salta de posición 8 veces por segundo.
+  - **Resultado:** la calle se parece al cuadro (edificios oliva y amarillos apagados, suelo gris azulado). El prota naranja se fundía con los edificios amarillos; de prueba, se pone **chaqueta roja y bufanda azul cobalto**, que contrastan con el amarillo verdoso. Postproceso con la saturación a 0,95.
+  - **Ajustes pedidos por el usuario** (mismo día):
+    - **Edificios** más desaturados, que parezcan de piedra, manteniendo la textura: paleta de grises cálidos y `TexColor` 0,3.
+    - **Ropa:** el *boiling* parecía un material emisivo. `M_LT_ClothBoil` pasa a iluminado (rugosidad 0,9), con el trazo más grande y contrastado (`TexScale` 90, dos muestreos del trazo y `Contrast`) y **la silueta tiembla a saltos**: World Position Offset por celdas de 4 cm que cambian a 8 fps (`Jitter` 0,8 cm).
+    - **Calle:** «con más gracia, verdes y morados; no pasa nada si no es realista». Primero losas de colores; el usuario ve la repetición y pide algo **orgánico, como un mar de plastilina**. `M_LT_Ground` ya no tiene losas ni cuadrícula:
+      - manchas de verde, morado y gris verdoso que fluyen (ruido deformado);
+      - la textura del cuadro muestreada dos veces (girada, a otra escala y deformada) y mezclada por ruido, para que no se note la repetición;
+      - ondulaciones suaves de plastilina (`ClayBump` 0,6);
+      - charcos (`Puddles` 0,62) y ondas.
+  - **Valoración del usuario:** «el *boiling* me encanta». Del suelo le gusta el relieve fuerte de la primera versión de plastilina (el de la segunda queda demasiado suavizado) y pide un punto intermedio. Los charcos y las ondas le gustan, pero de lejos se notan poco. Cambios:
+    - relieve de tres capas de ruido (`ClayBump` 0,75, `Bump` 0,12);
+    - charcos más grandes (`PuddleScale` 0,17, `Puddles` 0,58);
+    - ondas en celdas de 1,25 m (`RippleScale` 0,8) y más marcadas (`RippleStr` 1,2).
+  - **Instancias para tocar en vivo:** `MI_LT_Ground` (asignada al suelo), `MI_LT_Concrete` y `MI_LT_Window` (asignadas a los bloques), hijas de los `M_LT_*`.
+  - **Fundido de edificios con el suelo** (pedido por el usuario):
+    - Los colores del suelo pasan a una colección compartida, `MPC_LT_Ground` (`GroundA/B/C` y `BaseBlendHeight` 70).
+    - `M_LT_Concrete` calcula en el pie de cada muro el mismo color del suelo (mismo ruido en coordenadas de mundo), así casa sin costura. Sube con un borde irregular hasta unos 70 cm y deja encima una franja mojada más oscura y brillante.
+    - Desde entonces **los colores del suelo se cambian en `MPC_LT_Ground`**, no en `MI_LT_Ground`.
+    - Para el juego final, la técnica estándar sería un Runtime Virtual Texture del suelo; aquí no hace falta, porque el suelo es una función del mundo.
+  - **Luz** (el usuario: sombras duras de día soleado, color muy neutro):
+    - `DirectionalLight`: `lightSourceAngle` 22 para sombras suaves de día nublado, intensidad 1,3 y color amarillo pálido cálido.
+    - `SkyLight`: 1,7 y lavanda, con el hemisferio inferior violeta.
+  - **Boiling en todo el prota y ropa plana** (pedido por el usuario):
+    - Nuevo `M_LT_BoilFlat`: copia de `M_LT_ClothBoil`, *unlit*, emisivo = trazo × `FlatBright` (0,7). Con eso la ropa queda plana, sin volumen. Las `MI_LT_Cloth_*` pasan a ser hijas de este.
+    - Piel y pelo, con *boiling* iluminado: `MI_LT_Boil_Skin` (contraste 0,6) y `MI_LT_Boil_Hair`, hijas de `M_LT_ClothBoil`.
+  - **Proyección triplanar alineada al mundo** (lo que el usuario quería decir con mezclar edificios y suelo):
+    - `M_LT_Concrete` mezcla las tres proyecciones según la normal (peso `|N|^6`), en vez de quedarse con el eje dominante. Es para el color y la normal de `T_Paint_Facade`.
+    - En el pie del muro proyecta igual la **textura y la normal del suelo** (`GTexC/GTexN`, `GTexScale` 300, `GBump` 0,5), teñidas con `MPC_LT_Ground`, y las mezcla con el borde irregular.
+  - **El usuario ha tocado la luz en el editor** (se respeta): niebla con densidad 0,5 y verde azulada, `SkyLight` azulado, sol amarillo verdoso.
+  - **Suelo por zonas, hierba y charcos a saltos** (ideas del usuario; él eligió el orden: zonas → hierba → reflejos, y para los reflejos la opción de mover la superficie a saltos en vez del reflejo plano de cómic):
+    - **Zonas** a partir de la cuadrícula de la ciudad (`Pitch` 3200, `StreetW` 800, `SideW` 250, con el borde ondulado):
+      - **calzada:** la plastilina, más oscura (`RoadDark` 0,75);
+      - **aceras y plazas:** **baldosas irregulares** (Voronoi deformado, `TileSize` 70, juntas oscuras, losas abombadas con `TileBump`, color por losa a partir de la paleta).
+    - **Hierba** con `T_Paint_Grass` (`GrassScale` 250): parches verdes y amarillos (`MPC_LT_Ground.GrassA/GrassB`), sobre todo en el interior de manzana y algo en las aceras, y **entre las juntas de las baldosas**. Sin charcos ni brillo.
+    - **Charcos con *boiling*:** la superficie del charco se deforma a saltos (`BoilFPS` 8, `PuddleBoil` 0,25), así el reflejo real salta al ritmo del prota, y las ondas también van a saltos.
+    - El relieve de la textura (`Bump`) ya solo afecta a la calzada; las baldosas usan `TileBump`.
+    - Se respetan los valores que el usuario había puesto en `MI_LT_Ground` (`Bump` 4, `ClayBump` 1,34, `Puddles` 0,5, `PuddleScale` −0,25, `TexScale` 586…). Con ellos los charcos cubren casi toda la calzada.
+    - **Para el juego:** el pie de los edificios aún usa el color de plastilina, no el de las baldosas.
+  - **Bordillo por baldosas** (pedido por el usuario, que ya había ajustado las baldosas a su gusto):
+    - Cada losa decide entera si es acera o calzada según dónde cae su centro (el Voronoi devuelve el punto de la celda), así el borde sigue la forma de las baldosas.
+    - **Baldosas sueltas** en la calzada junto al borde (`LooseChance` 0,35, hasta `LooseDist` 120 cm).
+    - **Huecos** (`MissingChance` 0,05, más cerca del borde).
+    - **Losas levantadas** (`LiftChance` 0,14, `LiftAmt` 0,7): inclinadas por la normal, con la junta más abierta y oscura y un lado más claro.
+    - Los charcos ya no cortan las baldosas: el agua solo entra en las juntas.
+  - **Hierba en 3D (matas que se doblan con `MPC_Wind`):** se deja para cuando el look pase a `L_City` (generador, viento y rendimiento). Lo pide el usuario porque la hierba pintada se nota poco.
+  - **Más cartoon** (el usuario lo propone y elige contornos + *boiling* del mundo; el sombreado por bandas queda en reserva):
+    - ***Boiling* sutil del mundo**, más lento que el de los personajes para que no compita con ellos. Parámetros en `MPC_LT_Ground`: `WorldFPS` 4, `WorldBoil` 5 cm y `WorldJitter` 1 cm.
+      - Edificios: la textura triplanar salta de posición y los vértices tiemblan por celdas de 40 cm.
+      - Suelo: toda la deformación (manchas, plastilina, baldosas) salta un poco.
+    - **Contornos de tinta:** postproceso `M_LT_Ink` / `MI_LT_Ink`, en el `PostProcessVolume` (*weighted blendables*), antes del *tonemapper* (`BL_SceneColorAfterDOF`).
+      - Detecta los bordes por la profundidad: siluetas por el salto de profundidad (`SilT`) y aristas y pliegues por su segunda derivada (`CreaseT`). No usa las normales, para no dibujar las texturas.
+      - Lee a dos distancias para engordar la línea (`Thickness` 3) y la oscurece multiplicando por `InkColor` (violeta muy oscuro).
+      - La línea tiembla a 6 fps (`Jitter`, `Wobble`) y se desvanece con la distancia (`FadeStart`/`FadeEnd`).
+    - **Ojo, para agentes:** `CaptureViewport` no aplica bien este postproceso (sale un marco borroso y casi sin líneas); en el viewport real funciona. Comprobado con la vista de depuración en rojo: siluetas de edificios, ventanas, pie de los muros y contorno del prota. El resultado final con la tinta no se ha visto: el editor no redibuja sin el foco.
+    - **El usuario lo ve y no le gusta el contorno: se quita** del `PostProcessVolume`. `M_LT_Ink`/`MI_LT_Ink` siguen en la carpeta, sin usar. El *boiling* del mundo se mantiene.
+  - **Color de las baldosas** (pedido por el usuario: que varíen entre sí, verdecitas y rositas):
+    - Cada losa elige entre `MPC_LT_Ground.TileA` (verde claro) y `TileB` (rosa) por su número aleatorio, con algo de brillo distinto por losa.
+    - `TileVar` (0–1) controla cuánto se separan: con 0, todas toman el color medio.
+    - Ya no salen de los colores del suelo (`GroundA/B/C`).
+  - **Kit de edificios: `ArtSource/Buildings.blend` preparado para el usuario** (hecho con un Blender aparte en segundo plano):
+    - Colección `Kit`, con 15 cajas provisionales a medida y bien orientadas:
+      - `SM_Bld_Wall_Win_A–F`, `SM_Bld_Wall_Blank` y `SM_Bld_Ground_Door/Shop/Blank` (200×40×300);
+      - `SM_Bld_Corner` (40×40×300) y `SM_Bld_Parapet` (200×40×60);
+      - `SM_Bld_Roof_Caseta/Deposito/Losa`.
+    - Colección `Guides`, con las cajas guía en alambre.
+    - Colección `Ref_Montaje`: fachada de 3×3 con esquina, lateral y pretil, hecha con copias enlazadas, así se actualiza al editar las piezas.
+    - Unidades en cm, fachada en y = 0 mirando a −Y y pivote abajo en el centro de la cara exterior.
+    - Materiales `M_Bld_Facade` y `M_Bld_Window`.
+    - Textos `LEEME` (reglas) y `export_kit` (exporta cada pieza a `ArtSource/Export/Buildings/`).
+  - **Color por edificio** (lo previsto en §12.4, probado en `L_LookTest`):
+    - Tira de paleta provisional `T_Palette_Buildings_Test` (10 tonos: los del cuadro del edificio más terracota, rosa piedra, gris azulado y verde oliva; filtro *nearest*, sin mips).
+    - `M_LT_Concrete` lee un número por edificio, `BldRand`: dato de primitiva índice 1 en los actores de prueba. En el generador será un dato por instancia del ISM, junto al del desvanecido, el mismo para todas las piezas de un edificio.
+    - Con ese número toma un color de la tira y cambia el tono del color final conservando su luminosidad (`PalAmt` 0,9, `PalSat` 2,2 para que pueda con el `TexColor` 5,1 del usuario).
+    - Más una variación por planta (`FloorVar` 0,05) y la planta baja algo más oscura (`GroundFloorDark` 0,85).
+    - Los seis bloques de prueba tienen números distintos.
+    - **Nota técnica:** el dato de primitiva puesto por propiedad no se ve hasta que el componente se refresca (se movió y se devolvió cada bloque).
+  - **El usuario modela casi todo el kit** en `Buildings.blend` (un primer intento de `Wall_Win_A–C` se reseteó a la caja a petición suya; el visor tenía el recorte a 10 m por la escala en cm y se puso a 1–100000). Revisión del agente, con el archivo guardado:
+    - **Bien:** muros con ventana redonda, rendija, ventana pequeña, arcos…, planta baja con puerta, escaparate y ciega, esquina y pretil. De 68 a 168 triángulos, sin giros ni escalas, bordes en x = ±100 y de z 0 a 300 en casi todas.
+    - **Pendiente:**
+      - ninguna pieza usa aún `M_Bld_Window`, así que los huecos no se oscurecen ni se encienden;
+      - `Wall_Blank` se sale del módulo (x de −101,1 a 103,2, z 300,6, y 41,6);
+      - `Wall_Win_D` tiene 4 aristas abiertas en x = −100;
+      - `Corner` llega a z 299,9;
+      - las tres piezas de tejado siguen siendo cajas.
+    - **Arreglado por el agente** (a petición del usuario; guardado):
+      - `M_Bld_Window` en el fondo de cada hueco: una cara por muro con ventana y por escaparate, cuatro en la puerta;
+      - `Wall_Blank` ajustada al módulo (13 vértices);
+      - `Wall_Win_D` sin vértices duplicados (sin aristas abiertas);
+      - `Corner` de 0 a 300 (8 vértices).
+
+      Solo quedan las piezas de tejado, que son diseño del usuario.
+  - **Kit completo:** el usuario modela las tres piezas de tejado (`Roof_Caseta` 196 triángulos, `Roof_Deposito` 294, `Roof_Losa` 32). Revisadas las 15 piezas: medidas, materiales, sin giros ni escalas y sin aristas abiertas. **Exportadas** con `export_kit` a `ArtSource/Export/Buildings/` (15 FBX) y `Buildings.blend` guardado. La importación a Unreal queda pendiente: el editor estaba cerrado.
+  - **Kit en Unreal:**
+    - Importado en `/Game/Paraguas/Meshes/City/Kit/` (15 mallas). Los huecos `M_Bld_Facade`/`M_Bld_Window` se asignan a `MI_LT_Concrete`/`MI_LT_Window`.
+    - En Unreal la fachada mira a **+Y**, con el grosor hacia −Y (el FBX invierte Y). Giros por lado: +Y 0°, −X 90°, −Y 180°, +X −90°. La esquina va en el extremo «izquierdo» local de cada lado, con el mismo giro, y así cubre las cuatro esquinas.
+    - **Cuatro edificios de prueba en `L_LookTest`** (carpeta `LookTest/Kit/Edificio1–4`, 390 actores; los bloques provisionales quedan ocultos):
+      - 4×3 módulos y 4 plantas; 3×2 y 6 plantas; 3×3 y 3 plantas; 4×3 y 7 plantas;
+      - planta baja con escaparates, ciegas y una puerta en un lado a la calle;
+      - plantas al azar entre `Wall_Win_A–F` y `Wall_Blank`, esquina por planta y pretil;
+      - un cubo de relleno como tejado y 1–2 piezas de tejado al azar;
+      - color por edificio con el dato de primitiva.
+    - Funciona. Con el `WobbleAmp` 32 del usuario, los edificios altos se curvan mucho.
+    - Pendiente: generador (D84) y desvanecido por edificio.
+  - **Ventanas tapadas y remates de color** (pedido por el usuario):
+    - Muchos huecos no enseñaban el material de ventana. No era la deformación: el cubo de relleno estaba metido solo 25 cm y el fondo de los huecos llega a 22–38 cm. **El relleno (y en el juego, la caja de colisión y tejado) debe ir metido al menos 41 cm por detrás de la fachada.**
+    - Tercer material **`M_Bld_Trim`** en `Buildings.blend`, asignado por el agente:
+      - caras que sobresalen de la fachada (marcos, alféizares, cornisas);
+      - jambas de los huecos;
+      - `Corner` y `Parapet` enteras.
+    - Reexportado y reimportado; los 390 actores se rehicieron.
+    - En Unreal, `MI_LT_Trim` (hija de `MI_LT_Concrete`) lee otra tira, `T_Palette_Trim_Test` (verdes, rosas y lila), con el mismo `BldRand`. Cada edificio tiene su color de cuerpo y su color de remates (`PalAmt` 0,95, `PalSat` 2,6, sin oscurecer la planta baja).
+  — Siguiente paso: el usuario pasa texturas pintadas a mano (Procreate) y se le enseña a cambiar los colores en las instancias. Antes valían un segundo cuadro de edificio o tablas pintadas a propósito (el usuario lo propone si tiene tiempo). Para relieve real: habitación a oscuras, una sola lámpara rasante y el móvil fijo.
+- **2026-11-25** — H25, **el kit en el generador** (D86, aceptado por el usuario):
+  - **Materiales** (`M_LT_Concrete`, de la que cuelga `MI_LT_Trim`, y `M_LT_Window`):
+    - Pasan a *Masked* con `DitherTemporalAA` y `ShadowReplace`, como `M_Building`.
+    - Leen por instancia: `PerInstanceCustomData` 0 es el número de color, y de 1 a 5, el centro, el tamaño y la altura del edificio. Si no hay datos por instancia, el color sale del dato de primitiva índice 1 (así siguen funcionando los actores de `L_LookTest`).
+    - Un nodo Custom (`LT_Fade`) aplica la regla de D80, gradual en `FadeSoft` (150 uu), con los valores nuevos de `MPC_Buildings`: `FocusX/FocusY` (punto del suelo al que mira la cámara), `FadeSlope`, `FadeRadius` y `FadeSoft`. Por debajo de `FadeBaseHeight` no se desvanece.
+  - **`BP_CityGenerator`:**
+    - `AddRectBuilding` redondea el ancho y el fondo a múltiplos de 200 (mínimo 200). `L_City` regenerada y guardada: unos 6.430 edificios.
+    - Variables nuevas en la categoría *Kit*: `Bld*` (datos de cada edificio), `KitMeshes` (las 15 piezas y un cubo), `KitComps`, `SlotBX/SlotBY`, `KitQueue`, `KitTmp`, `KitGrid` y `bKitEnabled`.
+    - `KitStart`, al final del `BeginPlay`: lee las cajas (`BuildingsA/B/C`, sin los zócalos), guarda los datos de cada edificio con su manzana, **oculta las cajas** (la colisión sigue) y crea 25 ranuras × 16 componentes ISM (sin colisión, distancia de dibujado 12000). Después monta las 25 manzanas y pone los temporizadores `KitUpdate` (0,25 s) y `KitTick` (0,05 s).
+    - `KitUpdate`: toma el punto del suelo al que mira la cámara (vale también en los menús, sin jugador) y la ventana de 5×5 manzanas a su alrededor. Cada manzana va a la ranura (bx mod 5, by mod 5), y si cambia, entra en la cola.
+    - `KitTick`: monta una manzana de la cola. `KitBuildSlot` vacía la ranura y llama a `KitBuildBuilding` con cada edificio de esa manzana.
+    - `KitBuildBuilding`: el mismo montaje que en `L_LookTest`, pero determinista con `Hash01` (puerta en el lado 0 o 2, plantas al azar, esquina por planta, pretil, cubo de tejado metido 41 cm y 1–2 piezas de tejado).
+    - `UpdateBuildingFade` ya solo publica el foco en `MPC_Buildings`: quitado el desvanecido por instancias. `SetBuildingFade` y las variables de animación ya no se usan.
+  - **Comprobado en PIE (pantalla de título):** se leen los 6.430 edificios, se crean los 400 componentes, se asignan las 25 manzanas y la cola se vacía. Se ve un edificio del kit con sus colores y los cercanos desvanecidos, con su sombra.
+  - **No comprobado:** jugando y cruzando manzanas (tirones), rendimiento con `BP_DebugConsole` y el suelo de `L_City`, que sigue con su material antiguo.
+  - **Notas para agentes:**
+    - En el DSL, `(if (Utilities|IsValid x) …)` crea el nodo *IsValid* con salidas de ejecución y no conecta nada: hay que usar la forma `(Utilities|IsValid x (:"Is Valid" …) (:"Is Not Valid"))`.
+    - No existe `%` como operador: es `Math|Integer|%(Integer)`.
+    - `write_graph_dsl` pide `code`, no `dsl`.
+    - Para reescribir desde `read_graph_dsl` hay que quitar los `bind` de literales (sustituir el valor) y pasar las llamadas a funciones propias con argumentos con nombre (`:A :B :C` en `Hash01`).
+    - `get_node_type_pins` no deja nodos en el grafo.
+    - En PIE, `CaptureViewport` pide `captureTransform`; se usa `CaptureEditorImage`.
+  — Siguiente paso: playtest del usuario cruzando manzanas, ver los tirones y medir con `BP_DebugConsole`. Después, pasar el suelo de `L_LookTest` a `L_City`.
+- **2026-11-25** — Playtest del usuario del kit en `L_City`: «me ha funcionado genial». Único problema: detrás de un edificio, la máscara que lo desvanece «distorsiona un poco».
+  - Causa probable: el dither temporal (`DitherTemporalAA`) cambia cada fotograma y el TSR lo emborrona al moverse, y el *boiling* de las aristas lo empeora.
+  - Cambio: en `M_LT_Concrete` y `M_LT_Window`, el dither temporal se sustituye por una **trama de puntos fija en pantalla (halftone)**, un nodo Custom `LT_Halftone` con una rejilla girada 45°. El radio del punto crece con la opacidad: de 0 a la opacidad completa (sin máscara). El tamaño de la celda va en `MPC_Buildings.DotSize` (7 px). Con `FadedOpacity` 0,15, los puntos quedan muy pequeños: el rastro se nota poco.
+  - **No comprobado en movimiento:** el usuario lo juzga jugando.
+  - **Confirmado por el usuario:** «sí, mucho mejor». La trama halftone se queda como forma del desvanecido (concreta D86).
+  — Siguiente paso: pasar el suelo, la luz y la niebla de `L_LookTest` a `L_City`, y medir el rendimiento con `BP_DebugConsole`.
+- **2026-11-25** — H25, **el look de `L_LookTest` pasado a `L_City`** (pedido por el usuario):
+  - Copiados, con los retoques del usuario:
+    - `DirectionalLight`: 1,3, amarillo pálido, `lightSourceAngle` 22, rotación de pitch −86 (casi cenital).
+    - `SkyLight`: 1,7, violeta, hemisferio inferior violeta, indirecta 1,55.
+    - `ExponentialHeightFog`: densidad 0,1, caída 0,15, *inscattering* rosa violeta y niebla volumétrica.
+  - `PostProcessVolume` nuevo, `PP_Look` (sin límites, carpeta *Lighting*): saturación 0,95, sombras hacia violeta, viñeta 0,55 y grano 0,25.
+  - El suelo (`Floor_0`) pasa a `MI_LT_Ground`. Las zonas casan con la ciudad, porque las calles están en múltiplos de `Pitch` desde el origen (`HalfSize` = 18 × 3200).
+  - Comprobado en PIE (título): calzada de plastilina, charcos, aceras de baldosas, el kit y la lluvia.
+  - **Ojo:** la alcantarilla se ve como un disco morado difuso; la regla (D25, D69) pide un disco oscuro bien legible. Falta revisarla con el usuario.
+  - Los materiales siguen en `Content/Paraguas/LookTest/`: conviene moverlos a `Materials/` antes de cerrar H25.
+  — Siguiente paso: playtest del usuario en `L_City` (look, alcantarillas, rendimiento con `BP_DebugConsole`).
+- **2026-11-25** — Playtest del usuario de `L_City` con el look nuevo: «funciona guay». Quizá ha bajado algo el rendimiento: **la optimización se deja para más adelante** (lo decide el usuario). Pide alcantarillas negras sin reflejos, que parezcan agujeros, y el *boiling* del mundo y la paleta en los objetos.
+  - **`M_LT_Hole`:** *unlit*, casi negro (0,002). `MI_Manhole` pasa a ser hija suya. Comprobado de cerca: disco oscuro y bien recortado sobre la plastilina (D25, D69).
+  - **`M_LT_Prop`** (para el mobiliario y los voladores; mismo parámetro `Color` que `BasicShapeMaterial`):
+    - textura `T_Paint_Wall` en triplanar con su normal (`TexScale` 150, `TexAmt` 0,8, `Bump` 0,35) y manchas mojadas (`Wetness` 0,5);
+    - deformación de vértices por ruido (`WobbleAmp` 4 cm);
+    - *boiling* del mundo, leído de `MPC_LT_Ground` (`WorldFPS`, `WorldBoil`, `WorldJitter`): la textura salta y los vértices tiemblan por celdas de 20 cm. Es barato: solo WPO y un desplazamiento de UV.
+  - Cambiadas de padre, con colores de la paleta:
+    - `MI_TreeTrunk`: ciruela oscuro.
+    - `MI_DebrisHuge` (copa y voladores enormes): verde oliva.
+    - `MI_SignPole`: gris lila.
+    - `MI_DebrisHeavy` (placa de señal): **de rojo a mostaza**, para no confundirse con el prota.
+    - `MI_Mailbox`: verde azulado.
+    - `MI_Bin`: violeta.
+    - `MI_DebrisLight` (cajas): ocre pálido.
+    - `MI_DebrisMedium`: rosa.
+    - `MI_ManholeCover`: pizarra oscuro.
+  - Sin tocar: power-ups (`M_PickupGlow`), `MI_Goal` y `MI_Pedestrian`.
+  — Siguiente paso: playtest del usuario de los objetos y las alcantarillas.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
