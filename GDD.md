@@ -1616,6 +1616,20 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
     - `MI_ManholeCover`: pizarra oscuro.
   - Sin tocar: power-ups (`M_PickupGlow`), `MI_Goal` y `MI_Pedestrian`.
   — Siguiente paso: playtest del usuario de los objetos y las alcantarillas.
+- **2026-11-25** — **Commit, push y unión con el trabajo de OlmoPM.**
+  - Commit `b5f8766` de H25 en la rama `h25-direccion-artistica`, subido.
+  - Al pasar a `main`: con Unreal abierto, el cambio de rama quitó y revirtió archivos del disco (algunos estaban bloqueados). Se recuperaron todos del commit, sin pérdidas.
+  - `origin/main` tenía «Ajustes de items y lvl» (`f9d2a3d`, OlmoPM). Cambia `DA_GameTuning`, que entra sin conflicto, y `L_City.umap`, binario y cambiado por los dos.
+  - Unión `c9b3609`: nos quedamos con nuestro mapa. Sus cambios se sacaron comparando en el editor su mapa con el de la base (copias temporales, ya borradas). Solo tocó el generador, y se aplicaron a nuestro `L_City`:
+    - `Seed` 19566, `Blocks` 38, `Pitch` 3100, `StreetWidth` 600;
+    - `EmptyChance` 0,3, `BigChance` 0,3, `PlazaChance` 0,05;
+    - `TreeChance` 0,2, `FurnitureChance` 0,6, `BinShare` 0,5, `SignChance` 0,7;
+    - `GoalMaxSetback` 800.
+  - **`MI_LT_Ground` pasa a `Pitch` 3100 y `StreetW` 600** para que el suelo case con las calles. Unos 5.570 edificios. Comprobado en PIE. Tabla de §13 actualizada.
+  - **Notas para agentes:**
+    - No cambiar de rama con Unreal abierto: Git no puede escribir los `.uasset` bloqueados y el disco queda a medias.
+    - Para comparar mapas binarios: sacar cada versión con `git show <rev>:ruta | git lfs smudge` a una subcarpeta de `Content` con el **mismo nombre de archivo** (si se renombra, no carga) y comparar las propiedades de los actores con `ObjectTools`.
+    - Si se cambian `Pitch` o `StreetWidth` del generador, hay que cambiar también `Pitch`/`StreetW` de `MI_LT_Ground`.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
@@ -1825,20 +1839,20 @@ Los peatones (D49) usan el mismo AnimBP sin paraguas: la capa 1 con `A_Run` en l
 
 | Grupo | Parámetro | Valor actual | Qué hace |
 |---|---|---|---|
-| Ciudad | `Seed` | 7 | Semilla: cambia el reparto sin cambiar las proporciones |
-| | `Blocks` | 36 | Manzanas por lado; el mapa mide `Blocks × Pitch` |
-| | `Pitch` / `StreetWidth` | 3200 / 800 | Manzana + calle, y ancho de la calle |
+| Ciudad | `Seed` | 19566 | Semilla: cambia el reparto sin cambiar las proporciones |
+| | `Blocks` | 38 | Manzanas por lado; el mapa mide `Blocks × Pitch` |
+| | `Pitch` / `StreetWidth` | 3100 / 600 | Manzana + calle, y ancho de la calle |
 | | `MinSide` / `MaxSide` | 340 / 680 | Lado de los edificios normales |
 | | `MinHeight` / `MaxHeight` | 80 / 300 | Altura de los edificios normales |
 | | `BigMinFrac` / `BigMaxFrac`, `BigMinHeight` / `BigMaxHeight` | 0,6 / 0,95, 240 / 400 | Edificio grande: parte de la manzana que ocupa y altura |
 | | `HalvesMinFrac` / `HalvesMaxFrac` | 0,55 / 0,9 | Bloques alargados: parte de su media manzana |
-| | `PlazaChance` / `BigChance` / `HalvesChance` | 0,08 / 0,12 / 0,15 | Probabilidad de plaza, edificio grande y dos bloques por manzana; el resto, celdas normales |
-| | `EmptyChance` | 0,2 | Probabilidad de que una celda normal quede vacía |
+| | `PlazaChance` / `BigChance` / `HalvesChance` | 0,05 / 0,3 / 0,15 | Probabilidad de plaza, edificio grande y dos bloques por manzana; el resto, celdas normales |
+| | `EmptyChance` | 0,3 | Probabilidad de que una celda normal quede vacía |
 | | `ManholeChance` / `ManholeRadius` | 0,6 / 104 (D69) | Alcantarillas: probabilidad y radio |
-| Mobiliario | `FurnitureChance` / `BinShare` | 0,7 / 0,6 | Probabilidad de papelera o buzón en cada hueco de acera, y parte que son papeleras |
-| | `TreeChance` / `SignChance` | 0,375 / 0,5 | Árboles en la acera y señales en las esquinas |
+| Mobiliario | `FurnitureChance` / `BinShare` | 0,6 / 0,5 | Probabilidad de papelera o buzón en cada hueco de acera, y parte que son papeleras |
+| | `TreeChance` / `SignChance` | 0,2 / 0,7 | Árboles en la acera y señales en las esquinas |
 | | `BinScale` / `MailboxScale` / `TreeScale` / `SignScale` | 1 | Tamaño (1 = actual). Papeleras, buzones y señales arrancados vuelan con ese tamaño; los árboles voladores, no |
-| Meta | `GoalMaxSetback` | 400 | Cuánto puede estar la fachada de la puerta separada de la acera |
+| Meta | `GoalMaxSetback` | 800 | Cuánto puede estar la fachada de la puerta separada de la acera |
 | Partida (`DA_GameTuning`) | `TimeLimit` | 220 s | Cuenta atrás |
 | | `GoalDistanceMin` / `GoalDistanceMax` | 50 000 / 56 000 | Distancia de la salida a la meta (500–560 m); la meta es una puerta al azar en ese anillo cada partida |
 | | `GoalWalkInTime` | 1,2 s | Lo que tarda el prota en entrar por la puerta al ganar |
