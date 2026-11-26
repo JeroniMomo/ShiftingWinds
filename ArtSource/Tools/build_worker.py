@@ -59,8 +59,12 @@ def build():
     col = bpy.data.collections.get('Worker_Export') or bpy.data.collections.new('Worker_Export')
     if col.name not in bpy.context.scene.collection.children:
         bpy.context.scene.collection.children.link(col)
-    for o in list(col.objects):
-        bpy.data.objects.remove(o)
+    # Solo se rehacen las piezas de BUILD. Las demás SKW_* de la colección (cuerpo estrecho y cabezas
+    # que el usuario hizo copiando estas piezas ya pesadas, 2026-11-27) se respetan.
+    for n in BUILD:
+        o = bpy.data.objects.get(n)
+        if o:
+            bpy.data.objects.remove(o)
     srcs = [s for names, _ in BUILD.values() for s in names]
     for s in srcs:
         bpy.data.objects[s].hide_set(False)
@@ -160,14 +164,23 @@ def export():
     lc = bpy.context.view_layer.layer_collection.children['Human']
     was = lc.hide_viewport
     lc.hide_viewport = False
+    lw = bpy.context.view_layer.layer_collection.children['Worker_Export']
+    wasw = (lw.hide_viewport, lw.exclude, lw.collection.hide_select)
+    lw.hide_viewport = False
+    lw.exclude = False
+    lw.collection.hide_select = False
+    rig_hidden = rig.hide_get()
+    rig.hide_set(False)
     for pb in rig.pose.bones:
         pb.matrix_basis = Matrix()
     rig.data.pose_position = 'REST'
     out = os.path.join(os.path.dirname(bpy.data.filepath), 'Export', 'Worker')
     os.makedirs(out, exist_ok=True)
     try:
-        for n in BUILD:
+        col = bpy.data.collections['Worker_Export']
+        for n in sorted(o.name for o in col.objects if o.type == 'MESH' and o.name.startswith('SKW_')):
             sk = bpy.data.objects[n]
+            sk.hide_set(False)
             for o in bpy.context.selected_objects:
                 o.select_set(False)
             rig.select_set(True)
@@ -182,7 +195,10 @@ def export():
         for o in bpy.context.selected_objects:
             o.select_set(False)
         lc.hide_viewport = was
+        lw.hide_viewport, lw.exclude, lw.collection.hide_select = wasw
+        rig.hide_set(rig_hidden)
 
 
-build()
-export()
+if __name__ == '__main__':
+    build()
+    export()
