@@ -1,0 +1,163 @@
+<title>Piezas de UI por pintar</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@400;500;700&display=swap">
+<style>
+/* Layout: hoja de cuaderno con fichas de contorno grueso; cada ficha = una pieza con su hueco punteado a escala */
+:root{
+  --paper:#f6f3ec; --card:#fffdf8; --ink:#141414; --muted:#6b6660; --hint:#c9c2b6;
+  --blue:#2f49c8; --violet:#7b2fa0; --orange:#e2701c; --done:#2e8b57;
+  --display:"Bowlby One","Arial Black",system-ui,sans-serif;
+  --body:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#17161a; --card:#211f25; --ink:#f1ede6; --muted:#a49d94; --hint:#4a4650;
+  --blue:#7d93ff; --violet:#c48ae6; --orange:#ff9a4d; --done:#5fd193; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#17161a; --card:#211f25; --ink:#f1ede6; --muted:#a49d94; --hint:#4a4650;
+  --blue:#7d93ff; --violet:#c48ae6; --orange:#ff9a4d; --done:#5fd193; color-scheme:dark}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding-block:32px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-family:var(--display);font-size:clamp(28px,5vw,46px);line-height:1.05;margin:0 0 10px;text-wrap:balance;letter-spacing:.5px}
+h2{font-family:var(--display);font-size:22px;margin:0;letter-spacing:.4px;text-wrap:balance}
+.lead{max-width:65ch;color:var(--muted);margin:0}
+header{display:grid;gap:18px;margin-bottom:28px}
+.progress{display:flex;align-items:center;gap:12px;font-weight:700}
+.bar{flex:1;max-width:360px;height:14px;border:3px solid var(--ink);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--orange);transition:width .3s}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.tips li{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:10px 12px;font-size:14px}
+.tips b{display:block}
+section{margin-top:36px;display:grid;gap:14px}
+.sechead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.sechead p{margin:0;color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.card{background:var(--card);border:4px solid var(--ink);border-radius:14px 10px 16px 9px;padding:12px;display:grid;gap:8px;align-content:start;min-width:0;position:relative}
+.card.wide{grid-column:span 2}
+@media (max-width:480px){.card.wide{grid-column:auto}}
+.slot{border:2.5px dashed var(--hint);border-radius:8px;display:grid;place-items:center;color:var(--hint);max-width:100%}
+.slot svg{width:62%;height:62%;fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.slot.r1{aspect-ratio:1}.slot.r2{aspect-ratio:2/1}.slot.r3{aspect-ratio:3/1}.slot.r5{aspect-ratio:5/1}
+.slot.r3 svg,.slot.r5 svg,.slot.r2 svg{width:80%}
+.slot.photo{border-style:solid;border-color:var(--ink);overflow:hidden;background:#fff}
+.slot.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.name{font-weight:700;font-size:16px;line-height:1.25;padding-right:30px}
+.where{font-size:13px;color:var(--muted)}
+.size{font-size:12px;font-weight:500;letter-spacing:.6px;text-transform:uppercase;color:var(--blue)}
+.note{font-size:13px}
+.tag{font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;padding:2px 7px;border-radius:99px;border:2px solid currentColor;justify-self:start}
+.tag.opt{color:var(--violet)}.tag.ok{color:var(--done)}
+.check{position:absolute;top:10px;right:10px;width:24px;height:24px;accent-color:var(--done);cursor:pointer}
+.card.is-done{opacity:.55}
+.card.is-done .name{text-decoration:line-through}
+input:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+footer{margin-top:40px;color:var(--muted);font-size:13px;max-width:65ch}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Piezas de UI por pintar</h1>
+  <p class="lead">Todo lo que falta para que Shifting Winds funcione sin palabras (decisiones D94–D100 del GDD). Cada ficha tiene un hueco punteado con la proporción de la pieza y un dibujo orientativo. La forma final la decides tú. Marca la casilla cuando la tengas pintada; se guarda en este navegador.</p>
+  <div class="progress"><span id="count">0 / 0</span><div class="bar"><i id="fill"></i></div></div>
+  <ul class="tips">
+    <li><b>Una pieza, un trozo de papel</b>Deja 2–3 cm libres alrededor y que no toque a ninguna otra; así la recorto limpia.</li>
+    <li><b>Mismo trazo que lo ya hecho</b>Contorno negro grueso de cera y relleno a capas, como los números y el reloj.</li>
+    <li><b>Tamaño</b>El indicado en cada ficha es para pintar; en pantalla se verá más pequeño. Más grande, mejor que más pequeño.</li>
+    <li><b>Foto</b>De frente, con luz de día y sin sombra encima. Si puedes, escáner a 300 ppp.</li>
+  </ul>
+</header>
+
+<section>
+  <div class="sechead"><h2>Ya hechas</h2><p>Las recorto yo; no hace falta repetirlas.</p></div>
+  <div class="grid">
+    <div class="card"><span class="tag ok">Hecho</span><div class="slot r1 photo"><img src="UI_Digits.jpg" alt="Números 0 a 9 y dos puntos pintados con cera"></div><div class="name">Cifras 0–9 y «:»</div><div class="where">Timer, distancia de la meta, tiempo sobrante (D96)</div></div>
+    <div class="card"><span class="tag ok">Hecho</span><div class="slot r1 photo"><img src="UI_Cursors_GoalClock.jpg" alt="Cursor flecha amarilla, cursor mano, reloj y flecha azul" style="object-position:70% 50%"></div><div class="name">Cursores, reloj y flecha azul</div><div class="where">Mano en menús, flecha amarilla en partida (D95); reloj de meta (D94). Las rayitas de la mano las separo yo.</div></div>
+  </div>
+</section>
+
+<section data-group>
+  <div class="sechead"><h2>Pantalla de título</h2><p>D97</p></div>
+  <div class="grid">
+    <div class="card wide"><input class="check" type="checkbox" id="c-logo" aria-label="Logo pintado"><div class="slot r3"><svg viewBox="0 0 300 100"><path d="M20 30l12 45 12-35 12 35 12-45M88 30v45M106 75V30l26 45V30M150 30v45h14c16 0 22-10 22-22s-6-23-22-23z"/><path d="M216 40c-4-10-26-12-26 2 0 14 28 8 28 24 0 14-24 14-30 2M236 30v45M236 52h26M262 30v45M280 30v45"/></svg></div><div class="name">Logo «WIND SHIFT»</div><div class="where">Título, en grande. Es el nombre, así que sí lleva letras.</div><div class="size">~30 × 10 cm</div></div>
+    <div class="card"><input class="check" type="checkbox" id="c-shift" aria-label="Tecla Shift pintada"><div class="slot r2"><svg viewBox="0 0 200 100"><rect x="15" y="15" width="170" height="70" rx="12"/><path d="M100 30l-22 22h12v18h20V52h12z"/></svg></div><div class="name">Tecla Shift</div><div class="where">Bajo el logo, latiendo: «pulsa para empezar»</div><div class="size">~14 × 7 cm</div><div class="note">Con la flecha hueca hacia arriba que llevan los teclados, sin la palabra.</div></div>
+    <div class="card"><input class="check" type="checkbox" id="c-pad" aria-label="Botón de mando pintado"><div class="slot r1"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34"/><circle cx="50" cy="50" r="22"/></svg></div><div class="name">Botón de mando</div><div class="where">Sustituye a la tecla Shift si hay mando conectado</div><div class="size">~8 × 8 cm</div><div class="note">Un botón redondo genérico, sin letra (vale cualquiera).</div></div>
+  </div>
+</section>
+
+<section data-group>
+  <div class="sechead"><h2>Botones de menú</h2><p>Menú principal, pausa y finales (D97, D100)</p></div>
+  <div class="grid">
+    <div class="card"><input class="check" type="checkbox" id="c-play" aria-label="Play pintado"><div class="slot r1"><svg viewBox="0 0 100 100"><path d="M32 20l44 30-44 30z"/></svg></div><div class="name">Play</div><div class="where">Jugar (menú) y seguir (pausa)</div><div class="size">~8 × 8 cm</div></div>
+    <div class="card"><input class="check" type="checkbox" id="c-gear" aria-label="Engranaje pintado"><div class="slot r1"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="14"/><path d="M50 14v12M50 74v12M14 50h12M74 50h12M24.5 24.5l8.5 8.5M67 67l8.5 8.5M24.5 75.5l8.5-8.5M67 33l8.5-8.5"/><circle cx="50" cy="50" r="27"/></svg></div><div class="name">Engranaje</div><div class="where">Opciones (menú y pausa)</div><div class="size">~8 × 8 cm</div></div>
+    <div class="card"><input class="check" type="checkbox" id="c-door" aria-label="Puerta pintada"><div class="slot r1"><svg viewBox="0 0 100 100"><path d="M28 86V16h40v70M18 86h62M28 16l24 8v70l-24-8"/><circle cx="45" cy="54" r="2.5"/></svg></div><div class="name">Puerta de salida</div><div class="where">Salir del juego (solo en el menú principal)</div><div class="size">~8 × 8 cm</div></div>
+    <div class="card"><input class="check" type="checkbox" id="c-home" aria-label="Casa pintada"><div class="slot r1"><svg viewBox="0 0 100 100"><path d="M16 50L50 20l34 30M26 42v40h48V42M43 82V62h14v20"/></svg></div><div class="name">Casa</div><div class="where">Volver al menú principal (pausa y finales)</div><div class="size">~8 × 8 cm</div></div>
+    <div class="card"><input class="check" type="checkbox" id="c-replay" aria-label="Repetir pintado"><div class="slot r1"><svg viewBox="0 0 100 100"><path d="M76 50a26 26 0 1 1-8-19"/><path d="M70 14v18H52"/></svg></div><div class="name">Repetir</div><div class="where">Reiniciar (pausa) y volver a jugar (finales)</div><div class="size">~8 × 8 cm</div></div>
+    <div class="card"><input class="check" type="checkbox" id="c-back" aria-label="Flecha atrás pintada"><div class="slot r1"><svg viewBox="0 0 100 100"><path d="M78 74c0-24-14-36-40-36H22"/><path d="M38 22L22 38l16 16"/></svg></div><div class="name">Flecha curva (atrás)</div><div class="where">Salir de opciones</div><div class="size">~8 × 8 cm</div></div>
+  </div>
+</section>
+
+<section data-group>
+  <div class="sechead"><h2>Opciones de sonido</h2><p>Tres sliders: general, música y efectos (D97)</p></div>
+  <div class="grid">
+    <div class="card"><input class="check" type="checkbox" id="c-speaker" aria-label="Altavoz pintado"><div class="slot r1"><svg viewBox="0 0 100 100"><path d="M18 40h16l20-16v52L34 60H18z"/><path d="M66 36c6 8 6 20 0 28M76 28c11 13 11 31 0 44"/></svg></div><div class="name">Altavoz</div><div class="where">Volumen general</div><div class="size">~8 × 8 cm</div></div>
+    <div class="card"><input class="check" type="checkbox" id="c-note" aria-label="Nota musical pintada"><div class="slot r1"><svg viewBox="0 0 100 100"><ellipse cx="36" cy="72" rx="12" ry="9"/><path d="M48 72V20l26 8v14l-26-8"/></svg></div><div class="name">Nota musical</div><div class="where">Volumen de la música</div><div class="size">~8 × 8 cm</div></div>
+    <div class="card"><input class="check" type="checkbox" id="c-boom" aria-label="Explosión pintada"><div class="slot r1"><svg viewBox="0 0 100 100"><path d="M50 12l8 22 20-12-8 22 22 6-22 8 12 20-22-8-10 20-8-20-22 8 12-20-22-8 22-6-8-22 20 12z"/></svg></div><div class="name">Explosión</div><div class="where">Volumen de los efectos</div><div class="size">~8 × 8 cm</div></div>
+    <div class="card wide"><input class="check" type="checkbox" id="c-track" aria-label="Carril del slider pintado"><div class="slot r5"><svg viewBox="0 0 500 100"><path d="M30 50c60-8 140 6 220-2s160 4 220 0"/><path d="M30 64c60-6 140 6 220-2s160 4 220 0" stroke-dasharray="2 12"/></svg></div><div class="name">Carril del slider</div><div class="where">La barra por la que se mueve el asa</div><div class="size">~25 × 5 cm</div><div class="note">Mejor dos: uno apagado (vacío) y otro de color (lleno). Que lo interesante esté en los extremos, porque el centro se estira.</div></div>
+    <div class="card"><input class="check" type="checkbox" id="c-knob" aria-label="Asa del slider pintada"><div class="slot r1"><svg viewBox="0 0 100 100"><path d="M50 16c14 20 24 32 24 46a24 24 0 0 1-48 0c0-14 10-26 24-46z"/></svg></div><div class="name">Asa del slider</div><div class="where">Lo que se arrastra (por ejemplo una gota)</div><div class="size">~6 × 6 cm</div></div>
+  </div>
+</section>
+
+<section data-group>
+  <div class="sechead"><h2>Partida</h2><p>Power-ups sin nombre y secuencia de inicio (D98, D99)</p></div>
+  <div class="grid">
+    <div class="card"><input class="check" type="checkbox" id="c-box" aria-label="Cajita blanca pintada"><div class="slot r1"><svg viewBox="0 0 100 100"><rect x="16" y="16" width="68" height="68" rx="8"/><rect x="28" y="28" width="44" height="44" rx="4" stroke-dasharray="3 8"/></svg></div><div class="name">Cajita blanca</div><div class="where">Debajo del timer: guarda Shift Wind o Empuje</div><div class="size">~10 × 10 cm</div><div class="note">Con el hueco de dentro vacío: el icono del power-up va encima.</div></div>
+    <div class="card"><input class="check" type="checkbox" id="c-pu-time" aria-label="Icono tiempo pintado"><div class="slot r1"><svg viewBox="0 0 100 100"><path d="M30 16h40M30 84h40M34 16c0 22 32 22 32 34S34 62 34 84M66 16c0 22-32 22-32 34s32 12 32 34"/></svg></div><div class="name">Power-up: tiempo</div><div class="where">Suma 15 s al cogerlo</div><div class="size">~8 × 8 cm</div><div class="note">Dibujo orientativo; el diseño es tuyo.</div></div>
+    <div class="card"><input class="check" type="checkbox" id="c-pu-shift" aria-label="Icono Shift Wind pintado"><div class="slot r1"><svg viewBox="0 0 100 100"><path d="M14 36h46c10 0 10-14 0-14M14 52h62c12 0 12 16 0 16M14 68h30"/></svg></div><div class="name">Power-up: Shift Wind</div><div class="where">Se guarda en la cajita; cambia el viento</div><div class="size">~8 × 8 cm</div></div>
+    <div class="card"><input class="check" type="checkbox" id="c-pu-push" aria-label="Icono Empuje pintado"><div class="slot r1"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="8"/><path d="M50 30v-16M50 70v16M30 50H14M70 50h16M36 36L25 25M64 64l11 11M36 64L25 75M64 36l11-11"/></svg></div><div class="name">Power-up: Empuje</div><div class="where">Se guarda en la cajita; aparta todo alrededor</div><div class="size">~8 × 8 cm</div></div>
+    <div class="card"><input class="check" type="checkbox" id="c-pu-freeze" aria-label="Icono Quietos pintado"><div class="slot r1"><svg viewBox="0 0 100 100"><rect x="30" y="22" width="14" height="56" rx="3"/><rect x="56" y="22" width="14" height="56" rx="3"/></svg></div><div class="name">Power-up: Quietos</div><div class="where">Para a peatones y objetos 3 s; sale con un círculo que se vacía</div><div class="size">~8 × 8 cm</div></div>
+    <div class="card"><input class="check" type="checkbox" id="c-pu-light" aria-label="Icono Ligero pintado"><div class="slot r1"><svg viewBox="0 0 100 100"><path d="M50 84C46 60 30 50 22 26c20 4 34 20 28 58zM50 84c4-26 18-40 30-58"/></svg></div><div class="name">Power-up: Ligero</div><div class="where">Media pesadez 5 s; sale con un círculo que se vacía</div><div class="size">~8 × 8 cm</div></div>
+    <div class="card"><input class="check" type="checkbox" id="c-plus" aria-label="Signo más pintado"><div class="slot r1"><svg viewBox="0 0 100 100"><path d="M50 22v56M22 50h56"/></svg></div><div class="name">Signo «+»</div><div class="where">El «+15» que salta al timer al coger tiempo</div><div class="size">Del alto de tus cifras</div><div class="note">Con el mismo estilo que los números.</div></div>
+    <div class="card wide"><input class="check" type="checkbox" id="c-boil" aria-label="Rayas del fondo negro pintadas"><div class="slot r2"><svg viewBox="0 0 200 100"><path d="M10 24c30-6 60 6 90 0s60-4 90 2M10 44c40 4 70-8 110-2s50 6 70 0M10 64c30-4 50 6 90 2s70-8 90-2M10 82c40 4 80-6 120 0s40 2 60-2"/></svg></div><div class="name">Rayas del fondo negro</div><div class="where">Pantalla negra del inicio, con boil (D98)</div><div class="size">Media hoja A4 · 3 variantes</div><div class="note">Rayas de cera azul y verde oscuro. Pueden ir en papel negro o en blanco (yo pongo el negro detrás). Tres hojas distintas para que «hiervan».</div></div>
+  </div>
+</section>
+
+<section data-group>
+  <div class="sechead"><h2>Opcionales</h2><p>Si sobra tiempo; el juego funciona sin ellas.</p></div>
+  <div class="grid">
+    <div class="card"><span class="tag opt">Opcional</span><input class="check" type="checkbox" id="c-s" aria-label="Letra s pintada"><div class="slot r1"><svg viewBox="0 0 100 100"><path d="M66 32c-6-10-34-12-34 4 0 18 36 10 36 30 0 16-30 16-38 4"/></svg></div><div class="name">«s» de segundos</div><div class="where">Para que el aviso sea «+15s»</div><div class="size">Del alto de tus cifras</div></div>
+    <div class="card"><span class="tag opt">Opcional</span><input class="check" type="checkbox" id="c-ring" aria-label="Anillo de cuenta atrás pintado"><div class="slot r1"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="32"/><circle cx="50" cy="50" r="22" stroke-dasharray="3 8"/></svg></div><div class="name">Anillo de cuenta atrás</div><div class="where">El círculo que se vacía en Quietos y Ligero</div><div class="size">~10 × 10 cm</div><div class="note">Si no, lo dibujo yo con el motor.</div></div>
+    <div class="card"><span class="tag opt">Opcional</span><input class="check" type="checkbox" id="c-iris" aria-label="Borde del iris pintado"><div class="slot r1"><svg viewBox="0 0 100 100"><path d="M50 14c14 2 22 6 28 14s10 18 8 26-4 16-12 22-18 10-26 9-18-4-24-10-12-16-11-26 6-20 14-26 16-10 23-9z"/></svg></div><div class="name">Borde del iris</div><div class="where">El círculo negro que se abre al empezar y se cierra al acabar</div><div class="size">~20 × 20 cm</div><div class="note">Un anillo negro de borde irregular, para que no sea un círculo perfecto.</div></div>
+    <div class="card wide"><span class="tag opt">Opcional</span><input class="check" type="checkbox" id="c-btnbg" aria-label="Fondo de botón pintado"><div class="slot r3"><svg viewBox="0 0 300 100"><path d="M24 30c80-10 170-8 252 2 8 14 8 26 0 40-84 8-170 8-252-2-8-14-8-26 0-40z"/></svg></div><div class="name">Fondo de botón</div><div class="where">Mancha detrás de cada icono de menú</div><div class="size">~18 × 6 cm</div><div class="note">La mano ya marca la opción con foco, así que solo es decoración.</div></div>
+  </div>
+</section>
+
+<footer>Cuando tengas fotos, pásamelas tal cual. Yo quito el papel, corrijo la luz, recorto cada pieza con transparencia y la importo en Unreal.</footer>
+</div>
+
+<script>
+(function(){
+  var boxes=[].slice.call(document.querySelectorAll('.check'));
+  var key='ui-pack-done';
+  var saved={};
+  try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(e){saved={}}
+  function update(){
+    var req=0,doneReq=0;
+    boxes.forEach(function(b){
+      var card=b.closest('.card');
+      card.classList.toggle('is-done',b.checked);
+      if(!card.querySelector('.tag.opt')){req++;if(b.checked)doneReq++;}
+    });
+    document.getElementById('count').textContent=doneReq+' / '+req+' obligatorias';
+    document.getElementById('fill').style.width=(req?doneReq/req*100:0)+'%';
+  }
+  boxes.forEach(function(b){
+    b.checked=!!saved[b.id];
+    b.addEventListener('change',function(){
+      saved[b.id]=b.checked;
+      try{localStorage.setItem(key,JSON.stringify(saved))}catch(e){}
+      update();
+    });
+  });
+  update();
+})();
+</script>
