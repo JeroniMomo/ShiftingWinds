@@ -2301,7 +2301,7 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   - **Teclas 1–5 de power-ups desactivadas:** `BP_PC_Paraguas.bDebugKeys` = false (ya controlaba `DebugKeysTick`). Para usarlas en el editor, ponerlo a true en el Blueprint (y volver a false antes de la build).
   - **Sin cursor con mando, también en los menús:** en `WBP_Menu` (*Tick*), el `bShowMouseCursor` de los menús, que era siempre true, pasa a ser NO `bGamepad`, como ya hacía en partida. Con mando el ratón (oculto) sigue saltando al botón con foco.
   - **El prota sigue al ratón sin tener que hacer clic:** `bUsingMouse` empezaba en false y solo se activaba al recibir movimiento del ratón (`IA_AimMouse`). Con `SetInputMode_GameOnly` y la captura «al primer clic» (`DefaultInput.ini`), ese movimiento no llega hasta clicar. Nueva función `BP_PlayerCharacter.MouseAtStart` (al principio de `GiveControl`): `bUsingMouse` = NO `BP_PC_Paraguas.bGamepad`. El apuntado usa `ConvertMouseLocationToWorldSpace`, que funciona sin captura.
-  - **Probado:** build nueva sin errores. **Sin probar jugando** (el agente no puede mover el ratón ni usar el mando en el juego).
+  - **Probado:** build nueva sin errores. **Probado por el usuario en la build: «todo bien»** (las tres cosas).
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
