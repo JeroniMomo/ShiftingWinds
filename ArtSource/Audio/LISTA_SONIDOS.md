@@ -21,9 +21,9 @@ Las fuentes de los placeholders y el script que los genera están en `ArtSource/
 
 | Hecho | Asset | Cuándo suena | Loop | Duración aprox. | Sound Class | Varía | Notas |
 |---|---|---|---|---|---|---|---|
-| [ ] | `SFX_WindLoop` | Siempre; el volumen sigue la fuerza del viento | Sí | 4–8 s | SFX | No | Ya existía |
-| [ ] | `SFX_WindGust` | Cambio de viento, ráfaga de Shift Wind y ráfagas de los menús | No | 1–1,5 s | SFX | Tono | Ya existía. Al lanzar Empuje ya no se usa (ahora es `SFX_PushBlast`) |
-| [ ] | `SFX_RainLoop` | Siempre (menús y partida) | Sí | 4–8 s | SFX | No | Volumen en `DA_GameTuning` › `RainVolume` |
+| [x] | `SFX/Wind/SFX_WindLoop_1–5` | Viento de fondo, siempre; el volumen sigue la fuerza del viento. **En cada cambio de viento pasa a otra de las 5 pistas, nunca la misma seguida**, con un fundido cruzado de `WindTrackFade` (0,75 s) | Sí | 17–21 s | SFX | Tono leve | Fuente: `ArtSource/Audio/SFX/Viento/Viento 1–5` |
+| [x] | `SFX/Wind/SFX_WindGust_1–12` | Ráfaga: cambio de viento, Shift Wind y ráfagas de los menús. **Una de las 12 al azar** cada vez | No | 2,5–3,5 s | SFX | Tono | Máx. 2 por variante. Fuente: `Cambio VIento/Cambio 1–12` |
+| [x] | `SFX_RainLoop` | Lluvia de fondo, siempre (menús y partida) | Sí | 306 s | SFX | No | Volumen en `DA_GameTuning` › `RainVolume`. Fuente: `ArtSource/Audio/SFX/Lluvia.wav` |
 
 ## Prota
 
@@ -41,18 +41,22 @@ Las fuentes de los placeholders y el script que los genera están en `ArtSource/
 
 ## Choques de voladores
 
-Suena el del objeto que choca (contra lo que sea: edificio, otro objeto, prota). Si choca contra un peatón, suena el de «peatón».
+Suena el del objeto que choca (contra lo que sea: edificio, otro objeto, prota). Si choca contra un peatón, suena el de «peatón». Cada golpe elige **una variante al azar** de las de su objeto y cambia un poco el tono.
 
 | Hecho | Asset | Cuándo suena | Loop | Duración aprox. | Sound Class | Varía | Notas |
 |---|---|---|---|---|---|---|---|
-| [ ] | `SFX_DebrisHit_Box` | Choca una caja | No | 0,2–0,3 s | SFX | Sí | Máx. 3, distancia |
-| [ ] | `SFX_DebrisHit_BinMailbox` | Choca una papelera, un buzón o un cubo | No | 0,3–0,5 s | SFX | Sí | Máx. 3, distancia |
-| [ ] | `SFX_DebrisHit_Cover` | Choca una tapa de alcantarilla | No | 0,4–0,8 s | SFX | Sí | Máx. 3, distancia |
-| [ ] | `SFX_DebrisHit_Sign` | Choca una señal | No | 0,3–0,5 s | SFX | Sí | Máx. 3, distancia |
+| [x] | `SFX/DebrisHit/SFX_DebrisHit_Box_1–4` | Choca una caja | No | ~2 s | SFX | Variante + tono | Fuente: `Golpe Caja` |
+| [x] | `SFX/DebrisHit/SFX_DebrisHit_Bucket_1–6` | Choca el cubo que aparece ya volando | No | ~0,8 s | SFX | Variante + tono | Fuente: `Papelera volando` |
+| [x] | `SFX/DebrisHit/SFX_DebrisHit_Bin_1–6` | Choca la papelera de la calle (arrancada) | No | ~0,8 s | SFX | Variante + tono | Fuente: `Papelera estatica` |
+| [x] | `SFX/DebrisHit/SFX_DebrisHit_Mailbox_1–6` | Choca un buzón | No | ~0,9 s | SFX | Variante + tono | Fuente: `Buzon` |
+| [x] | `SFX/DebrisHit/SFX_DebrisHit_Cover_1–6` | Choca una tapa de alcantarilla | No | ~1,1 s | SFX | Variante + tono | Fuente: `Tapa Alcantarilla` |
+| [x] | `SFX/DebrisHit/SFX_DebrisHit_Sign_1–6` | Choca una señal | No | 1,5–2,3 s | SFX | Variante + tono | Fuente: `Señal` |
 | [ ] | `SFX_DebrisHit_Tree` | Choca un árbol volador | No | 0,4–0,6 s | SFX | Sí | Máx. 3, distancia |
 | [ ] | `SFX_DebrisHit_Pedestrian` | Un volador golpea a un peatón | No | 0,2–0,3 s | SFX | Sí | Máx. 3, distancia |
 
-El volumen sube con la velocidad del golpe; por debajo de `DebrisSfxMinSpeed` no suena y el mismo objeto no repite antes de `DebrisSfxCooldown`.
+El volumen sube con la velocidad del golpe; por debajo de `DebrisSfxMinSpeed` no suena y el mismo objeto no repite antes de `DebrisSfxCooldown`. Máx. 2 copias por variante.
+
+**Añadir o quitar variantes:** en `BP_FlyingDebris` (valores por defecto), `HitSounds` es la lista de todas las variantes seguidas, por objeto, en este orden: caja, cubo, tapa, árbol, papelera, buzón, señal y peatón. `HitStart` dice en qué posición empieza cada objeto y `HitCount` cuántas tiene. Ahora: inicio 0, 4, 10, 16, 17, 23, 29, 35 y cantidad 4, 6, 6, 1, 6, 6, 6, 1. El árbol y el peatón siguen con su placeholder.
 
 ## Arrancar mobiliario (ráfaga fuerte o Shift Wind)
 
