@@ -1,4 +1,4 @@
-# Lista de sonidos — Shifting Winds (H24)
+﻿# Lista de sonidos — Shifting Winds (H24)
 
 Todos los sonidos ya existen en el juego como **placeholder** (pitidos y ruidos generados por script) y ya están conectados a su momento. Para poner el sonido bueno **no hay que tocar ningún Blueprint**: basta con sustituir el archivo.
 
@@ -103,52 +103,43 @@ El volumen sube con la velocidad del golpe; por debajo de `DebrisSfxMinSpeed` no
 
 ## Música (para el músico)
 
-La música es **por capas**: 12 stems del mismo tema que suenan todos a la vez desde el principio; el juego sube y baja el volumen de cada uno. **`AMB` suena siempre** (también en los menús); el resto entra y sale al azar cada 4 compases. El máximo de pistas a la vez crece con la partida y **al 50 % ya pueden sonar todas**; desde ahí el número sube y baja al azar. **`KICK_BASS_01` y `KICK_BASS_02` nunca suenan a la vez**, así que como mucho suenan 11. En menús y finales: `AMB` y una pista al azar.
+La música va **por bloques** (D114): trozos del tema que se encadenan uno detrás de otro, sin corte, justo en el cambio de compás.
 
-Fuentes en `ArtSource/Audio/Music/` (los WAV tal como llegaron); assets en `Content/Paraguas/Audio/Music/`.
+- **Bloque 0:** suena en el menú principal, repitiéndose. Al pulsar Play sigue sonando hasta que termina.
+- **Bloque 1:** entra justo al acabar el bloque 0. Al reiniciar (Play again, Restart o caída por alcantarilla) la música empieza directamente aquí.
+- **Bloques 2–7:** después del 1, al azar entre el 2 y el 7, sin repetir el mismo dos veces seguidas.
 
-| Hecho | Asset | Papel | Loop | Sound Class |
-|---|---|---|---|---|
-| [x] | `SFX_Music_AMB` | **Base**: suena siempre. Primera de la lista | Sí | Music |
-| [x] | `SFX_Music_KICK_BASS_01` | Excluyente con la 02 | Sí | Music |
-| [x] | `SFX_Music_KICK_BASS_02` | Excluyente con la 01 | Sí | Music |
-| [x] | `SFX_Music_BONGOS` | Capa | Sí | Music |
-| [x] | `SFX_Music_HHCDO` | Capa | Sí | Music |
-| [x] | `SFX_Music_HHODO` | Capa | Sí | Music |
-| [x] | `SFX_Music_JAMBLOCK` | Capa | Sí | Music |
-| [x] | `SFX_Music_SHAKER` | Capa | Sí | Music |
-| [x] | `SFX_Music_SNARE` | Capa | Sí | Music |
-| [x] | `SFX_Music_TAMBOURINE` | Capa | Sí | Music |
-| [x] | `SFX_Music_TOM` | Capa | Sí | Music |
-| [x] | `SFX_Music_Wurlit` | Capa | Sí | Music |
+Fuentes en `ArtSource/Audio/Music/` (los WAV tal como llegaron, `BLOQUE0–7.wav`); assets en `Content/Paraguas/Audio/Music/`.
 
-Los placeholders `SFX_Music_Layer1–6` ya no se usan (siguen en `Content/Paraguas/Audio/`).
+| Hecho | Asset | Papel | Compases | Duración | Sound Class |
+|---|---|---|---|---|---|
+| [x] | `SFX_Music_Block0` | Menú (se repite) y entrada a la partida | 8 | 16,70 s | Music |
+| [x] | `SFX_Music_Block1` | Siempre el primero de la partida | 16 | 33,39 s | Music |
+| [x] | `SFX_Music_Block2` | Al azar | 16 | 33,39 s | Music |
+| [x] | `SFX_Music_Block3` | Al azar | 16 | 33,39 s | Music |
+| [x] | `SFX_Music_Block4` | Al azar | 16 | 33,39 s | Music |
+| [x] | `SFX_Music_Block5` | Al azar | 16 | 33,39 s | Music |
+| [x] | `SFX_Music_Block6` | Al azar | 16 | 33,39 s | Music |
+| [x] | `SFX_Music_Block7` | Al azar | 16 | 33,39 s | Music |
 
-**Formato de las capas:**
-- Mismo tempo y compás en todas: **115 BPM, 4/4, 16 compases** (33,3913 s; 1 472 556–1 472 557 muestras a 44,1 kHz, 24 bit, estéreo).
-- **Todas exactamente igual de largas, contadas en muestras** (no «más o menos»): si una dura una muestra más, con los minutos se desincronizan. *(Ahora hay una muestra de diferencia entre algunas; si se nota con el tiempo, igualarlas.)*
-- El loop tiene que cerrar sin clic: que el final enlace con el principio (colas de reverb incluidas: se pueden «doblar» al principio del archivo).
-- Cualquier combinación de capas debe sonar bien (salen y entran al azar), y `AMB` con una sola más también.
-- Mezcla pensando en que suenen todas juntas sin saturar.
+**Formato de los bloques:**
+- Todos al mismo tempo y compás: **115 BPM, 4/4**. Cada bloque dura un **número entero de compases** (pueden ser distintos entre bloques).
+- Sin loop dentro del archivo: el juego pone el siguiente bloque en el compás exacto en que acaba el anterior.
+- Las colas (reverb, platos) se cortan al final del archivo; si se quiere que «sigan» sobre el bloque siguiente, mejor dejarlas dentro del bloque.
+- WAV 44,1 o 48 kHz, 16 o 24 bit, estéreo.
 
-**Cómo sustituirlas:** igual que los efectos (mismo nombre, copiar encima en `Content/Paraguas/Audio/Music/`, Importar). Si cambias el BPM, el compás o la duración, díselo al agente o cambia los números en `DA_GameTuning`, categoría *Musica*.
+**Cómo sustituirlos:** igual que los efectos (mismo nombre, copiar encima en `Content/Paraguas/Audio/Music/`, Importar). **Si un bloque cambia de duración**, cambia su número de compases en `DA_GameTuning` › `MusicBlockBars` (la posición en la lista es el número de bloque).
 
-**Más o menos capas:** se pueden añadir o quitar sin tocar el Blueprint: en el actor `MusicManager` del nivel `L_City`, lista `MusicLayers`. La primera de la lista es la base (suena siempre). `ExclusiveA` / `ExclusiveB` (en el mismo actor) son las posiciones en la lista de las dos capas que no pueden sonar juntas (1 y 2; −1 para desactivarlo).
+**Más bloques:** se añaden en el actor `MusicManager` de `L_City`, lista `MusicBlocks`, y su número de compases en `MusicBlockBars`. El 0 y el 1 tienen su papel fijo; todos los demás entran en el sorteo.
 
-**Ajustes en `DA_GameTuning`, categoría *Musica*** (para lo que pida el músico):
+**Ajustes en `DA_GameTuning`, categoría *Musica*:**
 
 | Parámetro | Valor | Qué hace |
 |---|---|---|
-| `MusicBPM` | 115 | Tempo, para saber dónde caen los compases |
+| `MusicBPM` | 115 | Tempo del reloj musical (Quartz) |
 | `MusicBeatsPerBar` | 4 | Pulsos por compás |
-| `MusicChangeEveryBars` | 4 | Cada cuántos compases se decide qué capas suenan |
-| `MusicFadeTime` | 1 s | Fundido al entrar o salir una capa (empieza justo en el cambio de compás) |
-| `MusicLayersMin` | 2 | Pistas a la vez como mínimo (`AMB` + 1); también en los menús |
-| `MusicFullChaos` | 0,5 | Parte de la partida a la que ya pueden sonar todas (0,5 = a mitad de tiempo) |
-| `MusicCurvePower` | 1 | Forma de la subida: 1 = recta; > 1 tarda más en subir; < 1 sube antes |
-| `MusicSwapChance` | 0,5 | Lo fácil que una capa que suena deje su sitio a otra (0 = nunca se cambian; 1 = todo al azar) |
-| `MusicStepMax` | 2 | En cada cambio el número de pistas sube o baja al azar como mucho esto |
-| `MusicEarlyPush` | 1 | Empujón hacia arriba antes del 50 % (para que vaya creciendo); después, 0 |
-| `MusicDropChance` | 0,2 | Ya no se usa (lo sustituye `MusicStepMax`) |
+| `MusicBlockBars` | 8, 16, 16, 16, 16, 16, 16, 16 | Compases de cada bloque, en orden (bloque 0, 1, 2…) |
 | `MusicVolume` | 0,8 | Volumen general de la música (además del slider *Music*) |
-| `MusicEndLayers` | 2 | Pistas en las pantallas de victoria y derrota (`AMB` + 1) |
+
+Los 12 stems de la versión por capas (`SFX_Music_AMB`, `KICK_BASS_01`… en la misma carpeta) ya no se usan; siguen en el proyecto hasta que se decida borrarlos.
+
