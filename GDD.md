@@ -2297,6 +2297,11 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
     1. Los plugins del MCP (`MCPClientToolset`, `AllToolsets`, `ModelContextProtocol`) pasan a `TargetAllowList: Editor` en el `.uproject`. Si no, arrastran `CommonConversation` y el proyecto se trata como C++, que pide el SDK de Windows (en este equipo no hay Visual Studio).
     2. `DefaultGame.ini`: regla de `AssetManagerSettings` para `GameFeatureData` (carpeta `/Game/Unused`, solo editor). Sin ella el cocinado acaba con 2 errores.
   - **Probado:** el ejecutable arranca en ventana, carga `L_City` en 1,1 s y no da errores en su registro (`Build/Windows/ShiftingWinds/Saved/Logs`). Solo salen los «Divide by zero» de `BP_CityGenerator`, que ya existían. **Sin jugar** una partida en la build.
+- **2026-11-30** — **Arreglos para la build** (pedidos por el usuario tras probarla):
+  - **Teclas 1–5 de power-ups desactivadas:** `BP_PC_Paraguas.bDebugKeys` = false (ya controlaba `DebugKeysTick`). Para usarlas en el editor, ponerlo a true en el Blueprint (y volver a false antes de la build).
+  - **Sin cursor con mando, también en los menús:** en `WBP_Menu` (*Tick*), el `bShowMouseCursor` de los menús, que era siempre true, pasa a ser NO `bGamepad`, como ya hacía en partida. Con mando el ratón (oculto) sigue saltando al botón con foco.
+  - **El prota sigue al ratón sin tener que hacer clic:** `bUsingMouse` empezaba en false y solo se activaba al recibir movimiento del ratón (`IA_AimMouse`). Con `SetInputMode_GameOnly` y la captura «al primer clic» (`DefaultInput.ini`), ese movimiento no llega hasta clicar. Nueva función `BP_PlayerCharacter.MouseAtStart` (al principio de `GiveControl`): `bUsingMouse` = NO `BP_PC_Paraguas.bGamepad`. El apuntado usa `ConvertMouseLocationToWorldSpace`, que funciona sin captura.
+  - **Probado:** build nueva sin errores. **Sin probar jugando** (el agente no puede mover el ratón ni usar el mando en el juego).
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
