@@ -2291,6 +2291,12 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   - **`BP_CameraShake_ShiftGust`** (duplicado de `BP_CameraShake_WindGust`, patrón cambiado a *Wave Oscillator*): solo eje X, 30 uu a 8 Hz desde cero, 0,6 s (entrada 0,02 s, salida 0,4 s). `ShiftShake` (al final de `ShiftEndSfx`) lo lanza con `ClientStartCameraShake` en espacio *UserDefined* con el yaw del prota, que es hacia donde sale la ráfaga de `ShiftRelease`: la cámara se mueve adelante y atrás en esa dirección. Escala `ShiftShakeScale`. Se suma al temblor general de `HandleWindChanged`.
   - **Probado:** compila y PIE sin errores. **Sin probar:** pulsar Shift Wind (el MCP no puede pulsar teclas en el juego), cómo suena y cómo se ve. **El usuario lo prueba: «va bien».**
   - **Música en el tiempo bala (pedido por el usuario, sin romper el ritmo):** `SCM_SlowMo` lleva también `SC_Music` con **solo filtro** (paso bajo a 700 Hz y volumen ×0,85), **sin bajar el tono**: el tono en Unreal cambia la velocidad de reproducción, y el bloque acabaría después del compás en que Quartz pone el siguiente (se solaparían y se descuadraría todo). **Probado por el usuario: «va bien».**
+- **2026-11-29** — **Primera build empaquetada** (pedido por el usuario): `Build/Windows/ShiftingWinds.exe` (Win64, *Development*, ~1 GB; `Build/` no va a git).
+  - **Comando:** `RunUAT.bat BuildCookRun -project=<uproject> -noP4 -platform=Win64 -clientconfig=Development -build -cook -map=/Game/Paraguas/Maps/L_City -stage -pak -archive -archivedirectory=<proyecto>/Build -utf8output -unattended` (`C:\Program Files\Epic Games\UE_5.8\Engine\Build\BatchFiles\`). Con los shaders ya compilados tarda ~2 min.
+  - **Arreglos:**
+    1. Los plugins del MCP (`MCPClientToolset`, `AllToolsets`, `ModelContextProtocol`) pasan a `TargetAllowList: Editor` en el `.uproject`. Si no, arrastran `CommonConversation` y el proyecto se trata como C++, que pide el SDK de Windows (en este equipo no hay Visual Studio).
+    2. `DefaultGame.ini`: regla de `AssetManagerSettings` para `GameFeatureData` (carpeta `/Game/Unused`, solo editor). Sin ella el cocinado acaba con 2 errores.
+  - **Probado:** el ejecutable arranca en ventana, carga `L_City` en 1,1 s y no da errores en su registro (`Build/Windows/ShiftingWinds/Saved/Logs`). Solo salen los «Divide by zero» de `BP_CityGenerator`, que ya existían. **Sin jugar** una partida en la build.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
