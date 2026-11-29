@@ -103,41 +103,52 @@ El volumen sube con la velocidad del golpe; por debajo de `DebrisSfxMinSpeed` no
 
 ## Música (para el músico)
 
-La música es **por capas**: varias pistas del mismo tema que suenan todas a la vez desde el principio; el juego sube y baja el volumen de cada una. Al empezar solo suena la capa 1 y, según sube el caos, se pueden oír más a la vez; **al 70 % de la partida pueden sonar todas** (el tema completo).
+La música es **por capas**: 12 stems del mismo tema que suenan todos a la vez desde el principio; el juego sube y baja el volumen de cada uno. **`AMB` suena siempre** (también en los menús); el resto entra y sale al azar cada 4 compases. El máximo de pistas a la vez crece con la partida y **al 50 % ya pueden sonar todas**; desde ahí el número sube y baja al azar. **`KICK_BASS_01` y `KICK_BASS_02` nunca suenan a la vez**, así que como mucho suenan 11. En menús y finales: `AMB` y una pista al azar.
+
+Fuentes en `ArtSource/Audio/Music/` (los WAV tal como llegaron); assets en `Content/Paraguas/Audio/Music/`.
 
 | Hecho | Asset | Papel | Loop | Sound Class |
 |---|---|---|---|---|
-| [ ] | `SFX_Music_Layer1` | **Base**: suena siempre (también en los menús). Tiene que funcionar sola | Sí | Music |
-| [ ] | `SFX_Music_Layer2` | Capa 2 | Sí | Music |
-| [ ] | `SFX_Music_Layer3` | Capa 3 | Sí | Music |
-| [ ] | `SFX_Music_Layer4` | Capa 4 | Sí | Music |
-| [ ] | `SFX_Music_Layer5` | Capa 5 | Sí | Music |
-| [ ] | `SFX_Music_Layer6` | Capa 6 | Sí | Music |
+| [x] | `SFX_Music_AMB` | **Base**: suena siempre. Primera de la lista | Sí | Music |
+| [x] | `SFX_Music_KICK_BASS_01` | Excluyente con la 02 | Sí | Music |
+| [x] | `SFX_Music_KICK_BASS_02` | Excluyente con la 01 | Sí | Music |
+| [x] | `SFX_Music_BONGOS` | Capa | Sí | Music |
+| [x] | `SFX_Music_HHCDO` | Capa | Sí | Music |
+| [x] | `SFX_Music_HHODO` | Capa | Sí | Music |
+| [x] | `SFX_Music_JAMBLOCK` | Capa | Sí | Music |
+| [x] | `SFX_Music_SHAKER` | Capa | Sí | Music |
+| [x] | `SFX_Music_SNARE` | Capa | Sí | Music |
+| [x] | `SFX_Music_TAMBOURINE` | Capa | Sí | Music |
+| [x] | `SFX_Music_TOM` | Capa | Sí | Music |
+| [x] | `SFX_Music_Wurlit` | Capa | Sí | Music |
+
+Los placeholders `SFX_Music_Layer1–6` ya no se usan (siguen en `Content/Paraguas/Audio/`).
 
 **Formato de las capas:**
-- Mismo tempo (BPM) y compás en todas. El placeholder va a 120 BPM, 4/4, 8 compases (16 s).
-- **Todas exactamente igual de largas, contadas en muestras** (no «más o menos»): si una dura una muestra más, con los minutos se desincronizan.
+- Mismo tempo y compás en todas: **115 BPM, 4/4, 16 compases** (33,3913 s; 1 472 556–1 472 557 muestras a 44,1 kHz, 24 bit, estéreo).
+- **Todas exactamente igual de largas, contadas en muestras** (no «más o menos»): si una dura una muestra más, con los minutos se desincronizan. *(Ahora hay una muestra de diferencia entre algunas; si se nota con el tiempo, igualarlas.)*
 - El loop tiene que cerrar sin clic: que el final enlace con el principio (colas de reverb incluidas: se pueden «doblar» al principio del archivo).
-- WAV a 48 kHz, 16 o 24 bit. Estéreo vale.
-- Cualquier combinación de capas debe sonar bien (salen y entran al azar), y la 1 sola también.
+- Cualquier combinación de capas debe sonar bien (salen y entran al azar), y `AMB` con una sola más también.
 - Mezcla pensando en que suenen todas juntas sin saturar.
 
-**Cómo sustituirlas:** igual que los efectos (mismo nombre, copiar encima, Importar). Si cambias el BPM, el compás o la duración, díselo al agente o cambia los números en `DA_GameTuning`, categoría *Musica*.
+**Cómo sustituirlas:** igual que los efectos (mismo nombre, copiar encima en `Content/Paraguas/Audio/Music/`, Importar). Si cambias el BPM, el compás o la duración, díselo al agente o cambia los números en `DA_GameTuning`, categoría *Musica*.
 
-**Más o menos capas:** se pueden añadir o quitar sin tocar el Blueprint: en el actor `MusicManager` del nivel `L_City`, lista `MusicLayers`. La primera de la lista es la base.
+**Más o menos capas:** se pueden añadir o quitar sin tocar el Blueprint: en el actor `MusicManager` del nivel `L_City`, lista `MusicLayers`. La primera de la lista es la base (suena siempre). `ExclusiveA` / `ExclusiveB` (en el mismo actor) son las posiciones en la lista de las dos capas que no pueden sonar juntas (1 y 2; −1 para desactivarlo).
 
 **Ajustes en `DA_GameTuning`, categoría *Musica*** (para lo que pida el músico):
 
 | Parámetro | Valor | Qué hace |
 |---|---|---|
-| `MusicBPM` | 120 | Tempo, para saber dónde caen los compases |
+| `MusicBPM` | 115 | Tempo, para saber dónde caen los compases |
 | `MusicBeatsPerBar` | 4 | Pulsos por compás |
 | `MusicChangeEveryBars` | 4 | Cada cuántos compases se decide qué capas suenan |
 | `MusicFadeTime` | 1 s | Fundido al entrar o salir una capa (empieza justo en el cambio de compás) |
-| `MusicLayersMin` | 1 | Capas a la vez con caos 0 (y en los menús) |
-| `MusicFullChaos` | 0,7 | Caos al que ya pueden sonar todas |
+| `MusicLayersMin` | 2 | Pistas a la vez como mínimo (`AMB` + 1); también en los menús |
+| `MusicFullChaos` | 0,5 | Parte de la partida a la que ya pueden sonar todas (0,5 = a mitad de tiempo) |
 | `MusicCurvePower` | 1 | Forma de la subida: 1 = recta; > 1 tarda más en subir; < 1 sube antes |
 | `MusicSwapChance` | 0,5 | Lo fácil que una capa que suena deje su sitio a otra (0 = nunca se cambian; 1 = todo al azar) |
-| `MusicDropChance` | 0,2 | Probabilidad de que en un cambio suene una capa menos que el máximo (para que respire) |
+| `MusicStepMax` | 2 | En cada cambio el número de pistas sube o baja al azar como mucho esto |
+| `MusicEarlyPush` | 1 | Empujón hacia arriba antes del 50 % (para que vaya creciendo); después, 0 |
+| `MusicDropChance` | 0,2 | Ya no se usa (lo sustituye `MusicStepMax`) |
 | `MusicVolume` | 0,8 | Volumen general de la música (además del slider *Music*) |
-| `MusicEndLayers` | 1 | Capas en las pantallas de victoria y derrota |
+| `MusicEndLayers` | 2 | Pistas en las pantallas de victoria y derrota (`AMB` + 1) |
