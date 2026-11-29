@@ -2272,7 +2272,7 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
     - `PauseCheck`: con el juego en pausa para el reloj Quartz (`PauseClock`) y lo reanuda al salir (la música se para en pausa, como antes).
     - Debug: «Musica bloque N» en el HUD con `bShowDebug`.
   - **Tuning:** nueva `MusicBlockBars` (8, 16, 16, 16, 16, 16, 16, 16); borradas las 10 variables de capas. Lista `MusicBlocks` en el CDO y en el actor de `L_City`.
-  - Borradas las capas de prueba `SFX_Music_Layer1–6` (sin referencias). **Los 12 stems de D113 siguen en el proyecto sin usar**, hasta que el usuario diga si se borran.
+  - Borradas las capas de prueba `SFX_Music_Layer1–6` y, a petición del usuario, los 12 stems de D113 (sin referencias; los originales quedan en `ArtSource/Audio/Music/`). **Nota para agentes:** `AssetTools.delete` solo borra el paquete en memoria («Force Deleting») y deja el `.uasset` en disco, así que al reiniciar el editor vuelve a aparecer; hay que borrar también el archivo.
   - **Probado en PIE** (sin oírlo): en el menú, bloque 0 del compás 1 al 9 y vuelta a empezar; con `StartMode` 2 (devuelto a 0), bloque 1 del compás 1 al 17 y luego el 2 (al azar). Sin errores de Blueprint. **Sin comprobar:** el paso del 0 al 1 al pulsar Play (el MCP no pulsa botones en el juego), la pausa, y que el encadenado no tenga clic (hay que escucharlo).
   - **Notas para agentes:** en el editor de Olmo (en español) el DSL **no** acepta `+ - * if select` ni encadena la ejecución: ver la nota del 2026-11-29 (placeholders). La clase del reloj es `/Script/AudioMixer.QuartzClockHandle`. Un pin `Name` por referencia (`InClockName`) no admite literal: usar `Utilidades|Nombre|MakeLiteralName`. `Actor` ya tiene `Layers`.
 

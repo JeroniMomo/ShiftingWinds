@@ -141,5 +141,5 @@ Fuentes en `ArtSource/Audio/Music/` (los WAV tal como llegaron, `BLOQUE0–7.wav
 | `MusicBlockBars` | 8, 16, 16, 16, 16, 16, 16, 16 | Compases de cada bloque, en orden (bloque 0, 1, 2…) |
 | `MusicVolume` | 0,8 | Volumen general de la música (además del slider *Music*) |
 
-Los 12 stems de la versión por capas (`SFX_Music_AMB`, `KICK_BASS_01`… en la misma carpeta) ya no se usan; siguen en el proyecto hasta que se decida borrarlos.
+Los 12 stems de la versión por capas se borraron del proyecto el 2026-11-29 (D114); los originales siguen en `ArtSource/Audio/Music/`.
 
