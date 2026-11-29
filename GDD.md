@@ -2151,6 +2151,13 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   - **Manchas:** un ruido suave fijo (`PatchScale` 70 cm) lleva unas zonas hacia `PatchTint` (1,35; 1,2; 0,7: cálido y claro) y otras hacia `PatchTint2` (0,7; 0,82; 1,0: frío y oscuro). `PatchAmt` 0,8 y `PatchBright` 0,18 (brillo, ±). Las manchas no hierven; las pinceladas siguen encima.
   - **Tronco** (`GradHeight` 132) **y tocón** (25): `GradBottom` 0,7, `PatchAmt` 0,25, `PatchScale` 60.
   - **Visto en el visor:** copas con zonas claras y oscuras y la parte baja más oscura. Los parámetros se ajustan en `MI_TreeCanopy` y en las instancias del tronco y el tocón.
+- **2026-11-29** — **Copas todas del mismo color tras los ajustes del usuario:** el material estaba bien. Al ajustar `MI_TreeCanopy`, los cortes `VarT1–3` habían quedado por encima de 1 (1,02 / 1,17 / 1,37), y como `PerInstanceRandom` va de 0 a 1, todas las copas caían en `ColorA`. Devueltos a 0,5 / 0,72 / 0,84; el resto de ajustes del usuario se conservan (`DarkMul` 0,65, `GradHeight` 71, `GradPow` 2,56, `PatchAmt` 0,58, `PatchScale` 40, `FPS` 2, `Jitter` 20, `JitterCell` 0,5, `Contrast` 1,47, `TexScale` 188 y los dos `PatchTint`). **Regla:** los `VarT` son cortes entre 0 y 1, en orden creciente; si `VarT1` ≥ 1, solo se ve `ColorA`.
+- **2026-11-29** — **Borde deshilachado en las copas** (pedido por el usuario: que el borde no parezca tan sólido). En `M_LT_BoilFlatTree`, Custom `EdgeFade`, grupo *Borde*; se multiplica con el desvanecido antes del punteado (`DotSize`):
+  - **Borde de la silueta:** 1 − |N·V|. La normal mezcla la del vértice con una normal de elipsoide calculada desde el centro de la instancia (`EdgeSphere` 0,7, `EdgeExtent` 180 × 180 × 210), así la copa, que es *low poly*, no se ve a facetas.
+  - Se rompe con ruido (`EdgeNoise` 0,35, `EdgeNoiseScale` 35 cm) que hierve con el `FPS` del material (`EdgeBoil` 1; con 0 queda quieto).
+  - `EdgeWidth` 0,45 (ancho de la franja) y `EdgeAmt` 1 (0 lo apaga). El tronco y el tocón llevan `EdgeAmt` 0.
+  - **Coste:** unas pocas operaciones por píxel sobre un material que ya era *Masked*; sin geometría ni pasadas nuevas. Sin medir.
+  - **Visto en el visor:** contorno punteado e irregular en las copas y tronco sólido. Sin ver en movimiento.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
