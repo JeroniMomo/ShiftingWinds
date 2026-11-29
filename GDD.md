@@ -73,7 +73,7 @@
 |---|---|
 | Hito activo | **H25 — Rediseño de la dirección artística (D81–D86):** look probado en `L_LookTest` (materiales con los cuadros del usuario, suelo de plastilina con baldosas y hierba, *boiling*); kit de edificios modelado por el usuario y **montado en `L_City` por manzanas alrededor de la cámara, con desvanecido en GPU** (2026-11-25), pendiente de playtest y rendimiento; **tapa de alcantarilla con la cara pintada del usuario** (D87) y **concepts de Ito y los Workers** (D88). **H23 — Menús y flujo de partida: implementado el 2026-11-23**, falta probar con mando y el playtest del usuario. H16 — edificios altos con desvanecido del edificio entero y zócalo (D80): hecho el 2026-11-24 con las cajas actuales y probado por el usuario; falta ver el edificio de la meta y medir el rendimiento. H15 — Protagonista final: pasos 1–3 hechos (`SK_Human`, `A_Walk` y `A_Run` en `ArtSource/Human.blend`); siguiente, paso 4 (prota) (D72). H20 — Escalada de caos: implementada, falta el playtest del usuario. H14 cerrado el 2026-11-21 (personajes de prueba en el juego, pipeline Blender → Unreal probado). H18 y H21 cerrados el 2026-11-20 |
 | Proyecto | `ShiftingWinds.uproject` en `C:\Jerónimo\02_Videojuegos\Unreal\ShiftingWinds` |
-| Siguiente tarea | **H25 (2026-11-27):** (0) **Cámara adelantada (D92):** hecha y probada por el usuario («funciona genial»). (1) **Hierba 3D (D101):** la coloca ya `BP_CityGenerator` (plazas con calvas, calzada, bordes y adoquines; 75 687 piezas, §9). Con viento (olas, apartarse al pasar Ito y ráfaga al cambiar el viento, D103), probado por el usuario el 2026-11-28. Rendimiento medido el 2026-11-28 (§9): la hierba cuesta poco; el límite eran los peatones (hilo de juego, optimizados: 31 → 18 ms) y queda la GPU: Lumen alto + sombras en cascada + TSR alto ahorra ~8 ms sin cambiar el aspecto; aplicado el 2026-11-28: GPU de ~29,6 a ~15,5 ms (§9). D91 (olas, apartarse del prota) sigue como objetivo de aspecto. (2) **Lluvia vertical pintada** (`RainSkyTick`/`NS_RainSky`): el usuario la da por mejor; queda decidir si la lluvia lleva menos peso del viento ahora que la hierba lo enseña. (3) **Workers:** faltan las texturas de las caras y la quinta cabeza; colores definitivos. (4) `A_WalkSide`: apuntarlo como decisión si el usuario lo aprueba. (4b) **Rayas de viento en ráfaga (D104) y outline de portadores (D105):** hechos el 2026-11-28 (`NS_WindGust`, `M_PickupOutline`); outline aprobado por el usuario. **Rayas como aviso de ~1 s (D107)** hecho y probado por el usuario («funciona guay por ahora»); queda ajustar la ráfaga a su gusto. (5) **Mobiliario, voladores y alcantarilla:** modelados por el usuario y ya en el juego (2026-11-28, mallas normalizadas, §9). Falta: que el usuario los pruebe, materiales/colores propios, el aro de la alcantarilla con su material propio y ver volar árboles y señales. (6) Resto de H25: `A_CatchWind` (D82), puerta de meta con el kit, tiras de paleta, mover `LookTest/` a `Materials/`, optimización. Otros: H23 playtest con mando y **arte de UI pintado y juego sin palabras (D94–D102): menús, HUD, secuencia de inicio, finales y cursores hechos el 2026-11-28; correcciones del usuario hechas el 2026-11-28; falta que lo pruebe y el logo**; H15 `A_FallManhole`/`A_Victory`; playtests de H19 y H20; H24 sonido (compañero); **H26 — Postproceso y gradación de color** (propuesto el 2026-11-29, sin empezar). Todo en la rama `h25-ito-tapa`, unida a `main` el 2026-11-28 (avance directo, sin conflictos) |
+| Siguiente tarea | **H25 (2026-11-27):** (0) **Cámara adelantada (D92):** hecha y probada por el usuario («funciona genial»). (1) **Hierba 3D (D101):** la coloca ya `BP_CityGenerator` (plazas con calvas, calzada, bordes y adoquines; 75 687 piezas, §9). Con viento (olas, apartarse al pasar Ito y ráfaga al cambiar el viento, D103), probado por el usuario el 2026-11-28. Rendimiento medido el 2026-11-28 (§9): la hierba cuesta poco; el límite eran los peatones (hilo de juego, optimizados: 31 → 18 ms) y queda la GPU: Lumen alto + sombras en cascada + TSR alto ahorra ~8 ms sin cambiar el aspecto; aplicado el 2026-11-28: GPU de ~29,6 a ~15,5 ms (§9). D91 (olas, apartarse del prota) sigue como objetivo de aspecto. (2) **Lluvia vertical pintada** (`RainSkyTick`/`NS_RainSky`): el usuario la da por mejor; queda decidir si la lluvia lleva menos peso del viento ahora que la hierba lo enseña. (3) **Workers:** faltan las texturas de las caras y la quinta cabeza; colores definitivos. (4) `A_WalkSide`: apuntarlo como decisión si el usuario lo aprueba. (4b) **Rayas de viento en ráfaga (D104) y outline de portadores (D105):** hechos el 2026-11-28 (`NS_WindGust`, `M_PickupOutline`); outline aprobado por el usuario. **Rayas como aviso de ~1 s (D107)** hecho y probado por el usuario («funciona guay por ahora»); queda ajustar la ráfaga a su gusto. (5) **Mobiliario, voladores y alcantarilla:** modelados por el usuario y ya en el juego (2026-11-28, mallas normalizadas, §9). Colores por zona puestos el 2026-11-29 (D108). Falta: que el usuario los pruebe y ver volar árboles y señales. (6) Resto de H25: `A_CatchWind` (D82), puerta de meta con el kit, tiras de paleta, mover `LookTest/` a `Materials/`, optimización. Otros: H23 playtest con mando y **arte de UI pintado y juego sin palabras (D94–D102): menús, HUD, secuencia de inicio, finales y cursores hechos el 2026-11-28; correcciones del usuario hechas el 2026-11-28; falta que lo pruebe y el logo**; H15 `A_FallManhole`/`A_Victory`; playtests de H19 y H20; H24 sonido (compañero); **H26 — Postproceso y gradación de color** (propuesto el 2026-11-29, sin empezar). Todo en la rama `h25-ito-tapa`, unida a `main` el 2026-11-28 (avance directo, sin conflictos) |
 | Bloqueos | Ninguno. El compañero puede clonar el repositorio (`origin` en GitHub) para usar el panel en su ordenador; los `.uasset` van por Git LFS |
 | Última actualización | 2026-11-29 |
 
@@ -714,6 +714,7 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 | D105 | 2026-11-28 | **Portadores con outline en vez de esfera** (pedido por el usuario; cambia D29): se quita la esfera brillante de la cabeza. El portador lleva un **contorno brillante solo de la silueta exterior** (no cada borde de la malla) que **cambia rosa → celeste → amarillo a 12 fps**, **todos los portadores sincronizados**, y **se ve a través de edificios y obstáculos**. El color **no dice qué power-up lleva**: el jugador lo descubre al cogerlo |
 | D106 | 2026-11-28 | **Alcantarilla como pozo falso** (elección del usuario; concreta D25, D69 y D87): el agujero sigue siendo el disco plano de radio 104, pero su material dibuja **un tubo que baja** (paralaje según la cámara, *interior mapping* de un cilindro): **ladrillos en el morado de la paleta del suelo** que se oscurecen con la profundidad hasta **negro en el fondo**. **Sin escalera** (se probaron peldaños y el usuario los quitó). El contorno sigue siendo el radio de caída y el centro se sigue leyendo como negro, sin reflejos |
 | D107 | 2026-11-28 | **Las rayas avisan del cambio de viento** (pedido por el usuario; cambia el «sin aviso» de §6 y concreta D104): en los cambios aleatorios, **las rayas salen ~1 s antes** y **todo el cambio llega cuando cruzan la mitad de la pantalla** (por Ito): la fuerza del viento nuevo, el sonido, el temblor de cámara y la ola de la hierba (D103). El Shift Wind del jugador sigue siendo instantáneo y sin rayas |
+| D108 | 2026-11-29 | **Colores del mobiliario y los voladores** (elección del usuario): **varias zonas de color por objeto** (p. ej. cuerpo y tapa de la papelera, poste y placa de la señal). Cada zona es un material propio en Blender y tiene su color en Unreal, **sobre la textura pintada y el mojado de `M_LT_Prop`**, como el resto de la ciudad (no colores planos). **Los colores concretos los da el usuario** |
 
 ## 9. Registro de sesiones
 > Formato: fecha — qué se hizo — problemas — siguiente paso.
@@ -2100,6 +2101,56 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   - `BP_CityGenerator.SetupFurnitureMeshes`: el `SetMaterial` de `TreeCanopies` pasa a `MI_TreeCanopy` (y el material del componente, en la plantilla y en la instancia de `L_City`).
   - **Comprobado en PIE** (Ito colocado delante de un árbol): la copa se desvanece y se ve a Ito con su paraguas; sin el desvanecido, la copa lo tapa entero. **Ojo para pruebas:** mover al jugador editando su componente desde la herramienta vuelve a ejecutar su *construction script* y deja `WindManager` a None (errores en bucle); es cosa de la prueba, no del juego.
   - **Sin medir:** el coste en GPU de pasar las copas a *Masked*. **Pendiente del usuario:** verlo jugando y ajustar el radio (en `MI_TreeCanopy`, grupo *Fade*).
+- **2026-11-29** — **Colores del mobiliario y los voladores (D108)**, con los colores que da el usuario:
+  - **Blender** (`City_Props.blend`): el usuario separa zonas con materiales `M_Prop_<Objeto>_<Zona>`. El agente completa:
+    - materiales propios para las piezas de un solo color (`M_Prop_Base`, `M_Prop_Tree_Copa/Tronco/Tocon`);
+    - asigna las caras que se habían quedado en `M_Props` (cubo, placa y poste);
+    - en el buzón: la cara de abajo a piedra y 8 caras del interior de la ranura a metal;
+    - quita ranuras vacías y unifica el prefijo `M_Prop_`.
+
+    Reexportadas las 12 piezas (`export_props` y `export_props_game`).
+  - **Reimportación sin romper referencias:** cada malla se importa como `_New`, se repuntan los ISM (plantilla e instancia de `L_City`) y los `SetStaticMesh` de `SetupFurnitureMeshes` y `BP_FlyingDebris.Setup`, se comprueba que la vieja no tiene referenciadores (hubo que volver a guardar `BP_FlyingDebris` para que se actualizara el registro), se borra la vieja y se renombra la nueva.
+  - **Materiales:**
+    - **`M_LT_PropVar`:** copia de `M_LT_Prop` en la que `Color` se sustituye por un Custom `PickColor` que elige entre `ColorA–D` con `PerInstanceRandom` y los cortes `VarT1–3`.
+    - **`M_LT_PropFade`** (copas): recibe el mismo selector.
+    - **Fuera del ISM** (los voladores), `PerInstanceRandom` vale 0, así que sale `ColorA`.
+  - **Instancias** en **`/Game/Paraguas/Materials/Props/`** (color en sRGB):
+    - papelera: `MI_Prop_Bin_Outside` `#5F8A86`, `MI_Prop_Bin_Inside` `#A56E70`;
+    - buzón:
+      - `MI_Prop_Mailbox_Painted` (variantes a tercios: naranja `#D07A38`, rojo rosado `#C45A66`, verde `#6F9A55`);
+      - `MI_Prop_Mailbox_Metal` `#6E7D9A`;
+      - `MI_Prop_Mailbox_Stone` (`GroundA` × 1,4);
+    - tronco y tocón: `MI_Prop_Tree_Tronco` `#776A84`;
+    - señal: `MI_Prop_Sign_Placa` `#C45E6A`; poste y base: `MI_Prop_VerdeGris` `#7D8C77`;
+    - caja: `MI_Prop_Caja` `#9A6234` y `MI_Prop_Caja_Tape` (mismo color, `Wetness` 1, `TexAmt` 0,35: brillante y más liso);
+    - cubo: `MI_Prop_Bucket` `#6A6E9C`;
+    - aro: `MI_Prop_Manhole_Border` (variantes `TileA`/`TileB` × 1,3, mitad y mitad);
+    - **`MI_TreeCanopy`:** los cuatro tonos de punta de `M_Grass` × 2,2 (oliva, gris, amarillento, naranja), con los cortes de la hierba (0,5 / 0,72 / 0,84).
+  - **Asignación:**
+    - cada zona en su ranura de la malla;
+    - sin `OverrideMaterials` en los ISM `Bins` y `Mailboxes`, para que se vean todas las zonas;
+    - en `SetupFurnitureMeshes` y `BP_FlyingDebris.Setup`, los `SetMaterial` repuntados (`MI_TreeTrunk` → tronco, `MI_SignPole` → verde grisáceo, `MI_DebrisHeavy` → placa, `MI_DebrisLight` → caja, `MI_DebrisMedium` → cubo, `MI_Bin` → papelera, `MI_Mailbox` → pintura, `MI_DebrisHuge` → `MI_TreeCanopy`).
+    - Los MI antiguos quedan sin usar en el mobiliario.
+  - **Comprobado en el visor:** buzones de tres colores, papeleras de dos, señal, copas oliva y naranja, y el aro con los tonos de los adoquines. **Sin ver aún en partida ni volando.**
+  - **De paso, `DefaultScalability.ini` comprobado tras el reinicio:** con `sg.*` = 3 se aplican las variables del nivel alto (`r.Lumen.ScreenProbeGather.DownsampleFactor` 32, atlas 3584, `r.TSR.History.ScreenPercentage` 100).
+- **2026-11-29** — **Árbol en color plano con *boiling*** (pedido por el usuario, como la ropa de Ito; cambia la copa y el tronco de D108):
+  - **`/Game/Paraguas/LookTest/M_LT_BoilFlatTree`:** copia de `M_LT_BoilFlat` (*unlit*, pinceladas `T_Paint_Stroke_Mask` que saltan a `FPS`, temblor de vértices por celdas), con estos cambios:
+    - marcada para ISM y *Masked*;
+    - `MeshScale` multiplica las dos posiciones locales: las mallas están normalizadas, y así pinceladas y celdas salen a tamaño real;
+    - `Color` sale del selector de variantes (`ColorA–D`, `VarT1–3`, `PerInstanceRandom`) y `Dark` = color × `DarkMul` (0,45);
+    - el desvanecido de las copas (`MPC_Wind.PlayerPos`, punteado, *ShadowReplace*);
+    - `JitterCell` (tamaño de celda del temblor, antes 4 cm fijo) sacado a parámetro, en el grupo *Deformacion* junto a `Jitter` y `FPS`.
+  - **Instancias:**
+    - `MI_TreeCanopy`: tonos de la hierba × 2,2 × 0,085, el factor de la ropa de Ito, porque es *unlit*; `MeshScale` (3,6; 3,6; 2,88);
+    - `MI_Prop_Tree_Tronco`: `#776A84` × 0,085, `MeshScale` (0,42; 0,42; 2,64);
+    - nueva **`MI_Prop_Tree_Tocon`**: mismo color, `MeshScale` (0,45; 0,45; 0,5). Va en la ranura de `SM_Tree_Stump` y en el `SetMaterial` de `Stumps` en `SetupFurnitureMeshes`.
+  - El árbol sigue proyectando sombra en el suelo (solo deja de recibir luz y sombreado).
+  - **Visto en el visor:** copas planas con pinceladas, en oliva, naranja y gris verdoso. El tronco sale en gris violeta claro. **El usuario va a ajustar la deformación de la copa** en `MI_TreeCanopy` (*Deformacion*: `Jitter`, `JitterCell`, `FPS`).
+- **2026-11-29** — **Variación de color dentro de cada árbol** (pedido por el usuario: «se ve raro que sea todo el mismo color»). En el Custom de color de `M_LT_BoilFlatTree`, grupo *Color*:
+  - **Degradado de sombra plana:** se oscurece hacia abajo según la altura local real. `GradBottom` (0,45: multiplicador abajo), `GradHeight` (211 en la copa: media altura) y `GradPow` (1).
+  - **Manchas:** un ruido suave fijo (`PatchScale` 70 cm) lleva unas zonas hacia `PatchTint` (1,35; 1,2; 0,7: cálido y claro) y otras hacia `PatchTint2` (0,7; 0,82; 1,0: frío y oscuro). `PatchAmt` 0,8 y `PatchBright` 0,18 (brillo, ±). Las manchas no hierven; las pinceladas siguen encima.
+  - **Tronco** (`GradHeight` 132) **y tocón** (25): `GradBottom` 0,7, `PatchAmt` 0,25, `PatchScale` 60.
+  - **Visto en el visor:** copas con zonas claras y oscuras y la parte baja más oscura. Los parámetros se ajustan en `MI_TreeCanopy` y en las instancias del tronco y el tocón.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
