@@ -42,6 +42,8 @@ Todos los grupos menos `SC_Music` cuelgan de `SC_SFX` (slider *Effects* de opcio
 
 Lo mismo sirve para los grupos: selecciona los `SC_` y abre la matriz.
 
+**Reverb al salir:** al pulsar *Play again*, *Restart* o *Main menu* (y al caer por una alcantarilla), la música, el viento y la lluvia se apagan en 0,8 s dentro de una reverb grande y la pantalla se queda en negro 1 s más para oír la cola. Se ajusta en `DA_GameTuning` › *Audio*: `ExitHold` (espera extra, 1 s), `ExitReverbDecay` (largo de la cola, 3,5 s) y `ExitReverbWet` (cantidad de reverb, 0,7). El tiempo del apagado está en `Audio/SCM_Exit` (`FadeInTime`, 0,8 s).
+
 ## Ambiente
 
 | Hecho | Asset | Cuándo suena | Loop | Duración aprox. | Sound Class | Varía | Notas |
