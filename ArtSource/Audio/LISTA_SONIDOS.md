@@ -107,7 +107,7 @@ El volumen sube con la velocidad del golpe; por debajo de `DebrisSfxMinSpeed` no
 | [x] | `SFX/PowerUps/SFX_UseTime_1–3` | Usar Tiempo (+15 s) | No | ~3,5 s | SFX (`SC_Powerups`) | Variante + tono | Fuente: `Tiempo`. `UseTimeSounds` |
 | [x] | `SFX/PowerUps/SFX_UseFreeze_1–3` | Usar Quietos (stop) | No | ~2,4 s | SFX (`SC_Powerups`) | Variante + tono | Fuente: `Stop`. `UseFreezeSounds` |
 | [x] | `SFX/PowerUps/SFX_UseLight_1–3` | Usar Ligero | No | ~2,3 s | SFX (`SC_Powerups`) | Variante + tono | Fuente: `Ligero`. `UseLightSounds` |
-| [x] | `SFX/PowerUps/SFX_UsePush_1–4` | Usar Empuje (estornudo). **El empujón sale a mitad del sonido** | No | 1,4–1,6 s | SFX (`SC_Powerups`) | Variante + tono | Fuente: `Empujon`. `UsePushSounds`; el momento del empujón de cada variante, en `UsePushDelays` (0,738 / 0,692 / 0,808 / 0,800 s): súbelo o bájalo para cuadrarlo con el «¡chús!» |
+| [x] | `SFX/PowerUps/SFX_UsePush_1–4` | Usar Empuje (estornudo). **El empujón sale hacia el primer cuarto del sonido** | No | 1,4–1,6 s | SFX (`SC_Powerups`) | Variante + tono | Fuente: `Empujon`. `UsePushSounds`; el momento del empujón de cada variante, en `UsePushDelays` (0,40 / 0,37 / 0,43 / 0,43 s): súbelo o bájalo para cuadrarlo con el «¡chús!» |
 
 Las listas están en los valores por defecto de `BP_PlayerCharacter` (categoría *PowerUps*). Los placeholders `SFX_Pickup_*` y `SFX_PushBlast` se borraron el 2026-11-30.
 
