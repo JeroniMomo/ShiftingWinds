@@ -2348,6 +2348,8 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   - **Estornudo antes:** `UsePushDelays` 0,40 / 0,37 / 0,43 / 0,43 s (antes ~0,7–0,8).
   - **Mando:** en `IMC_Default`, `IA_ShiftWind` pasa de `Gamepad_LeftTrigger`/`RightTrigger` a `Gamepad_FaceButton_Left` (X de Xbox).
   - **HUD (`DrawPowerUps`):** tras pintar la cajita, cast a `BP_PC_Paraguas` y, según `bGamepad`, `DrawTexture` de `T_UI_Pad_Button` (46 × 45) o `T_UI_Key_Shift` (72 × 44), centrado bajo la cajita (Y 210), con el mismo fotograma de hervido que los iconos de Quietos y Ligero y tinte 1,3 con alfa `Lerp(0,35; 1; HeldPower > 0)`. PIE sin errores; **sin verlo en pantalla** ni probar el mando.
+  - **Con mando salía Shift al empezar** (lo vio el usuario): `bGamepad` solo se activaba con `AnyGamepadPressed` (`WasInputKeyJustPressed` de botones), y en los menús los botones de UMG se quedan la pulsación y el stick no contaba. En `MenuInput`, la condición pasa a ser (`AnyGamepadPressed` O el último dispositivo usado es un mando: `InputDeviceSubsystem.GetMostRecentlyUsedHardwareDevice(GetPlatformUserId).PrimaryDeviceType` = `Gamepad`) Y NO `bGamepad`. `AnyGamepadPressed` no se toca (en la pantalla de título sigue siendo «pulsa un botón»). Sigue siendo de ida: una vez con mando no vuelve a teclado, como antes.
+  - **Sin recuadro azul de foco en los menús** (pedido por el usuario): `RenderFocusRule=Never` en `[/Script/Engine.UserInterfaceSettings]` (`DefaultEngine.ini`; antes `NavigationOnly`). El botón con foco se sigue viendo por la mano. PIE sin errores; sin probarlo con el mando.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
