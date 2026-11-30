@@ -2305,7 +2305,8 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 - **2026-11-30** — **Sonido: caída por distancia y mezcla por grupos** (pedido por el usuario: los golpes se oían muy cerca y los niveles estaban desbalanceados):
   - **Distancia (`BP_GM_Paraguas.PlaySfx`):** entre el `MapRangeClamped` y el `Lerp` entra un `Power` con `SfxFalloffPower` (2). `SfxHearNear` 500 y `SfxHearFar` 3500: a todo volumen hasta 5 m, ~45 % a 15 m, ~10 % a 25 m y nada a 35 m.
   - **Grupos:** seis *Sound Classes* nuevas, hijas de `SC_SFX` (duplicadas de ella; `ParentClass` = `SC_SFX` y añadidas a `SC_SFX.ChildClasses`): `SC_Ambient` (7), `SC_Wind` (13), `SC_Hits` (41), `SC_Voices` (1), `SC_Powerups` (12) y `SC_UI` (11). Cada efecto pasa a su grupo; la música sigue en `SC_Music`. Los sliders (`ApplyVolumes`, con *Apply To Children*) y `SCM_SlowMo` (también con hijos) siguen aplicándose. Volumen por grupo en la clase (**Properties › Volume**) y por sonido en el asset (**Sound › Volume**). Cómo verlos en tabla (matriz de propiedades) en `LISTA_SONIDOS.md`, sección *Mezcla*.
-  - **Probado:** PIE sin errores. **Sin oírlo**; comprobar que los sliders de opciones siguen mandando sobre los grupos.
+  - **Probado:** PIE sin errores. **Sin oírlo**; comprobar que los sliders de opciones siguen mandando sobre los grupos. **El usuario lo prueba: «va bien».**
+- **2026-11-30** — **Tiempo bala con barrido** (pedido por el usuario: el cambio de sonido se oía instantáneo): `SCM_SlowMo` pasa de 0,15 / 0,3 s a **0,5 s de entrada y 0,5 s de salida** (`FadeInTime` / `FadeOutTime` del asset), para que el tono y el filtro bajen y vuelvan como una automatización corta. Sin oírlo. Si aun así suena de golpe, la alternativa es mover el tono y el filtro a mano en cada fotograma con `SetSoundMixClassOverride`.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
