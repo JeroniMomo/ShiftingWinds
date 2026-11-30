@@ -2322,6 +2322,7 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   - **Limpieza:** `BP_MusicManager.ResetExitAudio` (al principio de `InitMusic`) quita la reverb y hace *pop* de `SCM_Exit`, porque las dos cosas sobreviven a la recarga del nivel.
   - **Tuning (*Audio*):** `ExitHold` 1, `ExitReverbDecay` 3,5, `ExitReverbWet` 0,7.
   - **Probado:** compila y PIE arranca sin errores. **Sin probar pulsando los botones** (el MCP no puede) ni oírlo.
+  - **Ajuste (pedido por el usuario: «que suene un poco antes y más fuerte»):** la reverb quita parte del sonido directo nada más pulsar (`DryLevel` = `ExitReverbDry` 0,3), más reverb (`ExitReverbWet` 1,5), cola más larga y densa (`ExitReverbDecay` 4, `LateGain` = `ExitReverbLateGain` 2) y la música y el ambiente se apagan antes (`SCM_Exit` entrada 0,8 → 0,5 s), así la cola llega antes. `ExitHold` lo había bajado el usuario a 0,5 s.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
