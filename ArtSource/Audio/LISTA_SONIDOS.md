@@ -75,11 +75,11 @@ Suena el del objeto que choca (contra lo que sea: edificio, otro objeto, prota).
 | [x] | `SFX/DebrisHit/SFX_DebrisHit_Cover_1–6` | Choca una tapa de alcantarilla | No | ~1,1 s | SFX | Variante + tono | Fuente: `Tapa Alcantarilla` |
 | [x] | `SFX/DebrisHit/SFX_DebrisHit_Sign_1–6` | Choca una señal | No | 1,5–2,3 s | SFX | Variante + tono | Fuente: `Señal` |
 | [x] | `SFX/DebrisHit/SFX_DebrisHit_Tree_1–6` | Choca un árbol volador | No | ~2 s | SFX (`SC_Hits`) | Variante + tono | Fuente: `Arboles` |
-| [x] | `SFX/DebrisHit/SFX_DebrisHit_Pedestrian_1–23` | Golpe a un peatón: cuando lo golpea un volador, **cuando choca con el prota** y **cuando cae por una alcantarilla** | No | ~1,3 s | SFX (`SC_Hits`) | Variante + tono | Fuente: `Pedestrians`. El choque con el prota y la caída usan la lista `PedHitSounds` de `BP_Pedestrian` |
+| [x] | `SFX/DebrisHit/SFX_DebrisHit_Pedestrian_1–23` (sin el 4: 22) | Golpe a un peatón: cuando lo golpea un volador, **cuando choca con el prota** y **cuando cae por una alcantarilla** | No | ~1,3 s | SFX (`SC_Hits`) | Variante + tono | Fuente: `Pedestrians`. El choque con el prota y la caída usan la lista `PedHitSounds` de `BP_Pedestrian` |
 
 El volumen sube con la velocidad del golpe; por debajo de `DebrisSfxMinSpeed` no suena y el mismo objeto no repite antes de `DebrisSfxCooldown`. Máx. 2 copias por variante.
 
-**Añadir o quitar variantes:** en `BP_FlyingDebris` (valores por defecto), `HitSounds` es la lista de todas las variantes seguidas, por objeto, en este orden: caja, cubo, tapa, árbol, papelera, buzón, señal y peatón. `HitStart` dice en qué posición empieza cada objeto y `HitCount` cuántas tiene. Ahora: inicio 0, 4, 10, 16, 22, 28, 34, 40 y cantidad 4, 6, 6, 6, 6, 6, 6, 23 (63 sonidos en total).
+**Añadir o quitar variantes:** en `BP_FlyingDebris` (valores por defecto), `HitSounds` es la lista de todas las variantes seguidas, por objeto, en este orden: caja, cubo, tapa, árbol, papelera, buzón, señal y peatón. `HitStart` dice en qué posición empieza cada objeto y `HitCount` cuántas tiene. Ahora: inicio 0, 4, 10, 16, 22, 28, 34, 40 y cantidad 4, 6, 6, 6, 6, 6, 6, 22 (62 sonidos en total). **Para quitar un sonido de peatón:** borrarlo de `HitSounds` (están al final) y de `PedHitSounds` en `BP_Pedestrian`, y bajar el último número de `HitCount`; para otros objetos, además hay que bajar en 1 los `HitStart` de los objetos que van detrás.
 
 ## Arrancar mobiliario (ráfaga fuerte o Shift Wind)
 
