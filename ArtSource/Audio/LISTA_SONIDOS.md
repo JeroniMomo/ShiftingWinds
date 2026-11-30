@@ -15,7 +15,33 @@ Las fuentes de los placeholders y el script que los genera están en `ArtSource/
 **Leyenda:**
 - *Varía*: el juego cambia un poco el tono y el volumen cada vez que suena (para que no canse).
 - *Máx.*: cuántas copias pueden sonar a la vez; las demás se cortan.
-- *Distancia*: baja de volumen si pasa lejos del prota (a partir de 25 m; a 60 m ya no se oye).
+- *Distancia*: baja de volumen si pasa lejos del prota: a todo volumen hasta 5 m, y luego cae deprisa (a 15 m, ~45 %; a 25 m, ~10 %; a 35 m ya no se oye). Se ajusta en `DA_GameTuning` › *Audio*: `SfxHearNear` (500), `SfxHearFar` (3500) y `SfxFalloffPower` (2: más alto = cae más deprisa; 1 = en línea recta).
+
+## Mezcla: subir y bajar niveles
+
+Hay **dos mandos que se multiplican**: el del **grupo** y el de **cada sonido**. Todo se oye cambiar al momento, también jugando en PIE.
+
+**Grupos** (*Sound Classes*, en `Content/Paraguas/Audio/`). Ábrelo con doble clic y cambia **Properties › Volume** (1 = como está; 0,5 = la mitad; puede pasar de 1):
+
+| Grupo | Qué lleva | Sonidos |
+|---|---|---|
+| `SC_Music` | Los 8 bloques de música | 8 |
+| `SC_Ambient` | Viento de fondo (5 pistas), lluvia y aleteo del paraguas | 7 |
+| `SC_Wind` | Ráfagas (12) y aviso de ráfaga | 13 |
+| `SC_Hits` | Choques de voladores, choque del prota, arrancar mobiliario y caída por alcantarilla | 41 |
+| `SC_Voices` | Gritillos de los peatones | 1 |
+| `SC_Powerups` | Coger power-ups, Empuje, fin de power-up, «+15», paraguas abrir/cerrar y tiempo bala | 12 |
+| `SC_UI` | Menús, finales, iris, reloj vibrando y tic de los últimos segundos | 11 |
+
+Todos los grupos menos `SC_Music` cuelgan de `SC_SFX` (slider *Effects* de opciones); `SC_Music` cuelga del slider *Music*. Los sliders siguen mandando por encima.
+
+**Cada sonido** (el asset del sonido, campo **Sound › Volume**). Para verlos todos en una sola tabla:
+1. En el Content Browser, abre `Content/Paraguas/Audio` y activa la vista de subcarpetas (o busca `SFX_`).
+2. Filtra por **Sound Wave**, selecciónalos todos (Ctrl+A).
+3. Clic derecho › **Acciones de recursos › Edición en bloque mediante matriz de propiedades** (*Bulk Edit via Property Matrix*).
+4. En el panel de la derecha, fija (icono de chincheta) **Volume** y **Sound Class Object**: queda una tabla con una fila por sonido. Cambia el número de la columna *Volume* (1 = como está).
+
+Lo mismo sirve para los grupos: selecciona los `SC_` y abre la matriz.
 
 ## Ambiente
 

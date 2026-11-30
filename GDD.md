@@ -242,7 +242,7 @@ Todos los parámetros viven en un struct o Data Asset (`DA_GameTuning`) para pod
 
 | Parámetro | Valor | Notas |
 |---|---|---|
-| SfxHearNear / SfxHearFar | 2500 / 6000 uu | Los sonidos con posición (choques, gritillos, arrancar) bajan de volumen entre estas distancias al prota |
+| SfxHearNear / SfxHearFar / SfxFalloffPower | 500 / 3500 uu / 2 | Los sonidos con posición (choques, gritillos, arrancar) bajan de volumen entre estas distancias al prota, con la caída elevada a `SfxFalloffPower` (2026-11-30; antes 2500 / 6000 en línea recta) |
 | SfxVolumeVar / SfxPitchVar | 0,15 / 0,08 | Variación al azar de volumen (hacia abajo) y tono (±) de los que se repiten |
 | DebrisSfxMinSpeed / DebrisSfxCooldown | 150 uu/s / 0,25 s | Velocidad mínima del volador para sonar y espera entre sonidos del mismo objeto |
 | PedScreamChance | 0,5 | Probabilidad de gritillo al empujar a un peatón (al caer, siempre) |
@@ -2302,6 +2302,10 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   - **Sin cursor con mando, también en los menús:** en `WBP_Menu` (*Tick*), el `bShowMouseCursor` de los menús, que era siempre true, pasa a ser NO `bGamepad`, como ya hacía en partida. Con mando el ratón (oculto) sigue saltando al botón con foco.
   - **El prota sigue al ratón sin tener que hacer clic:** `bUsingMouse` empezaba en false y solo se activaba al recibir movimiento del ratón (`IA_AimMouse`). Con `SetInputMode_GameOnly` y la captura «al primer clic» (`DefaultInput.ini`), ese movimiento no llega hasta clicar. Nueva función `BP_PlayerCharacter.MouseAtStart` (al principio de `GiveControl`): `bUsingMouse` = NO `BP_PC_Paraguas.bGamepad`. El apuntado usa `ConvertMouseLocationToWorldSpace`, que funciona sin captura.
   - **Probado:** build nueva sin errores. **Probado por el usuario en la build: «todo bien»** (las tres cosas).
+- **2026-11-30** — **Sonido: caída por distancia y mezcla por grupos** (pedido por el usuario: los golpes se oían muy cerca y los niveles estaban desbalanceados):
+  - **Distancia (`BP_GM_Paraguas.PlaySfx`):** entre el `MapRangeClamped` y el `Lerp` entra un `Power` con `SfxFalloffPower` (2). `SfxHearNear` 500 y `SfxHearFar` 3500: a todo volumen hasta 5 m, ~45 % a 15 m, ~10 % a 25 m y nada a 35 m.
+  - **Grupos:** seis *Sound Classes* nuevas, hijas de `SC_SFX` (duplicadas de ella; `ParentClass` = `SC_SFX` y añadidas a `SC_SFX.ChildClasses`): `SC_Ambient` (7), `SC_Wind` (13), `SC_Hits` (41), `SC_Voices` (1), `SC_Powerups` (12) y `SC_UI` (11). Cada efecto pasa a su grupo; la música sigue en `SC_Music`. Los sliders (`ApplyVolumes`, con *Apply To Children*) y `SCM_SlowMo` (también con hijos) siguen aplicándose. Volumen por grupo en la clase (**Properties › Volume**) y por sonido en el asset (**Sound › Volume**). Cómo verlos en tabla (matriz de propiedades) en `LISTA_SONIDOS.md`, sección *Mezcla*.
+  - **Probado:** PIE sin errores. **Sin oírlo**; comprobar que los sliders de opciones siguen mandando sobre los grupos.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
