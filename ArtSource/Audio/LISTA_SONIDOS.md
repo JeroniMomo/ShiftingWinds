@@ -29,8 +29,9 @@ Hay **dos mandos que se multiplican**: el del **grupo** y el de **cada sonido**.
 | `SC_Ambient` | Viento de fondo (5 pistas), lluvia y aleteo del paraguas | 7 |
 | `SC_Wind` | Ráfagas (12) y aviso de ráfaga | 13 |
 | `SC_Hits` | Choques de voladores, choque del prota, arrancar mobiliario y caída por alcantarilla | 41 |
-| `SC_Powerups` | Coger power-ups, Empuje, fin de power-up, «+15», paraguas abrir/cerrar y tiempo bala | 12 |
-| `SC_UI` | Menús, finales, iris, reloj vibrando y tic de los últimos segundos | 11 |
+| `SC_Powerups` | Coger y usar power-ups, fin de power-up, «+15», paraguas abrir/cerrar (también el clic y el atrás de los menús) y tiempo bala | 28 |
+| `SC_UI` | Menús (empezar partida, slider), finales, iris, reloj vibrando y tic de los últimos segundos | 9 |
+| `SC_Footsteps` | Pasos de Ito (2026-11-30) | 7 |
 
 Todos los grupos menos `SC_Music` cuelgan de `SC_SFX` (slider *Effects* de opciones); `SC_Music` cuelga del slider *Music*. Los sliders siguen mandando por encima.
 
@@ -57,12 +58,19 @@ Lo mismo sirve para los grupos: selecciona los `SC_` y abre la matriz.
 | Hecho | Asset | Cuándo suena | Loop | Duración aprox. | Sound Class | Varía | Notas |
 |---|---|---|---|---|---|---|---|
 | [ ] | `SFX_UmbrellaFlap` | Siempre; el volumen sigue la fuerza del viento (aleteo del paraguas) | Sí | 1–3 s | SFX | No | `FlapVolume` |
+| [x] | `SFX/Footsteps/SFX_Footstep_1–7` | Un paso al azar en cada notify `AN_Footstep` de las animaciones de Ito (**hay que colocar los notifies a mano**: ver abajo) | No | 0,8–1,9 s | SFX (`SC_Footsteps`) | Variante + tono | Fuente: `Pasos`. Lista `FootstepSounds` de `BP_PlayerCharacter` |
+| [x] | `SFX/Umbrella/SFX_UmbrellaClose_1–2` | Cerrar el paraguas: al empezar Shift Wind y el **atrás** de los menús | No | ~1,7 s | SFX (`SC_Powerups`) | Variante + tono | Fuente: `Paraguas/Cerrar paraguas` |
+| [x] | `SFX/Umbrella/SFX_UmbrellaOpen_1–2` | Abrir el paraguas: al soltar la ráfaga de Shift Wind y el **clic** de los menús | No | ~1,7 s | SFX (`SC_Powerups`) | Variante + tono | Fuente: `Paraguas/Abrir paraguas`. En los menús, lista `MenuSounds` de `BP_PC_Paraguas` |
+
+**Pasos por animación:** el MCP no puede editar los notifies de las animaciones, así que se colocan a mano: abre `A_Walk`, `A_Run` y `A_WalkSide` (`Meshes/Characters/Human`), y en la pista *Notifies* clic derecho en el fotograma en que apoya cada pie › **Add Notify › AN_Footstep**. Las animaciones las comparten los peatones, pero el notify solo suena con Ito.
 | [ ] | `SFX_PlayerHit` | Al chocar con un peatón o un volador (cualquier empujón al prota) | No | 0,2–0,4 s | SFX | Sí | Máx. 2 |
 | [ ] | `SFX_ManholeFall` | Al caer por una alcantarilla | No | ~1 s | SFX | No | |
 
 ## Peatones
 
-Los peatones usan el **golpe de peatón** (`SFX_DebrisHit_Pedestrian_1–23`, ver *Choques de voladores*): suena cuando les golpea un volador, cuando chocan con el prota y cuando caen por una alcantarilla. El gritillo de prueba (`SFX_PedScream`) se quitó el 2026-11-30.
+Los peatones usan el **golpe de peatón** (`SFX_DebrisHit_Pedestrian_1–23`, ver *Choques de voladores*): suena cuando les golpea un volador, cuando chocan con el prota y cuando caen por una alcantarilla. El gritillo de prueba (`SFX_PedScream`) se quitó el 2026-11-30. **Si el peatón lleva power-up y el prota se lo quita, suena el de coger power-up en vez del golpe** (y tampoco suena el golpe durante 1 s después de cogerlo).
+
+**Espaciales:** los golpes de voladores y de peatones suenan a izquierda o derecha según dónde estén respecto a Ito (el oyente va en Ito, girado como la cámara; a menos de 1,5 m suenan centrados, y de 1,5 a 4,5 m pasan poco a poco a estéreo). El volumen por distancia sigue igual. El resto de sonidos (arrancar mobiliario, alcantarilla, power-ups, UI) no se espacializa.
 
 ## Choques de voladores
 
@@ -95,19 +103,20 @@ El volumen sube con la velocidad del golpe; por debajo de `DebrisSfxMinSpeed` no
 
 | Hecho | Asset | Cuándo suena | Loop | Duración aprox. | Sound Class | Varía | Notas |
 |---|---|---|---|---|---|---|---|
-| [ ] | `SFX_Pickup_Time` | Coger Tiempo (+15 s) | No | ~0,5 s | SFX | No | |
-| [ ] | `SFX_Pickup_Shift` | Coger Shift Wind | No | ~0,5 s | SFX | No | |
-| [ ] | `SFX_Pickup_Light` | Coger Ligero (peso) | No | ~0,5 s | SFX | No | |
-| [ ] | `SFX_Pickup_Freeze` | Coger Quietos (stop) | No | ~0,5 s | SFX | No | |
-| [ ] | `SFX_Pickup_Push` | Coger Empuje (onda expansiva) | No | ~0,5 s | SFX | No | |
-| [ ] | `SFX_PushBlast` | Lanzar Empuje | No | ~0,8 s | SFX | No | |
+| [x] | `SFX/PowerUps/SFX_PickPowerUp_1–6` | Coger cualquier power-up (al quitárselo al peatón) | No | ~3,5 s | SFX (`SC_Powerups`) | Variante + tono | Fuente: `Pick Power Up`. Lista `PickSounds` |
+| [x] | `SFX/PowerUps/SFX_UseTime_1–3` | Usar Tiempo (+15 s) | No | ~3,5 s | SFX (`SC_Powerups`) | Variante + tono | Fuente: `Tiempo`. `UseTimeSounds` |
+| [x] | `SFX/PowerUps/SFX_UseFreeze_1–3` | Usar Quietos (stop) | No | ~2,4 s | SFX (`SC_Powerups`) | Variante + tono | Fuente: `Stop`. `UseFreezeSounds` |
+| [x] | `SFX/PowerUps/SFX_UseLight_1–3` | Usar Ligero | No | ~2,3 s | SFX (`SC_Powerups`) | Variante + tono | Fuente: `Ligero`. `UseLightSounds` |
+| [x] | `SFX/PowerUps/SFX_UsePush_1–4` | Usar Empuje (estornudo). **El empujón sale a mitad del sonido** | No | 1,4–1,6 s | SFX (`SC_Powerups`) | Variante + tono | Fuente: `Empujon`. `UsePushSounds`; el momento del empujón de cada variante, en `UsePushDelays` (0,738 / 0,692 / 0,808 / 0,800 s): súbelo o bájalo para cuadrarlo con el «¡chús!» |
+
+Las listas están en los valores por defecto de `BP_PlayerCharacter` (categoría *PowerUps*). Los placeholders `SFX_Pickup_*` y `SFX_PushBlast` se borraron el 2026-11-30.
 
 ## UI
 
 | Hecho | Asset | Cuándo suena | Loop | Duración aprox. | Sound Class | Varía | Notas |
 |---|---|---|---|---|---|---|---|
-| [ ] | `SFX_UI_Click` | Pulsar un botón de menú | No | < 0,1 s | SFX | No | Máx. 2 |
-| [ ] | `SFX_UI_Back` | Volver atrás desde Opciones | No | < 0,1 s | SFX | No | |
+| [x] | *(abrir paraguas)* | Pulsar un botón de menú: `SFX_UmbrellaOpen_1–2` (ver *Prota*) | No | ~1,7 s | SFX (`SC_Powerups`) | Tono | Sustituye a `SFX_UI_Click` (borrado) |
+| [x] | *(cerrar paraguas)* | Volver atrás desde Opciones: `SFX_UmbrellaClose_1` | No | ~1,7 s | SFX (`SC_Powerups`) | Tono | Sustituye a `SFX_UI_Back` (borrado) |
 | [ ] | `SFX_UI_StartGame` | Empieza la partida (Play, Play again, Restart) | No | ~0,8 s | SFX | No | |
 | [ ] | `SFX_UI_Victory` | Pantalla de victoria | No | 1–2 s | SFX | No | Jingle |
 | [ ] | `SFX_UI_LoseTime` | Pantalla de derrota por tiempo | No | 1–2 s | SFX | No | Jingle |
@@ -118,8 +127,6 @@ El volumen sube con la velocidad del golpe; por debajo de `DebrisSfxMinSpeed` no
 | Hecho | Asset | Cuándo suena | Loop | Duración aprox. | Sound Class | Varía | Notas |
 |---|---|---|---|---|---|---|---|
 | [ ] | `SFX_WindWarning` | Aviso de ~1 s de las rayas antes de un cambio de viento (D107) | No | ~1 s | SFX | No | Que «se acerque» y acabe en la ráfaga |
-| [ ] | `SFX_UmbrellaClose` | Al empezar Shift Wind (cierra el paraguas) | No | ~0,25 s | SFX | No | |
-| [ ] | `SFX_UmbrellaOpen` | Al soltar Shift Wind (abre el paraguas) | No | ~0,3 s | SFX | No | |
 | [ ] | `SFX_SlowMoIn` | Entra el tiempo bala | No | ~0,7 s | SFX | No | |
 | [ ] | `SFX_SlowMoOut` | Sale el tiempo bala | No | ~0,5 s | SFX | No | |
 | [ ] | `SFX_TimeBonusArrive` | El «+15» llega al timer | No | ~0,3 s | SFX | No | |
