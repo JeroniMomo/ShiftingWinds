@@ -136,7 +136,7 @@ La música va **por bloques** (D114): trozos del tema que se encadenan uno detr�
 
 - **Bloque 0:** suena en el menú principal, repitiéndose. Al pulsar Play sigue sonando hasta que termina.
 - **Bloque 1:** entra justo al acabar el bloque 0. Al reiniciar (Play again, Restart o caída por alcantarilla) la música empieza directamente aquí.
-- **Bloques 2–7:** después del 1, al azar entre el 2 y el 7, sin repetir el mismo dos veces seguidas.
+- **Bloques 2–7:** después del 1, los **dos primeros** salen al azar solo de entre el **3, el 5 y el 7**, sin repetir. A partir de ahí, al azar entre el 2 y el 7, sin repetir el mismo dos veces seguidas. Se ajusta en `DA_GameTuning` › *Musica*: `MusicIntroPool` (3, 5, 7) y `MusicIntroCount` (2).
 
 Fuentes en `ArtSource/Audio/Music/` (los WAV tal como llegaron, `BLOQUE0–7.wav`); assets en `Content/Paraguas/Audio/Music/`.
 
