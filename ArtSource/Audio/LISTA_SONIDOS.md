@@ -78,7 +78,7 @@ Suena el del objeto que choca (contra lo que sea: edificio, otro objeto, prota).
 | [x] | `SFX/DebrisHit/SFX_DebrisHit_Cover_1–6` | Choca una tapa de alcantarilla | No | ~1,1 s | SFX | Variante + tono | Fuente: `Tapa Alcantarilla` |
 | [x] | `SFX/DebrisHit/SFX_DebrisHit_Sign_1–6` | Choca una señal | No | 1,5–2,3 s | SFX | Variante + tono | Fuente: `Señal` |
 | [x] | `SFX/DebrisHit/SFX_DebrisHit_Tree_1–6` | Choca un árbol volador | No | ~2 s | SFX (`SC_Hits`) | Variante + tono | Fuente: `Arboles` |
-| [x] | `SFX/DebrisHit/SFX_DebrisHit_Pedestrian_1–23` | Un volador golpea a un peatón | No | ~1,3 s | SFX (`SC_Hits`) | Variante + tono | Fuente: `Pedestrians` |
+| [x] | `SFX/DebrisHit/SFX_DebrisHit_Pedestrian_1–23` | Golpe a un peatón: cuando lo golpea un volador, **cuando choca con el prota** y **cuando cae por una alcantarilla** | No | ~1,3 s | SFX (`SC_Hits`) | Variante + tono | Fuente: `Pedestrians`. El choque con el prota y la caída usan la lista `PedHitSounds` de `BP_Pedestrian` |
 
 El volumen sube con la velocidad del golpe; por debajo de `DebrisSfxMinSpeed` no suena y el mismo objeto no repite antes de `DebrisSfxCooldown`. Máx. 2 copias por variante.
 
