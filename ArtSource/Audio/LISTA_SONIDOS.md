@@ -77,12 +77,12 @@ Suena el del objeto que choca (contra lo que sea: edificio, otro objeto, prota).
 | [x] | `SFX/DebrisHit/SFX_DebrisHit_Mailbox_1–6` | Choca un buzón | No | ~0,9 s | SFX | Variante + tono | Fuente: `Buzon` |
 | [x] | `SFX/DebrisHit/SFX_DebrisHit_Cover_1–6` | Choca una tapa de alcantarilla | No | ~1,1 s | SFX | Variante + tono | Fuente: `Tapa Alcantarilla` |
 | [x] | `SFX/DebrisHit/SFX_DebrisHit_Sign_1–6` | Choca una señal | No | 1,5–2,3 s | SFX | Variante + tono | Fuente: `Señal` |
-| [ ] | `SFX_DebrisHit_Tree` | Choca un árbol volador | No | 0,4–0,6 s | SFX | Sí | Máx. 3, distancia |
-| [ ] | `SFX_DebrisHit_Pedestrian` | Un volador golpea a un peatón | No | 0,2–0,3 s | SFX | Sí | Máx. 3, distancia |
+| [x] | `SFX/DebrisHit/SFX_DebrisHit_Tree_1–6` | Choca un árbol volador | No | ~2 s | SFX (`SC_Hits`) | Variante + tono | Fuente: `Arboles` |
+| [x] | `SFX/DebrisHit/SFX_DebrisHit_Pedestrian_1–23` | Un volador golpea a un peatón | No | ~1,3 s | SFX (`SC_Hits`) | Variante + tono | Fuente: `Pedestrians` |
 
 El volumen sube con la velocidad del golpe; por debajo de `DebrisSfxMinSpeed` no suena y el mismo objeto no repite antes de `DebrisSfxCooldown`. Máx. 2 copias por variante.
 
-**Añadir o quitar variantes:** en `BP_FlyingDebris` (valores por defecto), `HitSounds` es la lista de todas las variantes seguidas, por objeto, en este orden: caja, cubo, tapa, árbol, papelera, buzón, señal y peatón. `HitStart` dice en qué posición empieza cada objeto y `HitCount` cuántas tiene. Ahora: inicio 0, 4, 10, 16, 17, 23, 29, 35 y cantidad 4, 6, 6, 1, 6, 6, 6, 1. El árbol y el peatón siguen con su placeholder.
+**Añadir o quitar variantes:** en `BP_FlyingDebris` (valores por defecto), `HitSounds` es la lista de todas las variantes seguidas, por objeto, en este orden: caja, cubo, tapa, árbol, papelera, buzón, señal y peatón. `HitStart` dice en qué posición empieza cada objeto y `HitCount` cuántas tiene. Ahora: inicio 0, 4, 10, 16, 22, 28, 34, 40 y cantidad 4, 6, 6, 6, 6, 6, 6, 23 (63 sonidos en total).
 
 ## Arrancar mobiliario (ráfaga fuerte o Shift Wind)
 
