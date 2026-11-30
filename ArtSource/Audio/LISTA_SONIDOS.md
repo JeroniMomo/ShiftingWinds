@@ -29,7 +29,6 @@ Hay **dos mandos que se multiplican**: el del **grupo** y el de **cada sonido**.
 | `SC_Ambient` | Viento de fondo (5 pistas), lluvia y aleteo del paraguas | 7 |
 | `SC_Wind` | Ráfagas (12) y aviso de ráfaga | 13 |
 | `SC_Hits` | Choques de voladores, choque del prota, arrancar mobiliario y caída por alcantarilla | 41 |
-| `SC_Voices` | Gritillos de los peatones | 1 |
 | `SC_Powerups` | Coger power-ups, Empuje, fin de power-up, «+15», paraguas abrir/cerrar y tiempo bala | 12 |
 | `SC_UI` | Menús, finales, iris, reloj vibrando y tic de los últimos segundos | 11 |
 
@@ -61,9 +60,7 @@ Lo mismo sirve para los grupos: selecciona los `SC_` y abre la matriz.
 
 ## Peatones
 
-| Hecho | Asset | Cuándo suena | Loop | Duración aprox. | Sound Class | Varía | Notas |
-|---|---|---|---|---|---|---|---|
-| [ ] | `SFX_PedScream` | Peatón empujado (volador, Empuje…) con un 50 % de probabilidad; siempre al caer por una alcantarilla | No | 0,3–0,7 s | SFX | Sí | Máx. 3, distancia. Probabilidad: `PedScreamChance` |
+Los peatones usan el **golpe de peatón** (`SFX_DebrisHit_Pedestrian_1–23`, ver *Choques de voladores*): suena cuando les golpea un volador, cuando chocan con el prota y cuando caen por una alcantarilla. El gritillo de prueba (`SFX_PedScream`) se quitó el 2026-11-30.
 
 ## Choques de voladores
 

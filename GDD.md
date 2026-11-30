@@ -245,7 +245,7 @@ Todos los parámetros viven en un struct o Data Asset (`DA_GameTuning`) para pod
 | SfxHearNear / SfxHearFar / SfxFalloffPower | 500 / 3500 uu / 2 | Los sonidos con posición (choques, gritillos, arrancar) bajan de volumen entre estas distancias al prota, con la caída elevada a `SfxFalloffPower` (2026-11-30; antes 2500 / 6000 en línea recta) |
 | SfxVolumeVar / SfxPitchVar | 0,15 / 0,08 | Variación al azar de volumen (hacia abajo) y tono (±) de los que se repiten |
 | DebrisSfxMinSpeed / DebrisSfxCooldown | 150 uu/s / 0,25 s | Velocidad mínima del volador para sonar y espera entre sonidos del mismo objeto |
-| PedScreamChance | 0,5 | Probabilidad de gritillo al empujar a un peatón (al caer, siempre) |
+| *(PedScreamChance, borrado)* | — | Era la probabilidad del gritillo de prueba, quitado el 2026-11-30 |
 | FlapVolume / RainVolume | 0,5 / 0,45 | Aleteo del paraguas (× fuerza del viento) y lluvia |
 | TimerTickSeconds | 10 s | Tic de reloj en los últimos segundos |
 | WindTrackFade | 0,75 s | Fundido cruzado al cambiar de pista de viento de fondo (D115) |
@@ -2309,6 +2309,7 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 - **2026-11-30** — **Tiempo bala con barrido** (pedido por el usuario: el cambio de sonido se oía instantáneo): `SCM_SlowMo` pasa de 0,15 / 0,3 s a **0,5 s de entrada y 0,5 s de salida** (`FadeInTime` / `FadeOutTime` del asset), para que el tono y el filtro bajen y vuelvan como una automatización corta. Sin oírlo. Si aun así suena de golpe, la alternativa es mover el tono y el filtro a mano en cada fotograma con `SetSoundMixClassOverride`. **El usuario lo prueba: «va bien».**
 - **2026-11-30** — **Choques contra árbol y peatón del compañero:** `ArtSource/Audio/SFX/Arboles` (6) y `Pedestrians` (23) importados como `SFX/DebrisHit/SFX_DebrisHit_Tree_1–6` y `SFX_DebrisHit_Pedestrian_1–23` (`SC_Hits`, máx. 2 por variante). `BP_FlyingDebris`: `HitSounds` con 63 variantes, `HitStart` 0, 4, 10, 16, 22, 28, 34, 40 y `HitCount` 4, 6, 6, 6, 6, 6, 6, 23. Borrados los placeholders `SFX_DebrisHit_Tree` y `SFX_DebrisHit_Pedestrian` (assets y archivos). PIE sin errores; sin oírlo.
 - **2026-11-30** — **Golpe de peatón también al chocar con el prota y al caer por una alcantarilla** (pedido por el usuario; el de los voladores sigue igual): `BP_Pedestrian.PedHitSfx` (variante al azar de la lista nueva `PedHitSounds`, las 23 de `SFX_DebrisHit_Pedestrian_*`, con distancia y tono). Se llama en `PushTick` (al empujar al prota, justo antes de su `ApplyPush`; respeta `PedPushCooldown`) y al principio de `StartFall`. El gritillo de prueba (`ScreamSfx`) sigue donde estaba. PIE sin errores; sin oírlo.
+  - **Gritillo quitado** (pedido por el usuario): fuera las llamadas a `ScreamSfx` en `ApplyPush` y `StartFall` (se reconecta la ejecución), la función `ScreamSfx`, el asset `SFX_PedScream`, el grupo `SC_Voices` (quitado de `SC_SFX.ChildClasses`) y el parámetro `PedScreamChance`. Ahora el peatón solo suena con el golpe de peatón. PIE sin errores.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
