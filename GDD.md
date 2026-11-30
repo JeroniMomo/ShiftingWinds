@@ -2354,6 +2354,7 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   - **No bastaba** (el usuario seguía viendo el cursor): `SetInputModeGameAndUI` sin widget no da el foco al visor, y sin foco ni captura `UGameViewportClient::GetCursor` devuelve el cursor normal sin mirar `bShowMouseCursor`. Ahora, con `bGamepad`, tras eso se llama a **`SetInputModeGameOnly`** (foco al visor, captura del ratón y cursor oculto) y luego `SetMousePosition`. Con ratón sigue `GameAndUI`. En los menús con mando se sigue viendo la mano (sin foco en el visor), que es lo que marca el botón con foco. **El usuario confirma que funciona.**
   - **Volúmenes** (pedido por el usuario): `SC_Footsteps` 1,6 → 1,2; `SFX_PickPowerUp_1–6` a 1,5 (`Volume` de cada onda; la 3 ya lo estaba).
   - **Peatones suenan con el estornudo** (pedido por el usuario): en `BP_CityGenerator.PushAround`, tras `ApplyPush` de cada peatón del radio, `PedHitSfx` (golpe de peatón al azar, espacial). Si son muchos, el límite de 2 por variante los recorta. PIE sin errores; sin oírlo.
+  - **Estornudos más fuertes** (pedido por el usuario: «se escuchan bajito»): `SFX_UsePush_1–4` de 1 a 1,5.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
