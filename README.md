@@ -2,7 +2,7 @@
 
 *A game by **Gente del Mar** for a game jam with the theme **shift**.*
 
-Ito walks across a rainy city behind an open umbrella. The wind changes direction without warning and pushes the umbrella like a sail. Read the wind, steer, and reach the door before the clock runs out, while dodging manholes, pedestrians and everything the wind throws at you.
+Uly walks across a rainy city behind an open umbrella. The wind changes direction without warning and pushes the umbrella like a sail. Read the wind, steer, and reach the door before the clock runs out, while dodging manholes, pedestrians and everything the wind throws at you.
 
 > *Shift* → **wind shift**: the whole game is about adapting to the wind as it changes.
 
@@ -12,7 +12,7 @@ Ito walks across a rainy city behind an open umbrella. The wind changes directio
 
 | Action | Keyboard + mouse | Gamepad (Xbox layout) |
 |---|---|---|
-| Steer (Ito walks where the umbrella points) | Mouse cursor | Left stick |
+| Steer (Uly walks where the umbrella points) | Mouse cursor | Left stick |
 | Use the stored power-up | Shift | X |
 | Pause | Esc / P | Menu (Start) |
 | Back in menus | Esc / Backspace | B |
@@ -58,13 +58,13 @@ Ito walks across a rainy city behind an open umbrella. The wind changes directio
 
 *Un juego de **Gente del Mar** para una game jam con el tema **shift**.*
 
-Ito cruza una ciudad lluviosa detrás de un paraguas abierto. El viento cambia de dirección sin avisar y empuja el paraguas como si fuera una vela. Lee el viento, corrige el rumbo y llega a la puerta antes de que se acabe el tiempo, esquivando alcantarillas, peatones y todo lo que arrastra el viento.
+Uly cruza una ciudad lluviosa detrás de un paraguas abierto. El viento cambia de dirección sin avisar y empuja el paraguas como si fuera una vela. Lee el viento, corrige el rumbo y llega a la puerta antes de que se acabe el tiempo, esquivando alcantarillas, peatones y todo lo que arrastra el viento.
 
 **Controles:**
 
 | Acción | Teclado + ratón | Mando (Xbox) |
 |---|---|---|
-| Dirigir (Ito anda hacia donde apunta el paraguas) | Cursor del ratón | Stick izquierdo |
+| Dirigir (Uly anda hacia donde apunta el paraguas) | Cursor del ratón | Stick izquierdo |
 | Usar el power-up guardado | Shift | X |
 | Pausa | Esc / P | Menú (Start) |
 | Atrás en los menús | Esc / Retroceso | B |
