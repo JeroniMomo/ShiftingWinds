@@ -47,6 +47,10 @@
   - [H24 — Sonido](#h24--sonido-propuesto-2026-11-22-lo-hace-el-compañero)
   - [H25 — Rediseño de la dirección artística](#h25--rediseño-de-la-dirección-artística-propuesto-pedido-por-el-usuario-el-2026-11-24)
   - [H26 — Postproceso y gradación de color](#h26--postproceso-y-gradación-de-color-propuesto-pedido-por-el-usuario-el-2026-11-29)
+  - [H27 — Claridad: meta, power-ups y tutorial](#h27--claridad-meta-power-ups-y-tutorial-pedido-por-el-usuario-el-2026-12-03-tras-el-playtest-de-otra-gente)
+  - [H28 — Mundo infinito con carga por manzanas](#h28--mundo-infinito-con-carga-por-manzanas-propuesto-el-2026-12-03-sin-confirmar)
+  - [H29 — Más caos: coches y torbellino](#h29--más-caos-coches-y-torbellino-pedido-por-el-usuario-el-2026-12-03-después-de-h28)
+  - [H30 — Choque de manos con el portador](#h30--choque-de-manos-con-el-portador-pedido-por-el-usuario-el-2026-12-03-para-más-adelante)
 - [8. Decisiones confirmadas](#8-decisiones-confirmadas)
 - [9. Registro de sesiones](#9-registro-de-sesiones)
 - [10. Convenciones técnicas](#10-convenciones-técnicas)
@@ -71,11 +75,11 @@
 
 | Campo | Valor |
 |---|---|
-| Hito activo | **H24 — Sonido (activo desde el 2026-11-29, a petición del usuario):** placeholders conectados y música por capas hechos; falta escucharlo y reimportar los definitivos. **H25 — Rediseño de la dirección artística (D81–D86):** look probado en `L_LookTest` (materiales con los cuadros del usuario, suelo de plastilina con baldosas y hierba, *boiling*); kit de edificios modelado por el usuario y **montado en `L_City` por manzanas alrededor de la cámara, con desvanecido en GPU** (2026-11-25), pendiente de playtest y rendimiento; **tapa de alcantarilla con la cara pintada del usuario** (D87) y **concepts de Ito y los Workers** (D88). **H23 — Menús y flujo de partida: implementado el 2026-11-23**, falta probar con mando y el playtest del usuario. H16 — edificios altos con desvanecido del edificio entero y zócalo (D80): hecho el 2026-11-24 con las cajas actuales y probado por el usuario; falta ver el edificio de la meta y medir el rendimiento. H15 — Protagonista final: pasos 1–3 hechos (`SK_Human`, `A_Walk` y `A_Run` en `ArtSource/Human.blend`); siguiente, paso 4 (prota) (D72). H20 — Escalada de caos: implementada, falta el playtest del usuario. H14 cerrado el 2026-11-21 (personajes de prueba en el juego, pipeline Blender → Unreal probado). H18 y H21 cerrados el 2026-11-20 |
+| Hito activo | **H27 — Claridad: meta, power-ups y tutorial (2026-12-03):** sin empezar. La jam está entregada (ULY publicado, build Shipping del 2026-12-01 en `D:\Builds\ULY\ULY`). Después, H28 (mundo infinito, propuesto), H29 (coches y torbellino) y H30 (choque de manos) |
 | Proyecto | `ShiftingWinds.uproject` en `C:\Jerónimo\02_Videojuegos\Unreal\ShiftingWinds` |
-| Siguiente tarea | **H24 sonido (2026-11-29, activo a petición del usuario):** todos los sonidos de la lista existen como placeholder con su nombre definitivo y están conectados (lista en `ArtSource/Audio/LISTA_SONIDOS.md`), y la música va **por bloques** (D114, 2026-11-29: bloque 0 en el menú, después el 1 y luego al azar del 2 al 7, encadenados sin corte con Quartz; sustituye a los stems de D113). Falta: que el usuario escuche la música en PIE y que el compañero reimporte encima los efectos. **Antes (Olmo):** meta en una **puerta del kit iluminada con destellos** (D110), **pared brillante que frena** en el borde, hasta fuera de cámara (D111, sustituye a D17), y meta en línea recta, que el usuario deja a **700–800 m** tras probarlo, con `TimeLimit` 210 s (D109). Probado por el usuario («guay»). **Reloj de meta y cursor con los dibujos nuevos (D112):** hechos el 2026-11-29; falta que el usuario los pruebe (cursor, hervido, inicio y finales). Mapa más grande con carga por manzanas: más adelante (D109). **H25 (2026-11-27):** (0) **Cámara adelantada (D92):** hecha y probada por el usuario («funciona genial»). (1) **Hierba 3D (D101):** la coloca ya `BP_CityGenerator` (plazas con calvas, calzada, bordes y adoquines; 75 687 piezas, §9). Con viento (olas, apartarse al pasar Ito y ráfaga al cambiar el viento, D103), probado por el usuario el 2026-11-28. Rendimiento medido el 2026-11-28 (§9): la hierba cuesta poco; el límite eran los peatones (hilo de juego, optimizados: 31 → 18 ms) y queda la GPU: Lumen alto + sombras en cascada + TSR alto ahorra ~8 ms sin cambiar el aspecto; aplicado el 2026-11-28: GPU de ~29,6 a ~15,5 ms (§9). D91 (olas, apartarse del prota) sigue como objetivo de aspecto. (2) **Lluvia vertical pintada** (`RainSkyTick`/`NS_RainSky`): el usuario la da por mejor; queda decidir si la lluvia lleva menos peso del viento ahora que la hierba lo enseña. (3) **Workers:** faltan las texturas de las caras y la quinta cabeza; colores definitivos. (4) `A_WalkSide`: apuntarlo como decisión si el usuario lo aprueba. (4b) **Rayas de viento en ráfaga (D104) y outline de portadores (D105):** hechos el 2026-11-28 (`NS_WindGust`, `M_PickupOutline`); outline aprobado por el usuario. **Rayas como aviso de ~1 s (D107)** hecho y probado por el usuario («funciona guay por ahora»); queda ajustar la ráfaga a su gusto. (5) **Mobiliario, voladores y alcantarilla:** modelados por el usuario y ya en el juego (2026-11-28, mallas normalizadas, §9). Colores por zona puestos el 2026-11-29 (D108). Falta: que el usuario los pruebe y ver volar árboles y señales. (6) Resto de H25: `A_CatchWind` (D82), puerta de meta con el kit, tiras de paleta, mover `LookTest/` a `Materials/`, optimización. Otros: H23 playtest con mando y **arte de UI pintado y juego sin palabras (D94–D102): menús, HUD, secuencia de inicio, finales y cursores hechos el 2026-11-28; correcciones del usuario hechas el 2026-11-28; falta que lo pruebe y el logo**; H15 `A_FallManhole`/`A_Victory`; playtests de H19 y H20; H24 sonido (compañero); **H26 — Postproceso y gradación de color** (2026-11-29: inventario, exposición fija y sesión guiada hechos y aprobados jugando; LUT del usuario (`T_LUT_Look`) puesto en `PP_Look` a intensidad 1. Filtro de lienzo probado y descartado. Comprobación final hecha (~0,5 ms de GPU); desenfoque cercano limitado a 0,012. Quedan el opcional de postproceso que reacciona al juego, el playtest final, con los menús y el desenfoque cercano ya limitado). Todo en la rama `h25-ito-tapa`, unida a `main` el 2026-11-29 (avance directo, después de fusionar `main` en la rama), con H26 incluido |
+| Siguiente tarea | **H27, por este orden:** varias teclas para el power-up (D122), tutorial del primer power-up (D125), respuesta al pulsar sin power-up (D123), cajita con movimiento (D126) e indicador de la meta nuevo (D124) con los dibujos y la fuente del usuario (placeholders hasta entonces). Preguntas abiertas en §11. **Resto pendiente post-jam:** (1) **Playtests:** H19, H20 (rampas), H23 con **mando** (sin probar), H24 (oír cada sonido en su momento), H25 (ciudad con el kit y rendimiento, voladores grandes, reloj y cursor de D112) y H26 final. (2) **Sonido H24 (compañero):** definitivos de aleteo, choque del prota, alcantarilla, arrancar mobiliario, UI de partida y los propuestos; notifies `AN_Footstep` en `A_Walk`, `A_Run` y `A_WalkSide` (el 2026-12-03 había cambios sin commit en esas animaciones: comprobar si ya están). (3) **Arte y animación:** H15 (`A_FallManhole`, `A_Victory`, Shift Wind, quitar `BodyMesh`/`UmbrellaMesh`, revisar la caída), H22 (ciclos propios del prota), H25 (remodelar prota y peatones D81, `A_CatchWind` D82, Workers completos, mover `LookTest/` a `Materials/`, optimización), H16/H17 (suelo por zonas, árboles con balanceo, variación de peatones), H23 arte de UI pintado. (4) **Opcionales:** capa estética de H20, postproceso que reacciona al juego (H26), `C_UmbrellaCatch` (H3), mapa más grande por manzanas (D109). **Al hacer una build nueva:** renombrar a mano el lanzador a `ULY.exe` y la carpeta a `ULY` (§9, 2026-12-01). El detalle de cada punto está en las casillas de §7 |
 | Bloqueos | Ninguno. El compañero puede clonar el repositorio (`origin` en GitHub) para usar el panel en su ordenador; los `.uasset` van por Git LFS |
-| Última actualización | 2026-11-30 (D117: power-ups que se guardan y se usan con Shift, sonidos de power-ups, paraguas y pasos, golpes espaciales; D118: habilidad con la X del mando y su tecla bajo la cajita; 2026-12-01, D119: logos de Gente del Mar al arrancar y de ULY en el título; falta el playtest y colocar los notifies de pasos en `A_Walk` y `A_Run`) |
+| Última actualización | 2026-12-03 (jam entregada; plan post-jam: D122–D129 y hitos H27–H30) |
 
 ---
 
@@ -643,11 +647,39 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 - [ ] Playtest del usuario
 - **Hecho cuando:** la exposición no cambia sola, la imagen final tiene la paleta que ha elegido el usuario (con su LUT), lo jugable sigue destacando, la UI se ve como antes y el coste de GPU está medido.
 
+### H27 — Claridad: meta, power-ups y tutorial (pedido por el usuario el 2026-12-03, tras el playtest de otra gente)
+> Lo que no entendieron los jugadores: dónde está la meta y qué son y cómo se usan los power-ups. Primero el tutorial (D125).
+- [ ] **Agente:** varias teclas para el power-up (D122): clic izquierdo, clic derecho, espacio y A/B/X/Y en el mando; icono de tecla bajo la cajita
+- [ ] **Agente:** tutorial del primer power-up (D125), con placeholders hasta los dibujos del usuario
+- [ ] **Agente:** respuesta al pulsar sin power-up (D123): temblor, color, icono de vacío y sonido placeholder
+- [ ] **Agente:** cajita con movimiento mientras hay power-up (D126)
+- [ ] **Usuario:** icono nuevo de la meta, icono de «vacío», pictogramas de los cinco power-ups y la fuente de los metros
+- [ ] **Agente:** indicador de la meta nuevo (D124, D126), separado del reloj
+- [ ] Playtest del usuario y de otra gente
+- **Hecho cuando:** alguien que no ha jugado encuentra la meta y usa su primer power-up sin que se lo expliquen.
+
+### H28 — Mundo infinito con carga por manzanas (propuesto el 2026-12-03; sin confirmar)
+> Cada manzana sale de sus coordenadas y una semilla; se crea al acercarse y se libera al alejarse (colisión, piezas, hierba, mobiliario). La meta puede ir a cualquier distancia y se quita la pared del borde (D111). Quita el límite de pasos de Blueprint de D109.
+- [ ] **Agente:** preparar el proyecto mixto (D131): carpeta `Source/`, módulo de juego, compilación y cómo lo abre el compañero; comprobar que la build con `RunUAT` sigue funcionando
+- [ ] **Agente:** revisar en el editor si los peatones usan navmesh, cómo se coloca la hierba y qué usa el panel de diseño (D64); proponer el diseño antes de rehacer `BP_CityGenerator` (en C++, D131)
+- [ ] **Agente:** movimiento de los peatones a C++ (D131); medir el hilo de juego antes y después
+- [ ] Ciudad y meta al azar en cada intento (D130); idea: manzanas diseñadas a mano que el generador mezcla
+
+### H29 — Más caos: coches y torbellino (pedido por el usuario el 2026-12-03; después de H28)
+- [ ] **Agente:** coches desde la mitad del tiempo, con aviso; si te atropellan, mueres y se reinicia el nivel (D128)
+- [ ] **Agente:** torbellino que atrapa unos segundos y lanza en la tangente (D129)
+- [ ] **Usuario:** malla del coche y aspecto del torbellino
+- [ ] Playtest del usuario
+
+### H30 — Choque de manos con el portador (pedido por el usuario el 2026-12-03; para más adelante)
+- [ ] **Usuario:** animación de chocar la mano (prota y peatón) y pose de mano extendida
+- [ ] **Agente:** manos que se extienden al acercarse, animación al entrar en rango y pequeño zoom de cámara (D127)
+
 ## 8. Decisiones confirmadas
 
 | # | Fecha | Decisión |
 |---|---|---|
-| D1 | 2026-11-16 | UE 5.8, solo Blueprints, top-down |
+| D1 | 2026-11-16 | UE 5.8, solo Blueprints, top-down *(desde H28, mixto con C++: D131)* |
 | D2 | 2026-11-16 | Movimiento constante hacia la dirección apuntada; el paraguas apunta en la misma dirección |
 | D3 | 2026-11-16 | Viento global único para todo el mapa |
 | D4 | 2026-11-16 | Interacción de tipo **vela**: a favor acelera, de cara frena o empuja atrás, lateral desvía |
@@ -760,6 +792,16 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 | D113 | 2026-11-29 | *(Sustituida por D114 el mismo día.)* **Música con los 12 stems del compañero** (pedido por el usuario): 115 BPM, 4/4, 16 compases. **`AMB` suena siempre** de base; el resto entra y sale al azar cada 4 compases. El máximo de pistas a la vez crece con el tiempo de partida y **al 50 % ya pueden sonar todas**; no se van sumando sin más: el número sube y baja al azar (±2 por cambio, con un empujón hacia arriba antes del 50 %) y desde el 50 % entra y sale al azar. **`KICK_BASS_01` y `KICK_BASS_02` nunca suenan a la vez** (como mucho 11 pistas). En menús y finales, `AMB` + una pista al azar. Sustituye a la propuesta de «capa base y capas que se suman» de H24 |
 | D114 | 2026-11-29 | **Música por bloques** (pedido por el usuario; sustituye a D113): trozos completos del tema que se encadenan sin corte en el cambio de compás. **Bloque 0** en el menú principal (se repite); al pulsar Play sigue hasta acabar y entra el **bloque 1**; después, **al azar entre el 2 y el 7, sin repetir el mismo seguido** (2026-11-30: los dos primeros tras el 1 salen solo del 3, el 5 o el 7, sin repetir). Los bloques pueden durar distinto, siempre en compases enteros al mismo BPM (ahora 115: el 0, 8 compases; del 1 al 7, 16). **Al reiniciar** (Play again, Restart, alcantarilla) se empieza en el bloque 1. Se quitan las capas y el caos deja de afectar a la música |
 | D116 | 2026-11-29 | **Shift Wind se oye y se siente** (pedido por el usuario): mientras dura el tiempo bala, **todos los efectos de sonido van más graves y con filtro**; la música solo con filtro y algo más baja, sin cambiar el tono, para no romper el ritmo; al soltar, la cámara **tiembla en la dirección de la ráfaga** |
+| D131 | 2026-12-03 | **Proyecto mixto Blueprints + C++ desde H28** (propuesta del agente aceptada por el usuario; cambia D1): **solo lo pesado pasa a C++**: el generador de la ciudad (que se rehace para el mundo infinito) y el movimiento de los peatones, como clases base o funciones que los Blueprints heredan o llaman. **El resto sigue en Blueprints**, y H27 se hace en Blueprints. Hace falta Visual Studio 2022 con C++; al empezar H28 se decide cómo trabaja el compañero (compilar él o binarios en el repositorio) |
+| D130 | 2026-12-03 | **Prioridad post-jam: primero arreglar lo que hay, después añadir** (dicho por el usuario): H27 va antes que H28–H30. **La ciudad y la meta siguen saliendo al azar en cada intento**; idea para más adelante: **manzanas diseñadas a mano** que el generador mezcla con las aleatorias. Coche y torbellino se diseñan cuando toque |
+| D129 | 2026-12-03 | **Torbellino** (elección del usuario entre las propuestas del agente; segundo elemento de caos): un torbellino que se mueve por la ciudad; si te pilla, **te atrapa unos segundos** dando vueltas y **te lanza en la tangente** del punto del giro en el que estés, según cómo te haya pillado. Cuándo aparece, cuántos hay y cómo se mueve: se diseña cuando toque |
+| D128 | 2026-12-03 | **Coches a partir de la mitad del tiempo** (pedido por el usuario): empiezan a aparecer a mitad de la partida y circulan por las calzadas. **Si te atropellan, mueres y se reinicia el nivel.** Avisan antes de llegar (propuesta del agente: claxon y faros por delante) para que se puedan leer |
+| D127 | 2026-12-03 | **Choque de manos con el portador** (pedido por el usuario; **para más adelante**, después del tutorial de D125): al acercarte a un peatón con power-up, **las manos de los dos ya se extienden**; al entrar en rango se reproduce la **animación de chocar la mano** (la anima el usuario) con un **pequeño zoom** de cámara para que se vea si encaja. La palmada es el sonido de coger que ya existe |
+| D126 | 2026-12-03 | **HUD con movimiento** (pedido por el usuario): la **cajita llama la atención mientras tiene un power-up** (rebote al llegar, contorno con los colores de los portadores y sacudida cada pocos segundos; detalle propuesto por el agente) y el **indicador de la meta** también se mueve (latido y más grande al acercarse) |
+| D125 | 2026-12-03 | **Tutorial visual del power-up la primera vez que se coge uno** (pedido por el usuario; **prioridad** sobre el choque de manos): sin palabras. Propuesta del agente: cámara lenta, el icono vuela del peatón a la cajita, la tecla grande latiendo sobre ella y un pictograma de lo que hace; la cámara lenta sigue hasta que el jugador pulsa. Sale **la primera vez de cada partida** (dicho por el usuario el mismo día) |
+| D124 | 2026-12-03 | **Indicador de la meta nuevo** (pedido por el usuario tras el playtest de otra gente: la meta no es clara; cambia D112): el reloj con los metros debajo no indica la meta. **Icono nuevo y otra fuente para los metros**, los dos del usuario. Propuesta del agente: el reloj solo marca el tiempo; la meta tiene su propio indicador, pegado al borde de la pantalla y apuntando a ella cuando está fuera, y encima de la puerta cuando se ve |
+| D123 | 2026-12-03 | **Pulsar sin power-up da respuesta** (pedido por el usuario): la cajita **tiembla y cambia de color** un instante y sale un **icono de «vacío»** (lo pinta el usuario; el juego no usa palabras, D94–D102). Propuesta del agente: parpadea también la tecla de debajo, sonido hueco (placeholder hasta el del compañero) y una pequeña espera para que machacar la tecla no lo repita en bucle |
+| D122 | 2026-12-03 | **El power-up se usa con varias teclas** (pedido por el usuario; cambia D117 y D118): **clic izquierdo, clic derecho y espacio**; en el mando, **los cuatro botones de la derecha** (A, B, X, Y). **Shift sigue sirviendo** (dicho por el usuario el mismo día). El icono de tecla bajo la cajita (D118) tendrá que reflejarlo |
 | D121 | 2026-12-01 | **Sin cambio de viento a mano en la build** (pedido por el usuario): se quitan las teclas de debug F y Back (mando) de `IA_DebugWindChange`. El viento solo cambia solo |
 | D120 | 2026-12-01 | **El prota se llama Uly**, como el juego (dicho por el usuario). «Ito» queda como nombre antiguo en el código y en este documento; en lo que se publica (README, textos) se usa Uly |
 | D119 | 2026-12-01 | **Logos de la empresa y del juego** (pedido por el usuario, con sus dibujos): al abrir el juego sale el logo de **Gente del Mar** (la empresa) sobre negro durante **5 s** y luego la pantalla de inicio. Solo la primera vez por sesión: al reiniciar o volver al menú no sale. El título de la pantalla de inicio pasa a ser el logo **ULY** (nombre del juego): una versión con desenfoque detrás todo el rato y las letras encima, que «hierven» con sus 3 fotogramas |
@@ -2371,6 +2413,9 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
   - **Antes de empaquetar:** `IMC_Default` sin las teclas de `IA_DebugWindChange` (D121); `DefaultGame.ini` con `ProjectName`/`ProjectDisplayedTitle` ULY, `CompanyName` Gente del Mar y `MapsToCook` solo `L_City` (no entran `L_LookTest` ni `L_TestWind`). Ya estaban apagados `bDebugKeys` y `bShowDebug`; `StartMode` 0. `IA_Restart` (R) sigue activo.
   - **Build Development** con `RunUAT BuildCookRun` (Win64, `-prereqs`, sin compilar: proyecto solo Blueprints) archivada en `D:\Builds\ULY_Dev` (registro en `D:\Builds\ULY_Dev_build.log`). El ejecutable se sigue llamando `ShiftingWinds.exe`. El usuario la prueba.
   - **Icono y build de entrega:** icono a partir del dibujo del usuario (`ArtSource/Paintings/Reference/UI/Logos/ULY_IconSource.png`, recorte cuadrado de 500 px centrado en la cara) en `Build/Windows/Application.ico` (256–16 px, PNG); UAT lo pone en el lanzador al empaquetar. `.gitignore` deja pasar ese archivo. **Build Shipping** (`-distribution`) en `D:\Builds\ULY` (registro `D:\Builds\ULY_build.log`), sin errores. Después, el lanzador se renombra a mano a **`ULY.exe`** y la carpeta `Windows` a `ULY` (el lanzador lleva dentro la ruta al juego, así que funciona; el proyecto sigue llamándose ShiftingWinds). Probado: arranca y la ventana se titula «ULY». **Repetir el renombrado en cada build nueva.** Entregable: la carpeta `D:\Builds\ULY\ULY` (697 MB).
+- **2026-12-03** — **Jam entregada; GDD al día** (pedido por el usuario): el juego está publicado. §0 queda sin hito activo y con la lista de lo pendiente post-jam (playtests, sonidos del compañero, arte y animación opcionales); §11 da por cerrada la fecha de la jam. Sin cambios en el proyecto.
+- **2026-12-03** — **Plan post-jam** (con el usuario, tras el playtest de otra gente): decisiones D122–D129 (teclas del power-up, respuesta sin power-up, indicador de meta nuevo, tutorial, HUD con movimiento, choque de manos, coches y torbellino) e hitos H27 (activo), H28 (mundo infinito, propuesto), H29 y H30. HTML para itch.io descartado: Unreal 5 no exporta a web. Sin cambios en el proyecto.
+- **2026-12-03** — Respuestas del usuario: Shift sigue (D122), tutorial la primera vez de cada partida (D125), ciudad y meta al azar en cada intento y primero arreglar lo que hay (D130). Pregunta sobre pasar parte del proyecto a C++: propuesta en el chat; el usuario la acepta: mixto desde H28 (D131). `CLAUDE.md` actualizado.
 
 ## 10. Convenciones técnicas
 - **Carpetas:** `Content/Paraguas/{Blueprints, Input, Data, Maps, Materials, Meshes, VFX, Audio, UI}`
@@ -2380,7 +2425,7 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 - **Tuning:** ningún número mágico en los Blueprints; todo sale de `DA_GameTuning`.
 
 ## 11. Preguntas abiertas y backlog (sin decidir)
-- [ ] Duración de la jam y fecha de entrega → quedan unas 2 semanas desde el 2026-11-17 (D46); falta la fecha exacta
+- [x] Duración de la jam y fecha de entrega → entrega el 1 de diciembre de 2026 (13:37 PST); juego entregado y publicado
 - [x] ¿Equipo o en solitario? ¿Quién hace el arte y el sonido? → el arte lo hace el usuario (D43); el sonido, su compañero (H24)
 - [x] Objetivo de partida → D11
 - [x] Acción de **cerrar el paraguas** → D65 (es la habilidad Shift Wind, no una acción aparte)
@@ -2392,6 +2437,13 @@ Al no haber aviso, el jugador tiene que poder ver el viento **en todo momento** 
 - [x] Orden de los hitos H6–H11 → aceptado por el usuario
 - [ ] Estilo visual y nombre final del juego (preguntas de arte en §12.9)
 - [ ] ¿Se mantiene alguna flecha de viento en el HUD final?
+- [x] ¿Shift sigue sirviendo para el power-up? → sí (D122)
+- [x] Tutorial del power-up → la primera vez de cada partida (D125)
+- [x] ¿Ciudad y meta iguales en cada intento? → no, al azar; quizá manzanas diseñadas a mano más adelante (D130)
+- [ ] Torbellino y coche: detalle de diseño cuando toque (D128, D129, D130)
+- [x] ¿Pasar a C++ las partes que más cuestan? → sí, mixto desde H28 (D131)
+- [ ] Compañero con proyecto C++: ¿compila él (Visual Studio) o se suben los binarios al repositorio? Decidir al empezar H28 (D131)
+- [ ] ¿HTML para itch.io? → no es viable con Unreal 5 (sin exportación web); se sube la build de Windows para descargar
 - [x] Preguntas de H13 (umbral, probabilidades, colocación, pesos, hueco, contenedor, rebote, tapa) → D36–D41
 
 ## 12. Arte (D43–D46; propuesta pendiente de confirmar salvo lo marcado como decisión)
